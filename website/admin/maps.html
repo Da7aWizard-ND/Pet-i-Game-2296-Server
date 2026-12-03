@@ -243,7 +243,7 @@ async function start() {
   if (!me.authenticated) return gate("Admin sign in", "Sign in with your admin account (the same email and password as the game).", true);
   $("who").textContent = me.email;
   $("logout").hidden = false;
-  if (!me.admin) return gate("Not an admin account", "This account isn't listed as an admin on the server. Add its player ID to ADMIN_ACCOUNT_IDS (see the server README), then reload.", false);
+  if (!me.admin) return gate("Not an admin account", "This account isn't an admin yet. An admin can make it one in the game (Admin panel → Users → Make admin); then reload this page.", false);
   $("gate").hidden = true;
   $("app").hidden = false;
   await loadList();
@@ -263,7 +263,9 @@ $("loginForm").addEventListener("submit", async (e) => {
 });
 $("logout").addEventListener("click", async () => {
   if (dirty && !confirm("You have unsaved changes. Sign out anyway?")) return;
-  try { await api("/api/logout", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }); } catch {}
+  try {
+    await api("/api/logout", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+  } catch (err) { say("Sign out failed: " + err.message, "bad"); return; }
   location.reload();
 });
 

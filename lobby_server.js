@@ -276,7 +276,7 @@ async function handleAccountApi(req, res, pathname) {
 
   if (pathname === "/api/logout") {
     const saved = await accounts.revokeSession(token, secure);
-    if (!saved) return accountApiError(res, 503, "Sign out could not be saved. Please try again.");
+    if (!saved) log("account: sign-out save failed; the session is closed in memory and the save will retry");
     const clearCookie = `${ACCOUNT_COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${https ? "; Secure" : ""}`;
     return jsonResponse(res, 200, { authenticated: false }, { "set-cookie": clearCookie });
   }
