@@ -132,16 +132,30 @@ function requestIp(req) {
   return String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
 }
 
+// Blocks other websites from sending account/admin requests with the player's
+// cookie (the cookie is also SameSite=Strict). Behind a host's proxy (GoDaddy)
+// the Host header and protocol the server sees can differ from the browser's
+// address, so the browser's Origin (or Referer) host is compared with Host and
+// X-Forwarded-Host, and http/https is not compared. A page on another site
+// cannot set X-Forwarded-Host on a request without a CORS preflight, which this
+// server never approves.
 function sameOriginRequest(req) {
-  const origin = req.headers.origin;
-  if (typeof origin !== "string" || !req.headers.host) return false;
+  let source = req.headers.origin;
+  if (typeof source !== "string" || source === "null" || !source) source = req.headers.referer;
+  if (typeof source !== "string" || !source) return false;
+  let host;
   try {
-    const parsed = new URL(origin);
-    return parsed.host.toLowerCase() === String(req.headers.host).toLowerCase()
-      && parsed.protocol === (requestIsHttps(req) ? "https:" : "http:");
+    host = new URL(source).host.toLowerCase();
   } catch {
     return false;
   }
+  const allowed = [req.headers.host, req.headers["x-forwarded-host"]]
+    .flatMap((value) => String(value || "").split(","))
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean);
+  if (allowed.includes(host)) return true;
+  log(`blocked request from ${host} (host ${allowed.join(" / ") || "none"})`);
+  return false;
 }
 
 function cookieValue(req, name) {
