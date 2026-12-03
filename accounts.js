@@ -128,10 +128,21 @@ async function verifyPassword(password, stored) {
   return crypto.timingSafeEqual(actual, expected);
 }
 
+// Admin accounts: the hidden player IDs (24 hex characters, shown in the admin
+// panel's Users list as "Player profile ID") listed in ADMIN_ACCOUNT_IDS,
+// comma separated. The ID, not the email, decides it: emails are not
+// confirmed, so anyone could register an address first, but a player ID is
+// random and fixed when the account is made.
+function parseAdminIds(value) {
+  return new Set(String(value || "").split(",").map((id) => id.trim().toLowerCase())
+    .filter((id) => /^[a-f0-9]{24}$/.test(id)));
+}
+
 function createAccounts({
   store, clients = new Map(), send, error, log = console.log, mailer = null, secret = "",
-  onPasswordReset = () => {},
+  onPasswordReset = () => {}, adminIds = process.env.ADMIN_ACCOUNT_IDS,
 }) {
+  const ADMIN_IDS = adminIds instanceof Set ? adminIds : parseAdminIds(adminIds);
   const sessionIndex = new Map();
   const limits = new Map();
   const ADMIN_USER_PAGE_SIZE = 25;
@@ -195,6 +206,32 @@ function createAccounts({
     }
   }
 
+  function isAdminAccount(account) {
+    return Boolean(account && account.verifiedAt && !account.suspendedAt
+      && ADMIN_IDS.has(String(account.pid || "").toLowerCase()));
+  }
+
+  // Gives or takes back admin rights that came from a signed-in account.
+  // Rights from the admin password (codes.js) are left alone.
+  function applyAccountAdmin(c, account) {
+    if (!c) return false;
+    if (isAdminAccount(account)) {
+      if (!c.accountAdmin && typeof c.tag === "string") log(`admin rights for ${c.tag} from account ${account.pid}`);
+      c.admin = true;
+      c.accountAdmin = true;
+      return true;
+    }
+    clearAccountAdmin(c);
+    return false;
+  }
+
+  function clearAccountAdmin(c) {
+    if (c && c.accountAdmin) {
+      c.admin = false;
+      c.accountAdmin = false;
+    }
+  }
+
   function makeSession(c, account, key, ttl = 0) {
     const token = crypto.randomBytes(32).toString("hex");
     const hash = crypto.createHash("sha256").update(token).digest("hex");
@@ -210,6 +247,7 @@ function createAccounts({
     c.accountToken = token;
     c.pid = account.pid;
     c.accountExpiresAt = expiresAt;
+    applyAccountAdmin(c, account);
     store.touchAccount(account);
     return token;
   }
@@ -247,7 +285,8 @@ function createAccounts({
     c.account = session.key;
     c.accountToken = token;
     c.pid = session.pid;
-    return { email: session.email, profile: session.profile, profileRevision: session.profileRevision };
+    const admin = applyAccountAdmin(c, store.accounts.get(session.key));
+    return { email: session.email, profile: session.profile, profileRevision: session.profileRevision, admin };
   }
 
   async function authenticate(emailValue, passwordValue, {
@@ -317,6 +356,8 @@ function createAccounts({
       accountToken: client.accountToken,
       accountExpiresAt: client.accountExpiresAt,
       pid: client.pid,
+      admin: client.admin,
+      accountAdmin: client.accountAdmin,
     } : null;
     const token = makeSession(sessionClient, account, key, ttl);
     if (!await store.flush()) {
@@ -530,6 +571,7 @@ function createAccounts({
       c.accountToken = "";
       c.accountExpiresAt = 0;
       c.pid = c.localPid || c.pid;
+      clearAccountAdmin(c);
       if (previousAccount) {
         Object.assign(account, previousAccount);
         store.accounts.set(key, account);
@@ -546,6 +588,7 @@ function createAccounts({
     send(c, {
       t: "account", event: "signed_in", email, token, profile: account.profile,
       profile_revision: getProfileRevision(account), new_account: true, reward: BONUS_BOLTS,
+      admin: Boolean(c.accountAdmin),
     });
   }
 
@@ -619,6 +662,7 @@ function createAccounts({
     send(c, {
       t: "account", event: "signed_in", email: result.email, token: result.token,
       profile: result.profile, profile_revision: result.profileRevision,
+      admin: Boolean(c.accountAdmin),
     });
   }
 
@@ -671,6 +715,7 @@ function createAccounts({
     c.account = null;
     c.accountToken = "";
     c.pid = c.localPid || c.pid;
+    clearAccountAdmin(c);
     send(c, { t: "account", event: "signed_out" });
   }
 
@@ -731,6 +776,7 @@ function createAccounts({
       client.accountToken = "";
       client.accountExpiresAt = 0;
       client.pid = client.localPid || client.pid;
+      clearAccountAdmin(client);
       send(client, { t: "account", event: "signed_out" });
     }
   }

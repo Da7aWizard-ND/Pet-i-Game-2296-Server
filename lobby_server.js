@@ -457,7 +457,7 @@ const handlers = {
     const account = accounts ? accounts.restoreSession(c, m.account_token) : null;
     send(c, { t: "welcome", id: c.id, tag: c.tag, protocol: PROTOCOL, max_players: MAX_PLAYERS, quick_count: QUICK_CHAT_COUNT,
       profile: social.profile(c), cfg: config.current(), cfg_updated: config.updated(),
-      account: account ? { email: account.email } : null, account_profile: account ? account.profile : null,
+      account: account ? { email: account.email, admin: Boolean(account.admin) } : null, account_profile: account ? account.profile : null,
       account_profile_revision: account ? account.profileRevision : 0 });
   },
 

@@ -67,6 +67,24 @@ equal to the number you publish. The `sha256` in the manifest is checked before
 the installer runs: that catches a broken or partial upload, not a compromised
 server, so sign the installer when the game is sold.
 
+## Admin accounts
+
+An admin account opens the in-game admin panel without the admin password.
+Admin rights follow the account's player ID, not its email (emails are not
+confirmed, so an address could be registered by someone else first).
+
+1. Register your own account (website or game) and sign in once from the game,
+   so the account is linked to your game profile.
+2. Open the admin panel with the admin password, press **Users**, find your
+   account and press **Copy player ID** (24 letters and digits).
+3. Add an environment variable to the GoDaddy app:
+   `ADMIN_ACCOUNT_IDS=<that ID>` (several IDs: separate them with commas).
+4. Restart or redeploy the app. Signed in with that account, the game's
+   **Redeem a code** box shows **Open admin panel**.
+
+Suspending the account, signing out or removing the ID takes the rights away.
+The admin password keeps working alongside it.
+
 ## Email accounts and profile sync
 
 The website and in-game Account page can create an account using an email
