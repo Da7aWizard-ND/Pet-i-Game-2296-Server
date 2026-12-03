@@ -29,6 +29,7 @@ const { createAccounts } = require("./accounts");
 const { createUpdates } = require("./updates");
 const { createSprites, ID_PATTERN: SPRITE_ID_PATTERN } = require("./sprites");
 const { createMaps, ID_PATTERN: MAP_ID_PATTERN, BUILTIN: BUILTIN_LEVELS } = require("./maps");
+const { createProfileViews, PID_PATTERN } = require("./profile_views");
 
 const PROTOCOL = 2;              // bump when the message format changes (old games get "please update")
 const PORT = parseInt(process.env.PORT || "8080", 10);
@@ -349,6 +350,7 @@ let config = null;
 let accounts = null;
 let sprites = null;
 let maps = null;
+let profileViews = null;
 
 // ------------------------------------------------------------------ helpers --
 
@@ -546,6 +548,24 @@ const handlers = {
     const room = rooms.get(code);
     if (!room) return error(c, "no_room", `No game with code ${code || "(blank)"}. Check the letters with your friend.`);
     joinRoom(c, room);
+  },
+
+  // Player Profile pop-up: by player id (leaderboards, Packs) or room id (lobby).
+  profile_public(c, m) {
+    if (!profileViews) return;
+    const now = Date.now();
+    c.publicAsks = (c.publicAsks || []).filter((t) => now - t < 10000);
+    if (c.publicAsks.length >= 8) return error(c, "profile_rate", "Slow down a little, then try again.");
+    c.publicAsks.push(now);
+    let pid = typeof m.pid === "string" && PID_PATTERN.test(m.pid) ? m.pid : "";
+    const id = Number.isInteger(m.id) ? m.id : 0;
+    if (!pid && id) {
+      const other = clients.get(id);
+      pid = other && typeof other.pid === "string" ? other.pid : "";
+    }
+    const profile = pid ? profileViews.publicView(pid) : null;
+    if (!profile) return send(c, { t: "profile_public", ok: false, id, pid, text: "That player's profile isn't available." });
+    send(c, { t: "profile_public", ok: true, id, pid, profile });
   },
 
   list(c) {
@@ -794,6 +814,29 @@ async function handleSpriteApi(req, res, pathname) {
   return result.ok ? jsonResponse(res, 200, { sheet: result.sheet }) : accountApiError(res, 400, result.message);
 }
 
+// ----------------------------------------------------- admin profile viewer --
+// /api/admin/profiles?q=<text>&page=<n>   GET search players (tag, username, email, id)
+// /api/admin/profiles/<pid>               GET everything about one player
+// Only a signed-in admin account (ADMIN_ACCOUNT_IDS) may use them. Read-only.
+
+async function handleProfilesApi(req, res, pathname, query) {
+  if (!accounts || !profileViews) return accountApiError(res, 503, "The profile viewer is unavailable.");
+  const session = accounts.accountForSession(cookieValue(req, ACCOUNT_COOKIE), requestIsSecure(req));
+  if (!session) return accountApiError(res, 401, "Sign in with an admin account.");
+  if (!session.admin) return accountApiError(res, 403, "This account is not an admin account.");
+  if (req.method !== "GET") return accountApiError(res, 405, "Use GET.");
+  const parts = pathname.slice("/api/admin/profiles".length).split("/").filter(Boolean);
+  if (parts.length > 1) return accountApiError(res, 404, "Not found.");
+  if (!parts.length) {
+    return jsonResponse(res, 200, profileViews.adminList(query.get("q") || "", Number(query.get("page")) || 0),
+      { "cache-control": "no-store" });
+  }
+  const detail = PID_PATTERN.test(parts[0]) ? profileViews.adminDetail(parts[0]) : null;
+  if (!detail) return accountApiError(res, 404, "No player with that id.");
+  log(`admin ${session.email} viewed profile ${parts[0]}`);
+  return jsonResponse(res, 200, detail, { "cache-control": "no-store" });
+}
+
 // --------------------------------------------------------- admin map editor --
 // /api/admin/maps                      GET list + templates + catalog
 // /api/admin/maps/templates/<id>       GET a built-in map to start from
@@ -884,6 +927,15 @@ const server = http.createServer((req, res) => {
   }
   if (requestPath === "/maps" || (requestPath && requestPath.startsWith("/maps/"))) {
     handlePublicMaps(req, res, requestPath);
+    return;
+  }
+  if (requestPath && (requestPath === "/api/admin/profiles" || requestPath.startsWith("/api/admin/profiles/"))) {
+    const query = new URL(req.url, "http://localhost").searchParams;
+    handleProfilesApi(req, res, requestPath, query).catch((e) => {
+      log("profile HTTP handler error:", e && e.message ? e.message : "unknown_error");
+      if (!res.headersSent) accountApiError(res, 500, "The request could not be completed. Please try again.");
+      else res.destroy();
+    });
     return;
   }
   if (requestPath && (requestPath === "/api/admin/sprites" || requestPath.startsWith("/api/admin/sprites/"))) {
@@ -1055,6 +1107,10 @@ async function main() {
   Object.assign(handlers, accounts.handlers);
   sprites = createSprites({ store, log });
   maps = createMaps({ store, log });
+  profileViews = createProfileViews({
+    store, social,
+    adminIds: new Set(String(process.env.ADMIN_ACCOUNT_IDS || "").split(/[\s,]+/).map((x) => x.toLowerCase()).filter(Boolean)),
+  });
   server.listen(PORT, () => log(`i-Pet Cyber Store 2096 lobby listening on port ${PORT}`));
 }
 

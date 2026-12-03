@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>Profile Viewer · i-Pet Cyber Store 2096 admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Luckiest+Guy&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#170c2b;--bg2:#21123b;--panel:#2a1748;--line:#4b2d78;--ink:#f6f1ff;--soft:#c9b8ea;--pink:#ff3fb4;--cyan:#33ffe0;--gold:#ffd23f;--green:#6cff5a;--red:#ff6b81;--ink2:#120820}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Fredoka,"Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column}
+h1{font:400 26px/1 "Luckiest Guy",Fredoka,sans-serif;color:var(--pink);margin:0;letter-spacing:.02em;text-shadow:2px 3px 0 var(--ink2)}
+h2{font:600 13px/1.2 Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin:0 0 8px}
+h3{font:400 22px/1.1 "Luckiest Guy",Fredoka,sans-serif;color:var(--cyan);margin:0}
+button{font:600 14px/1 Fredoka,sans-serif;min-height:34px;padding:8px 14px;border-radius:10px;border:2px solid var(--ink2);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:2px 3px 0 var(--ink2);display:inline-flex;align-items:center;gap:6px}
+button:hover:not(:disabled){filter:brightness(1.15)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button.primary{background:var(--green);color:var(--ink2)}
+button.small{min-height:26px;padding:4px 10px;font-size:12px;box-shadow:none}
+input{font:14px Fredoka,sans-serif;background:var(--ink2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
+label{display:block;font-size:12px;color:var(--soft);margin:0 0 3px}
+.field{margin-bottom:10px}
+header{display:flex;align-items:center;gap:16px;padding:12px 18px;border-bottom:2px solid var(--line);background:var(--bg2)}
+header nav{display:flex;gap:12px;font-size:13px}
+header nav a{color:var(--soft);text-decoration:none}
+header nav a:hover{color:var(--cyan)}
+header .who{margin-left:auto;color:var(--soft);font-size:13px}
+#status{padding:6px 18px;min-height:30px;font-size:14px;color:var(--soft);border-bottom:1px solid var(--line)}
+#status.ok{color:var(--green)}#status.bad{color:var(--red)}
+main{flex:1;display:grid;grid-template-columns:320px 1fr;min-height:0}
+aside{padding:14px;overflow:auto;border-right:1px solid var(--line);background:var(--bg2);display:flex;flex-direction:column}
+.list{list-style:none;margin:0;padding:0;flex:1;overflow:auto}
+.list li button{width:100%;text-align:left;justify-content:space-between;box-shadow:none;border-color:transparent;background:transparent;margin-bottom:2px;padding:7px 9px;flex-wrap:wrap}
+.list li button[aria-current="true"]{background:var(--panel);border-color:var(--cyan)}
+.list .t{font-weight:600}
+.list small{color:var(--soft);font-weight:400;width:100%;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:13px;color:var(--soft)}
+.detail{overflow:auto;padding:18px 20px}
+.empty{color:var(--soft);padding:40px;text-align:center;max-width:46ch;margin:auto}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.top .id{font:12px ui-monospace,Consolas,monospace;color:var(--soft)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--soft)}
+.pill.yes{color:var(--ink2);background:var(--green);border-color:var(--green)}
+.pill.warn{color:var(--ink2);background:var(--red);border-color:var(--red)}
+.pill.gold{color:var(--ink2);background:var(--gold);border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:14px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:0}
+.kv dt{color:var(--soft)}
+.kv dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.big{font:400 30px/1 "Luckiest Guy",Fredoka,sans-serif;color:var(--gold)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 10px;font-size:13px;margin:0;padding:0;list-style:none}
+.items li{display:flex;justify-content:space-between;gap:6px;color:var(--soft)}
+.items li.have{color:var(--ink)}
+.items li b{font-variant-numeric:tabular-nums}
+.items li.eq{color:var(--cyan)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+details{margin-top:14px;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+summary{cursor:pointer;font-weight:600}
+pre{font:12px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--soft);margin:8px 0 0}
+.gate{max-width:420px;margin:60px auto;background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:24px}
+.gate p{color:var(--soft)}
+[hidden]{display:none!important}
+@media (max-width:760px){main{grid-template-columns:1fr}aside{max-height:45vh;border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Profile Viewer</h1>
+  <nav aria-label="Admin tools"><a href="/admin/maps.html">Map editor</a><a href="/admin/sprites.html">Sprite editor</a></nav>
+  <span class="who" id="who"></span>
+  <button id="logout" hidden>Sign out</button>
+</header>
+
+<section class="gate" id="gate" hidden>
+  <h2 id="gateTitle">Admin sign in</h2>
+  <p id="gateText">Sign in with an admin account.</p>
+  <form id="loginForm">
+    <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+    <button class="primary" type="submit">Sign in</button>
+  </form>
+</section>
+
+<div id="status" role="status" aria-live="polite" hidden></div>
+
+<main id="app" hidden>
+  <aside>
+    <div class="field">
+      <label for="search">Search players</label>
+      <input id="search" type="search" placeholder="Tag, username, email or player id" autocomplete="off">
+    </div>
+    <p class="hint" id="count" style="font-size:12px;color:var(--soft);margin:0 0 8px"></p>
+    <ul class="list" id="list"></ul>
+    <div class="pager">
+      <button class="small" id="prev" disabled>◀ Prev</button>
+      <span id="pageInfo"></span>
+      <button class="small" id="next" disabled>Next ▶</button>
+    </div>
+  </aside>
+
+  <section class="detail" id="detail">
+    <div class="empty" id="empty">Search for a player on the left, then pick one to see their wallet, pet, special items, wardrobe and stats.<br><br>This page only reads profiles; it can't change them.</div>
+    <div id="view" hidden></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const API = "/api/admin/profiles";
+const PETS = ["Puppy", "Kitten", "Bunny", "Hamster", "Mouse", "Rat", "Guinea Pig", "Chinchilla",
+  "Ferret", "Hedgehog", "Lizard", "Frog", "Snake", "Turtle", "Macaw", "Goldfish"];
+const ITEMS = {tennis:"Squeaky Tennis Ball",laser:"Laser Pointer",spring:"Spring Ball",wheel:"Running Wheel",screws:"Tin of Screws",
+  chess:"Pocket Chess Set",carrot:"Knitted Carrot",dust:"Dust-bath Ball",sock:"Borrowed Sock",bag:"Paper Bag",pebble:"Warm Pebble",
+  mic:"Toy Microphone",tunnel:"Rainbow Tunnel",car:"Wind-up Car",bell:"Bell on a String",castle:"Plastic Castle",holo:"Holo Decoy",
+  fog:"Neon Fog Bomb",collar:"Stealth Collar",blink:"Blink Tag",soldout:"\"Sold Out\" Sign",sinkey:"Sin Bin Key",flare:"Spotlight Flare",
+  trolley:"Turbo Trolley",drone:"Sniffer Drone",magnet:"Bolt Magnet",can:"Energy Can",shield:"Shield Bubble"};
+const BADGES = {first:"First Night",regular:"Night Shift Regular",rescuer:"Rescue Ranger",escape:"Escape Artist",catcher:"Top Catcher",
+  ghost:"Ghost of the Aisles",close:"Close Shave",tourist:"Store Tourist",modes:"Mode Master",collector:"Collector",fashion:"Fashion Pet",
+  tidy:"Clean Machine",dreams:"Sweet Dreams",bestfriend:"Best Friends",champion:"Hard Champion"};
+const SLOTS = ["hat", "glasses", "collar", "back"];
+
+let page = 0, pages = 1, current = "", searchTimer = 0;
+
+function say(text, kind = "") {
+  const s = $("status");
+  s.hidden = !text;
+  s.textContent = text || "";
+  s.className = kind;
+}
+
+async function api(path) {
+  const res = await fetch(path, { credentials: "same-origin" });
+  let body = null;
+  try { body = await res.json(); } catch {}
+  if (!res.ok) throw Object.assign(new Error((body && body.error) || `The server said ${res.status}.`), { status: res.status });
+  return body;
+}
+
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v);
+  }
+  for (const k of kids) if (k !== null && k !== undefined) n.append(k);
+  return n;
+}
+const titleCase = (id) => String(id).replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+const pet = (n) => PETS[n] || `Pet ${n}`;
+const num = (n) => (Number(n) || 0).toLocaleString();
+function when(ms) {
+  if (!ms) return "—";
+  const d = new Date(ms);
+  return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) + " " +
+    d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+}
+function kv(rows) {
+  const dl = el("dl", { class: "kv" });
+  for (const [k, v] of rows) dl.append(el("dt", { text: k }), el("dd", { text: v === "" || v === null || v === undefined ? "—" : String(v) }));
+  return dl;
+}
+function card(title, ...kids) { return el("div", { class: "card" }, el("h2", { text: title }), ...kids); }
+
+// ------------------------------------------------------------- sign in --
+async function start() {
+  let me;
+  try {
+    const res = await fetch("/api/me", { credentials: "same-origin" });
+    me = res.ok ? await res.json() : { authenticated: false };
+  } catch {
+    me = { authenticated: false };
+  }
+  if (!me.authenticated) return showGate("Admin sign in", "Sign in with your admin account (the same email and password as the game).", true);
+  $("who").textContent = me.email;
+  $("logout").hidden = false;
+  if (!me.admin) return showGate("Not an admin account", "This account isn't an admin yet. An admin can make it one in the game (Admin panel → Users → Make admin); then reload this page.", false);
+  $("gate").hidden = true;
+  $("app").hidden = false;
+  const fromLink = new URLSearchParams(location.search).get("id");
+  await loadList();
+  if (fromLink && /^[a-f0-9]{24}$/.test(fromLink)) await open(fromLink);
+}
+
+function showGate(title, text, form) {
+  $("gateTitle").textContent = title;
+  $("gateText").textContent = text;
+  $("loginForm").hidden = !form;
+  $("gate").hidden = false;
+  $("app").hidden = true;
+}
+
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  say("Signing in…");
+  try {
+    const res = await fetch("/api/login", {
+      method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: $("email").value, password: $("password").value }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error || `The server said ${res.status}.`);
+    $("password").value = "";
+    say("");
+    await start();
+  } catch (err) {
+    say(err.message, "bad");
+  }
+});
+
+$("logout").addEventListener("click", async () => {
+  try {
+    await fetch("/api/logout", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: "{}" });
+  } catch (err) { say("Sign out failed: " + err.message, "bad"); return; }
+  location.reload();
+});
+
+// ---------------------------------------------------------------- list --
+async function loadList() {
+  const q = $("search").value.trim();
+  try {
+    const data = await api(`${API}?q=${encodeURIComponent(q)}&page=${page}`);
+    page = data.page; pages = data.pages;
+    $("count").textContent = data.total === 1 ? "1 player" : `${num(data.total)} players`;
+    $("pageInfo").textContent = `Page ${page + 1} of ${pages}`;
+    $("prev").disabled = page <= 0;
+    $("next").disabled = page >= pages - 1;
+    drawList(data.rows);
+    say("");
+  } catch (err) {
+    if (err.status === 401 || err.status === 403) return start();
+    say(err.message, "bad");
+  }
+}
+
+function drawList(rows) {
+  const ul = $("list");
+  ul.textContent = "";
+  if (!rows.length) ul.append(el("li", { class: "hint", text: "No players match.", style: "color:var(--soft);padding:8px" }));
+  for (const r of rows) {
+    const name = r.tag || r.username || "(no tag yet)";
+    const sub = [r.username && r.tag ? `@${r.username}` : "", r.email, r.registered ? `${num(r.bolts)} bolts` : "guest", pet(r.pet)]
+      .filter(Boolean).join(" · ");
+    const b = el("button", { type: "button", "aria-current": String(r.pid === current) },
+      el("span", { class: "t", text: name }),
+      r.registered ? el("span", { class: "pill yes", text: "Account" }) : null,
+      el("small", { text: sub }));
+    b.addEventListener("click", () => open(r.pid));
+    ul.append(el("li", {}, b));
+  }
+}
+
+$("search").addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { page = 0; loadList(); }, 250);
+});
+$("prev").addEventListener("click", () => { page--; loadList(); });
+$("next").addEventListener("click", () => { page++; loadList(); });
+
+// -------------------------------------------------------------- detail --
+async function open(pid) {
+  current = pid;
+  for (const b of $("list").querySelectorAll("button")) b.setAttribute("aria-current", "false");
+  say("Loading profile…");
+  try {
+    const d = await api(`${API}/${pid}`);
+    draw(d);
+    history.replaceState(null, "", `?id=${pid}`);
+    say("");
+    loadList();
+  } catch (err) {
+    say(err.message, "bad");
+  }
+}
+
+function draw(d) {
+  const v = $("view");
+  v.textContent = "";
+  $("empty").hidden = true;
+  v.hidden = false;
+  const a = d.account, p = d.profile, o = d.online, pub = d.public || {};
+  const name = (o && o.tag) || (a && a.username) || "Player";
+
+  const top = el("div", { class: "top" }, el("h3", { text: name }));
+  if (a) top.append(el("span", { class: "pill yes", text: "Account" }));
+  else top.append(el("span", { class: "pill", text: "Guest (no account)" }));
+  if (a && a.admin) top.append(el("span", { class: "pill gold", text: "Admin" }));
+  if (a && a.suspended_at) top.append(el("span", { class: "pill warn", text: "Suspended" }));
+  top.append(el("span", { class: "id", text: d.pid }));
+  const refresh = el("button", { class: "small", type: "button", text: "↻ Reload" });
+  refresh.addEventListener("click", () => open(d.pid));
+  top.append(refresh);
+  v.append(top);
+
+  const grid = el("div", { class: "grid" });
+  v.append(grid);
+
+  if (p) {
+    grid.append(card("Wallet",
+      el("div", { class: "big", text: `${num(p.wallet.bolts)} bolts` }),
+      kv([["Vending passes", p.wallet.vending_passes],
+        ["Bonus challenges until", p.wallet.bonus_challenge_expiry ? when(p.wallet.bonus_challenge_expiry * 1000) : "—"]])));
+    const fit = p.wardrobe.equipped_outfit;
+    grid.append(card("Pet",
+      kv([["Pet", pet(p.identity.selected_pet)], ["Nickname", p.identity.pet_nickname],
+        ["Display name", p.identity.display_name],
+        ...SLOTS.map((s) => [titleCase(s), fit[s] ? titleCase(fit[s]) : "—"]),
+        ["Favourite pet", p.identity.favourites.pet !== "" ? pet(Number(p.identity.favourites.pet)) : "—"],
+        ["Favourite mode", p.identity.favourites.mode ? titleCase(p.identity.favourites.mode) : "—"],
+        ["Favourite map", p.identity.favourites.map ? titleCase(p.identity.favourites.map) : "—"]])));
+
+    const items = el("ul", { class: "items" });
+    let total = 0;
+    for (const [id, n] of Object.entries(p.items.special_items)) {
+      total += n;
+      const li = el("li", { class: (n > 0 ? "have" : "") + (id === p.items.equipped_special ? " eq" : "") },
+        el("span", { text: (ITEMS[id] || titleCase(id)) + (id === p.items.equipped_special ? " ★" : "") }), el("b", { text: String(n) }));
+      items.append(li);
+    }
+    grid.append(card(`Special items · ${total}`, items,
+      el("p", { class: "hint", style: "font-size:12px;color:var(--soft);margin:8px 0 0", text: "★ equipped · 5 of each at most" })));
+
+    const owned = p.wardrobe.owned_wardrobe;
+    const ward = el("div");
+    for (const s of SLOTS) {
+      const mine = owned.filter((id) => (WARDROBE_SLOT[id] || "") === s);
+      ward.append(kv([[titleCase(s), mine.length ? mine.map((id) => titleCase(id) + (fit[s] === id ? " (worn)" : "")).join(", ") : "—"]]));
+    }
+    grid.append(card(`Wardrobe · ${owned.length} owned`, ward));
+
+    const badges = el("div", { class: "tags" });
+    for (const [id, date] of Object.entries(p.progress.badges)) badges.append(el("span", { class: "pill", text: `${BADGES[id] || titleCase(id)} · ${date}` }));
+    if (!badges.childElementCount) badges.append(el("span", { class: "hint", style: "color:var(--soft)", text: "No badges yet." }));
+    grid.append(card(`Badges · ${Object.keys(p.progress.badges).length}`, badges));
+
+    const stats = [];
+    const nested = [];
+    for (const [k, val] of Object.entries(p.progress.lifetime_stats)) {
+      if (typeof val === "number") stats.push([titleCase(k), num(val)]);
+      else if (val && typeof val === "object") nested.push([titleCase(k), Object.entries(val).sort((x, y) => y[1] - x[1])
+        .slice(0, 6).map(([kk, n]) => `${k === "pets" ? pet(Number(kk)) : titleCase(kk)} ${num(n)}`).join(", ")]);
+    }
+    grid.append(card("Lifetime stats", kv(stats.length || nested.length ? [...stats, ...nested] : [["Matches", "none yet"]])));
+  }
+
+  if (o) {
+    grid.append(card("Online",
+      kv([["Tag", o.tag], ["Rank", `${o.rank_name}`], ["Season Paw Points", num(o.season_pp)], ["This week", num(o.week_pp)],
+        ["All-time Paw Points", num(o.total_pp)], ["Online matches", num(o.matches)],
+        ["Pack", o.pack ? `[${o.pack.tag}] ${o.pack.name}` : "—"], ["Last seen", when(o.seen)],
+        ...(p ? [] : [["Pet", pet(o.species)], ["Hat", o.hat ? titleCase(o.hat) : "—"]])])));
+  }
+
+  if (a) {
+    grid.append(card("Account",
+      kv([["Email", a.email], ["Username", a.username], ["Name", [a.first_name, a.surname].filter(Boolean).join(" ")],
+        ["Country", a.country], ["Created", when(a.created_at)], ["Activated", when(a.activated_at)],
+        ["Suspended", a.suspended_at ? when(a.suspended_at) : "no"], ["Profile saved", when(a.profile_updated_at)],
+        ["Profile revision", a.profile_revision], ["Signed-in devices", a.sessions]])));
+  } else {
+    grid.append(card("Account", el("p", { style: "margin:0;color:var(--soft)", text: "This player hasn't made an account, so there's no saved wallet, items or wardrobe on the server. Their progress lives on their device." })));
+  }
+
+  const raw = el("details", {}, el("summary", { text: "Raw data" }), el("pre", { text: JSON.stringify({ profile: p, online: o, public: pub }, null, 2) }));
+  v.append(raw);
+}
+
+// scripts/wardrobe.gd: id -> slot
+const WARDROBE_SLOT = {
+  party: "hat", antenna: "hat", bow: "hat", chef: "hat", tophat: "hat", headphones: "hat", propeller: "hat", halo: "hat", cap: "hat",
+  cowboy: "hat", pirate: "hat", wizard: "hat", viking: "hat", crown: "hat",
+  specs: "glasses", hearts: "glasses", stars: "glasses", visor: "glasses", aviators: "glasses", catseye: "glasses", flower: "glasses",
+  pixel: "glasses", prism: "glasses", bolt: "glasses", racer: "glasses",
+  bowtie: "collar", bandana: "collar", spikes: "collar", chain: "collar",
+  backpack: "back", cape: "back", wings: "back", jetpack: "back",
+};
+
+start();
+</script>
+</body>
+</html>

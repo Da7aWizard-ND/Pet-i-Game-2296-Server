@@ -694,10 +694,27 @@ function createSocial({ store, clients, send, error, log, cleanText, cleanTag })
     return k ? k.tag : "";
   }
 
+  // What anyone may see about a player (Player Profile pop-up): no secrets, no inbox.
+  function publicInfo(pid) {
+    const p = typeof pid === "string" ? store.players.get(pid) : null;
+    if (!p) return null;
+    const w = weekId();
+    const s = seasonId();
+    const seasonPp = p.season && p.season.id === s ? p.season.pp : 0;
+    const r = rankOf(seasonPp);
+    const k = packOf(p);
+    return {
+      tag: p.tag || "", species: p.species || 0, hat: p.hat || "", seen: p.seen || 0,
+      rank: r, rank_name: RANKS[r].name, season_pp: seasonPp,
+      week_pp: p.week && p.week.id === w ? p.week.pp : 0,
+      total_pp: p.total || 0, online_matches: p.matches || 0, pack: k ? patchOf(k) : null,
+    };
+  }
+
   setInterval(rollover, 60 * 1000);
   rollover();
 
-  return { identify, playerOf, profile, badge, awardMatch, handlers, turf, packRoomFor, canJoinPackRoom, packTagOf, RANKS };
+  return { identify, playerOf, profile, badge, awardMatch, handlers, turf, packRoomFor, canJoinPackRoom, packTagOf, publicInfo, RANKS };
 }
 
 module.exports = { createSocial, RANKS, weekId, seasonId, FACTIONS };
