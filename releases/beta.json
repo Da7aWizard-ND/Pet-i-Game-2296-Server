@@ -1,16 +1,16 @@
 {
     "channel":  "beta",
-    "version":  "1.14.4",
+    "version":  "1.14.5",
     "min_version":  "1.12.0",
-    "url":  "/releases/iPetSetup-1.14.4.exe",
-    "sha256":  "dd5bf2fe87d1cdbee9dce825f5f0b2687f8d3c395d83e8c864a847c602db1c8c",
-    "size":  37531617,
-    "notes":  "1.14.4 beta: the new Pet Room, a home for your pets with a bed, toys, a bath and messes to tidy.",
+    "url":  "/releases/iPetSetup-1.14.5.exe",
+    "sha256":  "a976fa810945d0e0e6c4cf6c1a84c9ccd4f656b29d88852f332de5c2a20849c1",
+    "size":  37557788,
+    "notes":  "1.14.5 beta: your profile, wallet, items and wardrobe are saved on the server when you sign in; a new Profile screen and Player Profile pop-ups; bolts are now checked by the server.",
     "mandatory":  false,
-    "published":  "2026-12-03T15:47:01.576Z",
+    "published":  "2026-12-03T18:23:20.433Z",
     "android":  {
-                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.14.4-beta.apk",
-                    "sha256":  "115f1bf04046fa5f5b0f4b84ecb3803042063533229ac6c40a28806e3cd5dde5",
-                    "size":  61112826
+                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.14.5-beta.apk",
+                    "sha256":  "652e9c4ecbddb6b31699b70bc1511464ea3110c05b772d1fa873bd611d44dec9",
+                    "size":  61146065
                 }
 }
