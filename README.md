@@ -85,6 +85,22 @@ confirmed, so an address could be registered by someone else first).
 Suspending the account, signing out or removing the ID takes the rights away.
 The admin password keeps working alongside it.
 
+## Sprite editor (admins only)
+
+`/admin/sprites.html` on the website is a sprite sheet editor: choose a PNG
+(2 MB, 4096 × 4096 at most), drag boxes round each frame, name them and group
+them into animations, or cut the picture into a grid. **Save to server** keeps
+the sheet in the server's store (`s:<id>`), so it opens from any browser.
+**Export Godot .tres** downloads a SpriteFrames file for an AnimatedSprite2D
+(put the picture at the "Godot picture path" in the project); **Export JSON**
+downloads the frame list.
+
+Only a signed-in admin account (see Admin accounts) can open sheets; everyone
+else gets "Sign in" or "Not an admin account". The routes are
+`/api/admin/sprites`, `/api/admin/sprites/<id>` (GET, PUT, DELETE) and
+`/api/admin/sprites/<id>/image`. Sheets saved here do not change the game until
+the exported files are added to the project and a new version is released.
+
 ## Email accounts and profile sync
 
 The website and in-game Account page can create an account using an email

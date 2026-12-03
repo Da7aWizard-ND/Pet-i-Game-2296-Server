@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sprite Editor · i-Pet Cyber Store 2096 admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Luckiest+Guy&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#170c2b;--bg2:#21123b;--panel:#2a1748;--line:#4b2d78;--ink:#f6f1ff;--soft:#c9b8ea;--pink:#ff3fb4;--cyan:#33ffe0;--gold:#ffd23f;--green:#6cff5a;--red:#ff6b81;--ink2:#120820}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Fredoka,"Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column}
+h1{font:400 26px/1 "Luckiest Guy",Fredoka,sans-serif;color:var(--pink);margin:0;letter-spacing:.02em;text-shadow:2px 3px 0 var(--ink2)}
+h2{font:600 13px/1.2 Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin:0 0 8px}
+button,.file{font:600 14px/1 Fredoka,sans-serif;min-height:34px;padding:8px 14px;border-radius:10px;border:2px solid var(--ink2);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:2px 3px 0 var(--ink2);display:inline-flex;align-items:center;gap:6px}
+button:hover:not(:disabled),.file:hover{filter:brightness(1.15)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,.file:focus-within,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button.primary{background:var(--green);color:var(--ink2)}
+button.cyan{background:var(--cyan);color:var(--ink2)}
+button.danger{background:transparent;color:var(--red);border-color:var(--red);box-shadow:none}
+button.small{min-height:26px;padding:4px 8px;font-size:12px;box-shadow:none}
+.file input{position:absolute;width:1px;height:1px;opacity:0}
+input,select{font:14px Fredoka,sans-serif;background:var(--ink2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:100%}
+label{display:block;font-size:12px;color:var(--soft);margin:0 0 3px}
+.field{margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:end}
+.row>*{flex:1}
+header{display:flex;align-items:center;gap:16px;padding:12px 18px;border-bottom:2px solid var(--line);background:var(--bg2)}
+header .who{margin-left:auto;color:var(--soft);font-size:13px}
+#status{padding:6px 18px;min-height:30px;font-size:14px;color:var(--soft);border-bottom:1px solid var(--line)}
+#status.ok{color:var(--green)}#status.bad{color:var(--red)}
+main{flex:1;display:grid;grid-template-columns:230px 1fr 290px;min-height:0}
+aside{padding:14px;overflow:auto;border-right:1px solid var(--line);background:var(--bg2)}
+aside.right{border-right:0;border-left:1px solid var(--line)}
+.sheets{list-style:none;margin:0 0 12px;padding:0}
+.sheets li button{width:100%;justify-content:space-between;box-shadow:none;border-color:transparent;background:transparent;margin-bottom:2px}
+.sheets li button[aria-current="true"]{background:var(--panel);border-color:var(--cyan)}
+.sheets small{color:var(--soft);font-weight:400}
+.center{display:flex;flex-direction:column;min-height:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.toolbar .sep{width:1px;height:26px;background:var(--line)}
+.toolbar select{width:auto}
+.stage{flex:1;overflow:auto;padding:16px;background:
+  repeating-conic-gradient(#1d1033 0 25%, #241540 0 50%) 0 0/16px 16px}
+canvas{display:block;image-rendering:pixelated;cursor:crosshair;box-shadow:0 0 0 1px var(--line)}
+.empty{color:var(--soft);padding:40px;text-align:center;max-width:46ch;margin:auto}
+.frames{list-style:none;margin:0;padding:0;max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.frames li{display:flex;align-items:center;gap:6px;padding:5px 8px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
+.frames li:last-child{border-bottom:0}
+.frames li[aria-selected="true"]{background:var(--panel);box-shadow:inset 3px 0 0 var(--cyan)}
+.frames li .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frames li .a{color:var(--gold);font-size:11px}
+.frames li .c{color:var(--soft);font-size:11px;font-variant-numeric:tabular-nums}
+details{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+summary{cursor:pointer;font-weight:600}
+.hint{font-size:12px;color:var(--soft);margin:6px 0 0}
+.gate{max-width:420px;margin:60px auto;background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:24px}
+.gate p{color:var(--soft)}
+[hidden]{display:none!important}
+.dirty::after{content:" •";color:var(--gold)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Sprite Editor</h1>
+  <span class="who" id="who"></span>
+  <button id="logout" hidden>Sign out</button>
+</header>
+
+<section class="gate" id="gate" hidden>
+  <h2 id="gateTitle">Admin sign in</h2>
+  <p id="gateText">Sign in with an admin account.</p>
+  <form id="loginForm">
+    <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+    <button class="primary" type="submit">Sign in</button>
+  </form>
+</section>
+
+<div id="status" role="status" aria-live="polite" hidden></div>
+
+<main id="app" hidden>
+  <aside>
+    <h2>Sheets</h2>
+    <ul class="sheets" id="sheetList"></ul>
+    <button id="newSheet" class="cyan">+ New sheet</button>
+  </aside>
+
+  <section class="center">
+    <div class="toolbar">
+      <label class="file" title="Open a PNG picture from your computer">Choose picture
+        <input id="pickImage" type="file" accept="image/png">
+      </label>
+      <label class="file" title="Load frames from a JSON file made by this editor">Import JSON
+        <input id="pickJson" type="file" accept="application/json,.json">
+      </label>
+      <span class="sep"></span>
+      <label for="zoom" style="margin:0">Zoom</label>
+      <select id="zoom"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>6</option><option>8</option></select>
+      <label style="margin:0;display:flex;gap:6px;align-items:center"><input id="showNames" type="checkbox" checked style="width:auto">Names</label>
+      <span class="sep"></span>
+      <button id="save" class="primary" disabled>Save to server</button>
+      <button id="exportJson" disabled>Export JSON</button>
+      <button id="exportGodot" disabled title="SpriteFrames resource for an AnimatedSprite2D">Export Godot .tres</button>
+    </div>
+    <div class="stage" id="stage">
+      <div class="empty" id="empty">Pick a sheet on the left, or press <b>New sheet</b> and choose a PNG picture.<br><br>Drag on the picture to draw a frame. Click a frame to select it, drag it to move, drag its corner to resize. Arrow keys nudge (Shift: resize), Delete removes it.</div>
+      <canvas id="canvas" hidden tabindex="0" aria-label="Sprite sheet picture with frame boxes"></canvas>
+    </div>
+  </section>
+
+  <aside class="right">
+    <h2>Sheet</h2>
+    <div class="field"><label for="sheetName">Name</label><input id="sheetName" maxlength="40"></div>
+    <div class="row">
+      <div class="field"><label for="sheetId">Id</label><input id="sheetId" maxlength="40" pattern="[a-z0-9][a-z0-9_-]*"></div>
+      <div class="field" style="flex:.5"><label for="fps">Speed (fps)</label><input id="fps" type="number" min="1" max="60" value="8"></div>
+    </div>
+    <div class="field"><label for="texPath">Godot picture path</label><input id="texPath" placeholder="res://assets/sprites/name.png"></div>
+    <p class="hint" id="picInfo"></p>
+
+    <h2 style="margin-top:14px">Frames <span id="frameCount"></span></h2>
+    <ul class="frames" id="frameList" role="listbox" aria-label="Frames"></ul>
+    <div class="row" style="margin-top:6px">
+      <button class="small" id="up" disabled>▲ Up</button>
+      <button class="small" id="down" disabled>▼ Down</button>
+      <button class="small danger" id="removeFrame" disabled>Remove</button>
+    </div>
+
+    <div id="props" hidden>
+      <h2 style="margin-top:14px">Selected frame</h2>
+      <div class="row">
+        <div class="field"><label for="fName">Name</label><input id="fName" maxlength="40"></div>
+        <div class="field"><label for="fAnim">Animation</label><input id="fAnim" maxlength="30" placeholder="default"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="fx">X</label><input id="fx" type="number" min="0"></div>
+        <div class="field"><label for="fy">Y</label><input id="fy" type="number" min="0"></div>
+        <div class="field"><label for="fw">W</label><input id="fw" type="number" min="1"></div>
+        <div class="field"><label for="fh">H</label><input id="fh" type="number" min="1"></div>
+      </div>
+    </div>
+
+    <details>
+      <summary>Cut into a grid</summary>
+      <div class="row" style="margin-top:8px">
+        <div class="field"><label for="gw">Cell W</label><input id="gw" type="number" min="1" value="64"></div>
+        <div class="field"><label for="gh">Cell H</label><input id="gh" type="number" min="1" value="64"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="gAnim">Animation</label><input id="gAnim" maxlength="30" placeholder="walk"></div>
+        <div class="field"><label style="display:flex;gap:6px;align-items:center;margin-top:18px"><input id="gSkip" type="checkbox" checked style="width:auto">Skip empty</label></div>
+      </div>
+      <button id="slice" class="cyan" disabled>Add grid frames</button>
+      <p class="hint">Adds a frame for every cell. Empty (see-through) cells are skipped.</p>
+    </details>
+
+    <button id="deleteSheet" class="danger" disabled>Delete this sheet</button>
+  </aside>
+</main>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const API = "/api/admin/sprites";
+const NAME_RE = /^[A-Za-z0-9 _.-]{1,40}$/;
+const ANIM_RE = /^[A-Za-z0-9_-]{0,30}$/;
+const ID_RE = /^[a-z0-9][a-z0-9_-]{0,39}$/;
+const MAX_PNG = 2 * 1024 * 1024;
+
+let sheets = [];
+let sheet = null;          // {id, name, fps, texturePath, frames, saved(bool)}
+let img = null;            // HTMLImageElement
+let newImageData = null;   // data URL picked this session (sent on next save)
+let selected = -1;
+let dirty = false;
+let drag = null;
+
+function say(text, kind = "") {
+  const s = $("status");
+  s.hidden = !text;
+  s.textContent = text || "";
+  s.className = kind;
+}
+
+async function api(path, options = {}) {
+  const res = await fetch(path, { credentials: "same-origin", ...options });
+  let body = null;
+  try { body = await res.json(); } catch {}
+  if (!res.ok) throw Object.assign(new Error((body && body.error) || `The server said ${res.status}.`), { status: res.status });
+  return body;
+}
+
+// ------------------------------------------------------------- sign in --
+async function start() {
+  let me;
+  try {
+    const res = await fetch("/api/me", { credentials: "same-origin" });
+    me = res.ok ? await res.json() : { authenticated: false };
+  } catch {
+    me = { authenticated: false };
+  }
+  if (!me.authenticated) return showGate("Admin sign in", "Sign in with your admin account (the same email and password as the game).", true);
+  $("who").textContent = me.email;
+  $("logout").hidden = false;
+  if (!me.admin) return showGate("Not an admin account", "This account isn't listed as an admin on the server. Add its player ID to ADMIN_ACCOUNT_IDS (see the server README), then reload.", false);
+  $("gate").hidden = true;
+  $("app").hidden = false;
+  await loadList();
+}
+
+function showGate(title, text, form) {
+  $("gateTitle").textContent = title;
+  $("gateText").textContent = text;
+  $("loginForm").hidden = !form;
+  $("gate").hidden = false;
+  $("app").hidden = true;
+}
+
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  say("Signing in…");
+  try {
+    await api("/api/login", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: $("email").value, password: $("password").value }),
+    });
+    $("password").value = "";
+    say("");
+    await start();
+  } catch (err) {
+    say(err.message, "bad");
+  }
+});
+
+$("logout").addEventListener("click", async () => {
+  if (dirty && !confirm("You have unsaved changes. Sign out anyway?")) return;
+  try { await api("/api/logout", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }); } catch {}
+  location.reload();
+});
+
+// -------------------------------------------------------------- sheets --
+async function loadList() {
+  try {
+    sheets = (await api(API)).sheets;
+    drawList();
+  } catch (err) {
+    say(err.message, "bad");
+  }
+}
+
+function drawList() {
+  const ul = $("sheetList");
+  ul.textContent = "";
+  if (!sheets.length) {
+    const li = document.createElement("li");
+    li.className = "hint";
+    li.textContent = "No sheets yet.";
+    ul.append(li);
+  }
+  for (const s of sheets) {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("aria-current", sheet && sheet.id === s.id ? "true" : "false");
+    const name = document.createElement("span");
+    name.textContent = s.name;
+    const n = document.createElement("small");
+    n.textContent = `${s.frames} fr`;
+    b.append(name, n);
+    b.addEventListener("click", () => openSheet(s.id));
+    li.append(b);
+    ul.append(li);
+  }
+}
+
+function leaveOk() {
+  return !dirty || confirm("You have unsaved changes on this sheet. Leave it anyway?");
+}
+
+async function openSheet(id) {
+  if (!leaveOk()) return;
+  say("Opening…");
+  try {
+    const { sheet: s } = await api(`${API}/${encodeURIComponent(id)}`);
+    const picture = await loadImage(`${API}/${encodeURIComponent(id)}/image?t=${Date.now()}`);
+    sheet = { id: s.id, name: s.name, fps: s.fps || 8, texturePath: s.texturePath || "", frames: s.frames.map((f) => ({ ...f })), saved: true };
+    img = picture;
+    newImageData = null;
+    selected = -1;
+    setDirty(false);
+    fillSheetFields();
+    say(`Opened “${s.name}”.`, "ok");
+  } catch (err) {
+    say(err.message, "bad");
+  }
+}
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const i = new Image();
+    i.onload = () => resolve(i);
+    i.onerror = () => reject(new Error("The picture could not be loaded."));
+    i.src = src;
+  });
+}
+
+$("newSheet").addEventListener("click", () => {
+  if (!leaveOk()) return;
+  sheet = { id: "", name: "", fps: 8, texturePath: "", frames: [], saved: false };
+  img = null;
+  newImageData = null;
+  selected = -1;
+  setDirty(false);
+  fillSheetFields();
+  $("sheetName").focus();
+  say("New sheet: give it a name, then choose a PNG picture.");
+});
+
+function slug(text) {
+  return text.toLowerCase().replace(/[^a-z0-9_-]+/g, "_").replace(/^[_-]+|_+$/g, "").slice(0, 40);
+}
+
+function fillSheetFields() {
+  $("sheetName").value = sheet ? sheet.name : "";
+  $("sheetId").value = sheet ? sheet.id : "";
+  $("sheetId").readOnly = !!(sheet && sheet.saved);
+  $("fps").value = sheet ? sheet.fps : 8;
+  $("texPath").value = sheet ? sheet.texturePath : "";
+  drawList();
+  refresh();
+}
+
+$("sheetName").addEventListener("input", () => {
+  if (!sheet) return;
+  sheet.name = $("sheetName").value;
+  if (!sheet.saved) {
+    sheet.id = slug(sheet.name);
+    $("sheetId").value = sheet.id;
+  }
+  setDirty(true);
+});
+$("sheetId").addEventListener("input", () => { if (sheet && !sheet.saved) { sheet.id = $("sheetId").value.trim(); setDirty(true); } });
+$("fps").addEventListener("input", () => { if (sheet) { sheet.fps = parseInt($("fps").value, 10) || 8; setDirty(true); } });
+$("texPath").addEventListener("input", () => { if (sheet) { sheet.texturePath = $("texPath").value.trim(); setDirty(true); } });
+
+$("pickImage").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  if (!sheet) $("newSheet").click();
+  if (!sheet) return;
+  if (file.type !== "image/png") return say("Choose a PNG picture.", "bad");
+  if (file.size > MAX_PNG) return say("That picture is over 2 MB. Make it smaller first.", "bad");
+  const data = await new Promise((resolve) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.readAsDataURL(file);
+  });
+  try {
+    img = await loadImage(data);
+  } catch (err) {
+    return say(err.message, "bad");
+  }
+  newImageData = data;
+  if (!sheet.name) {
+    sheet.name = file.name.replace(/\.png$/i, "").slice(0, 40).replace(/[^A-Za-z0-9 _.-]/g, "_");
+    if (!sheet.saved) sheet.id = slug(sheet.name);
+  }
+  if (!sheet.texturePath) sheet.texturePath = `res://assets/sprites/${file.name.replace(/[^A-Za-z0-9 _.-]/g, "_")}`;
+  const outside = sheet.frames.filter((f) => f.x + f.w > img.width || f.y + f.h > img.height).length;
+  setDirty(true);
+  fillSheetFields();
+  say(`Picture loaded: ${img.width} × ${img.height}.` + (outside ? ` ${outside} frame(s) now go past the edge; fix them before saving.` : ""), outside ? "bad" : "ok");
+});
+
+$("pickJson").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file || !sheet) return say(sheet ? "" : "Open or start a sheet first.", "bad");
+  try {
+    const data = JSON.parse(await file.text());
+    const list = Array.isArray(data.frames) ? data.frames : [];
+    const frames = list.map((f) => ({
+      name: String(f.name || ""), anim: String(f.anim || ""),
+      x: f.x | 0, y: f.y | 0, w: (f.w ?? f.width) | 0, h: (f.h ?? f.height) | 0,
+    }));
+    sheet.frames = frames;
+    if (data.fps) sheet.fps = data.fps | 0;
+    selected = -1;
+    setDirty(true);
+    fillSheetFields();
+    say(`Imported ${frames.length} frame(s) from ${file.name}.`, "ok");
+  } catch {
+    say("That file isn't a frames JSON file.", "bad");
+  }
+});
+
+// -------------------------------------------------------------- frames --
+function frameProblem(f, i) {
+  if (!NAME_RE.test(f.name)) return `Frame ${i + 1}: names use letters, digits, spaces, _ . - (1-40).`;
+  if (!ANIM_RE.test(f.anim)) return `Frame “${f.name}”: animation names use letters, digits, _ and -.`;
+  if (sheet.frames.some((o, j) => j !== i && o.name.toLowerCase() === f.name.toLowerCase())) return `Two frames are called “${f.name}”.`;
+  if (f.w < 1 || f.h < 1) return `Frame “${f.name}” must be at least 1 × 1.`;
+  if (img && (f.x < 0 || f.y < 0 || f.x + f.w > img.width || f.y + f.h > img.height)) return `Frame “${f.name}” goes past the edge of the picture.`;
+  return "";
+}
+
+function nextName(prefix) {
+  const base = (prefix || "frame").replace(/[^A-Za-z0-9_-]/g, "_") || "frame";
+  for (let n = 1; ; n++) {
+    const name = `${base}_${String(n).padStart(2, "0")}`;
+    if (!sheet.frames.some((f) => f.name.toLowerCase() === name.toLowerCase())) return name;
+  }
+}
+
+function addFrame(box, anim) {
+  const f = { name: nextName(anim), anim: anim || "", ...box };
+  sheet.frames.push(f);
+  selected = sheet.frames.length - 1;
+  setDirty(true);
+  refresh();
+}
+
+function drawFrames() {
+  const ul = $("frameList");
+  ul.textContent = "";
+  if (!sheet) return;
+  sheet.frames.forEach((f, i) => {
+    const li = document.createElement("li");
+    li.setAttribute("role", "option");
+    li.setAttribute("aria-selected", i === selected ? "true" : "false");
+    const n = document.createElement("span"); n.className = "n"; n.textContent = f.name;
+    const a = document.createElement("span"); a.className = "a"; a.textContent = f.anim;
+    const c = document.createElement("span"); c.className = "c"; c.textContent = `${f.x},${f.y} ${f.w}×${f.h}`;
+    li.append(n, a, c);
+    li.addEventListener("click", () => { selected = i; refresh(); });
+    ul.append(li);
+    if (i === selected) li.scrollIntoView({ block: "nearest" });
+  });
+  $("frameCount").textContent = sheet.frames.length ? `(${sheet.frames.length})` : "";
+}
+
+function fillProps() {
+  const f = sheet && sheet.frames[selected];
+  $("props").hidden = !f;
+  $("up").disabled = !f || selected === 0;
+  $("down").disabled = !f || selected === sheet.frames.length - 1;
+  $("removeFrame").disabled = !f;
+  if (!f) return;
+  for (const [id, key] of [["fName", "name"], ["fAnim", "anim"], ["fx", "x"], ["fy", "y"], ["fw", "w"], ["fh", "h"]]) {
+    if (document.activeElement !== $(id)) $(id).value = f[key];
+  }
+}
+
+for (const [id, key, num] of [["fName", "name"], ["fAnim", "anim"], ["fx", "x", 1], ["fy", "y", 1], ["fw", "w", 1], ["fh", "h", 1]]) {
+  $(id).addEventListener("input", () => {
+    const f = sheet && sheet.frames[selected];
+    if (!f) return;
+    f[key] = num ? Math.max(key === "w" || key === "h" ? 1 : 0, parseInt($(id).value, 10) || 0) : $(id).value.trim();
+    setDirty(true);
+    refresh();
+  });
+}
+
+$("up").addEventListener("click", () => move(-1));
+$("down").addEventListener("click", () => move(1));
+function move(d) {
+  const j = selected + d;
+  if (!sheet || selected < 0 || j < 0 || j >= sheet.frames.length) return;
+  [sheet.frames[selected], sheet.frames[j]] = [sheet.frames[j], sheet.frames[selected]];
+  selected = j;
+  setDirty(true);
+  refresh();
+}
+$("removeFrame").addEventListener("click", removeSelected);
+function removeSelected() {
+  if (!sheet || selected < 0) return;
+  sheet.frames.splice(selected, 1);
+  selected = Math.min(selected, sheet.frames.length - 1);
+  setDirty(true);
+  refresh();
+}
+
+$("slice").addEventListener("click", () => {
+  if (!sheet || !img) return;
+  const cw = parseInt($("gw").value, 10), ch = parseInt($("gh").value, 10);
+  if (!(cw > 0 && ch > 0)) return say("Cell sizes must be 1 or more.", "bad");
+  const anim = $("gAnim").value.trim();
+  if (!ANIM_RE.test(anim)) return say("Animation names use letters, digits, _ and -.", "bad");
+  let pixels = null;
+  if ($("gSkip").checked) {
+    const c = document.createElement("canvas");
+    c.width = img.width; c.height = img.height;
+    const g = c.getContext("2d");
+    g.drawImage(img, 0, 0);
+    pixels = g.getImageData(0, 0, img.width, img.height).data;
+  }
+  const empty = (x, y) => {
+    if (!pixels) return false;
+    for (let yy = y; yy < y + ch; yy++) for (let xx = x; xx < x + cw; xx++) if (pixels[(yy * img.width + xx) * 4 + 3] > 8) return false;
+    return true;
+  };
+  let added = 0, skipped = 0;
+  for (let y = 0; y + ch <= img.height; y += ch) {
+    for (let x = 0; x + cw <= img.width; x += cw) {
+      if (empty(x, y)) { skipped++; continue; }
+      if (sheet.frames.length >= 1000) break;
+      sheet.frames.push({ name: nextName(anim), anim, x, y, w: cw, h: ch });
+      added++;
+    }
+  }
+  selected = sheet.frames.length - 1;
+  setDirty(true);
+  refresh();
+  say(`Added ${added} frame(s)` + (skipped ? `, skipped ${skipped} empty cell(s).` : "."), "ok");
+});
+
+// -------------------------------------------------------------- canvas --
+const canvas = $("canvas");
+const ctx = canvas.getContext("2d");
+const zoom = () => parseInt($("zoom").value, 10);
+
+function draw() {
+  const has = !!(sheet && img);
+  canvas.hidden = !has;
+  $("empty").hidden = has;
+  if (!has) return;
+  const z = zoom();
+  canvas.width = img.width * z;
+  canvas.height = img.height * z;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  ctx.font = "600 12px Fredoka, sans-serif";
+  sheet.frames.forEach((f, i) => {
+    const on = i === selected;
+    ctx.lineWidth = on ? 2 : 1;
+    ctx.strokeStyle = on ? "#33ffe0" : (frameProblem(f, i) ? "#ff6b81" : "#ffd23f");
+    ctx.fillStyle = on ? "rgba(51,255,224,.12)" : "rgba(255,210,63,.06)";
+    ctx.fillRect(f.x * z, f.y * z, f.w * z, f.h * z);
+    ctx.strokeRect(f.x * z + .5, f.y * z + .5, f.w * z - 1, f.h * z - 1);
+    if (on) {
+      ctx.fillStyle = "#33ffe0";
+      ctx.fillRect((f.x + f.w) * z - 6, (f.y + f.h) * z - 6, 6, 6);
+    }
+    if ($("showNames").checked && f.w * z > 24) {
+      ctx.fillStyle = "rgba(18,8,32,.75)";
+      const w = Math.min(ctx.measureText(f.name).width + 6, f.w * z);
+      ctx.fillRect(f.x * z, f.y * z, w, 15);
+      ctx.fillStyle = on ? "#33ffe0" : "#f6f1ff";
+      ctx.fillText(f.name, f.x * z + 3, f.y * z + 11, f.w * z - 4);
+    }
+  });
+  if (drag && drag.kind === "new") {
+    const r = rectOf(drag.start, drag.now);
+    ctx.strokeStyle = "#ff3fb4";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 3]);
+    ctx.strokeRect(r.x * z + .5, r.y * z + .5, r.w * z, r.h * z);
+    ctx.setLineDash([]);
+  }
+}
+
+function point(e) {
+  const r = canvas.getBoundingClientRect();
+  const z = zoom();
+  return {
+    x: Math.max(0, Math.min(img.width, Math.round((e.clientX - r.left) / z))),
+    y: Math.max(0, Math.min(img.height, Math.round((e.clientY - r.top) / z))),
+    px: e.clientX - r.left, py: e.clientY - r.top,
+  };
+}
+
+function rectOf(a, b) {
+  return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y) };
+}
+
+function hit(p) {
+  for (let i = sheet.frames.length - 1; i >= 0; i--) {
+    const f = sheet.frames[i];
+    if (p.x >= f.x && p.x < f.x + f.w && p.y >= f.y && p.y < f.y + f.h) return i;
+  }
+  return -1;
+}
+
+canvas.addEventListener("pointerdown", (e) => {
+  if (!sheet || !img) return;
+  canvas.focus();
+  canvas.setPointerCapture(e.pointerId);
+  const p = point(e);
+  const z = zoom();
+  const sel = sheet.frames[selected];
+  if (sel && Math.abs(p.px - (sel.x + sel.w) * z) <= 8 && Math.abs(p.py - (sel.y + sel.h) * z) <= 8) {
+    drag = { kind: "resize", start: p, orig: { ...sel } };
+    return;
+  }
+  const i = hit(p);
+  if (i >= 0) {
+    selected = i;
+    drag = { kind: "move", start: p, orig: { ...sheet.frames[i] } };
+    refresh();
+    return;
+  }
+  drag = { kind: "new", start: p, now: p };
+});
+
+canvas.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const p = point(e);
+  const f = sheet.frames[selected];
+  if (drag.kind === "new") drag.now = p;
+  else if (drag.kind === "move" && f) {
+    f.x = Math.max(0, Math.min(img.width - f.w, drag.orig.x + p.x - drag.start.x));
+    f.y = Math.max(0, Math.min(img.height - f.h, drag.orig.y + p.y - drag.start.y));
+    drag.changed = true;
+  } else if (drag.kind === "resize" && f) {
+    f.w = Math.max(1, Math.min(img.width - f.x, drag.orig.w + p.x - drag.start.x));
+    f.h = Math.max(1, Math.min(img.height - f.y, drag.orig.h + p.y - drag.start.y));
+    drag.changed = true;
+  }
+  if (drag.changed) setDirty(true);
+  drag.kind === "new" ? draw() : refresh();
+});
+
+canvas.addEventListener("pointerup", () => {
+  if (!drag) return;
+  if (drag.kind === "new") {
+    const r = rectOf(drag.start, drag.now);
+    drag = null;
+    if (r.w >= 1 && r.h >= 1) addFrame(r, sheet.frames[selected] ? sheet.frames[selected].anim : "");
+    else { selected = -1; refresh(); }
+    return;
+  }
+  drag = null;
+  refresh();
+});
+
+canvas.addEventListener("keydown", (e) => {
+  const f = sheet && sheet.frames[selected];
+  if (!f) return;
+  if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); removeSelected(); return; }
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (!d) return;
+  e.preventDefault();
+  if (e.shiftKey) {
+    f.w = Math.max(1, Math.min(img.width - f.x, f.w + d[0]));
+    f.h = Math.max(1, Math.min(img.height - f.y, f.h + d[1]));
+  } else {
+    f.x = Math.max(0, Math.min(img.width - f.w, f.x + d[0]));
+    f.y = Math.max(0, Math.min(img.height - f.h, f.y + d[1]));
+  }
+  setDirty(true);
+  refresh();
+});
+
+$("zoom").addEventListener("change", draw);
+$("showNames").addEventListener("change", draw);
+$("stage").addEventListener("wheel", (e) => {
+  if (!e.ctrlKey || !img) return;
+  e.preventDefault();
+  const s = $("zoom");
+  s.selectedIndex = Math.max(0, Math.min(s.options.length - 1, s.selectedIndex + (e.deltaY < 0 ? 1 : -1)));
+  draw();
+}, { passive: false });
+
+// ---------------------------------------------------------- save, export --
+function problems() {
+  if (!sheet) return "Open or start a sheet first.";
+  if (!NAME_RE.test(sheet.name.trim())) return "Give the sheet a name (letters, digits, spaces, _ . -).";
+  if (!ID_RE.test(sheet.id)) return "The sheet id uses a-z, 0-9, _ and - (start with a letter or digit).";
+  if (!img) return "Choose a PNG picture for this sheet.";
+  if (!(sheet.fps >= 1 && sheet.fps <= 60)) return "Speed must be 1-60 frames a second.";
+  for (let i = 0; i < sheet.frames.length; i++) {
+    const p = frameProblem(sheet.frames[i], i);
+    if (p) { selected = i; refresh(); return p; }
+  }
+  return "";
+}
+
+$("save").addEventListener("click", async () => {
+  const p = problems();
+  if (p) return say(p, "bad");
+  if (!sheet.saved && sheets.some((s) => s.id === sheet.id) && !confirm(`A sheet called “${sheet.id}” already exists. Replace it?`)) return;
+  say("Saving…");
+  $("save").disabled = true;
+  try {
+    const body = {
+      name: sheet.name.trim(), fps: sheet.fps, texture_path: sheet.texturePath,
+      frames: sheet.frames.map(({ name, anim, x, y, w, h }) => ({ name, anim, x, y, w, h })),
+    };
+    if (newImageData) body.image = newImageData;
+    const { sheet: s } = await api(`${API}/${encodeURIComponent(sheet.id)}`, {
+      method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+    });
+    sheet.saved = true;
+    newImageData = null;
+    setDirty(false);
+    await loadList();
+    fillSheetFields();
+    say(`Saved “${s.name}” (${s.frames.length} frames).`, "ok");
+  } catch (err) {
+    say(err.message, "bad");
+  } finally {
+    refresh();
+  }
+});
+
+$("deleteSheet").addEventListener("click", async () => {
+  if (!sheet || !sheet.saved) return;
+  if (!confirm(`Delete the sheet “${sheet.name}” and its picture from the server? This can't be undone.`)) return;
+  try {
+    await api(`${API}/${encodeURIComponent(sheet.id)}`, { method: "DELETE" });
+    const name = sheet.name;
+    sheet = null; img = null; selected = -1;
+    setDirty(false);
+    await loadList();
+    fillSheetFields();
+    say(`Deleted “${name}”.`, "ok");
+  } catch (err) {
+    say(err.message, "bad");
+  }
+});
+
+function download(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+$("exportJson").addEventListener("click", () => {
+  const p = problems();
+  if (p) return say(p, "bad");
+  const file = (sheet.texturePath.split("/").pop()) || `${sheet.id}.png`;
+  download(`${sheet.id}.json`, JSON.stringify({
+    filename: file, asset_id: sheet.id, name: sheet.name, width: img.width, height: img.height,
+    fps: sheet.fps, texture_path: sheet.texturePath,
+    frames: sheet.frames.map(({ name, anim, x, y, w, h }) => ({ name, anim, x, y, w, h })),
+  }, null, 2) + "\n", "application/json");
+  say(`Downloaded ${sheet.id}.json.`, "ok");
+});
+
+// Godot 4 SpriteFrames: one AtlasTexture per frame, frames grouped by animation in list order.
+function godotTres() {
+  const tex = sheet.texturePath || `res://assets/sprites/${sheet.id}.png`;
+  const anims = new Map();
+  sheet.frames.forEach((f, i) => {
+    const key = f.anim || "default";
+    if (!anims.has(key)) anims.set(key, []);
+    anims.get(key).push(i);
+  });
+  const lines = [`[gd_resource type="SpriteFrames" load_steps=${sheet.frames.length + 2} format=3]`, "",
+    `[ext_resource type="Texture2D" path=${JSON.stringify(tex)} id="1_sheet"]`, ""];
+  sheet.frames.forEach((f, i) => {
+    lines.push(`[sub_resource type="AtlasTexture" id="AtlasTexture_${i + 1}"]`, `atlas = ExtResource("1_sheet")`,
+      `region = Rect2(${f.x}, ${f.y}, ${f.w}, ${f.h})`, "");
+  });
+  const blocks = [...anims].map(([name, idx]) => `{\n"frames": [${idx.map((i) => `{\n"duration": 1.0,\n"texture": SubResource("AtlasTexture_${i + 1}")\n}`).join(", ")}],\n"loop": true,\n"name": &${JSON.stringify(name)},\n"speed": ${sheet.fps.toFixed(1)}\n}`);
+  lines.push("[resource]", `animations = [${blocks.join(", ")}]`, "");
+  return lines.join("\n");
+}
+
+$("exportGodot").addEventListener("click", () => {
+  const p = problems();
+  if (p) return say(p, "bad");
+  if (!sheet.frames.length) return say("Add at least one frame first.", "bad");
+  download(`${sheet.id}_frames.tres`, godotTres(), "text/plain");
+  say(`Downloaded ${sheet.id}_frames.tres. Put it in the Godot project and keep the picture at ${sheet.texturePath || `res://assets/sprites/${sheet.id}.png`}.`, "ok");
+});
+
+// ---------------------------------------------------------------- state --
+function setDirty(on) {
+  dirty = on;
+  $("save").classList.toggle("dirty", on);
+}
+
+function refresh() {
+  drawFrames();
+  fillProps();
+  draw();
+  const has = !!sheet;
+  $("save").disabled = !has;
+  $("exportJson").disabled = !(has && img);
+  $("exportGodot").disabled = !(has && img);
+  $("slice").disabled = !(has && img);
+  $("deleteSheet").disabled = !(has && sheet.saved);
+  $("picInfo").textContent = img ? `Picture: ${img.width} × ${img.height}${newImageData ? " (new, not saved yet)" : ""}` : (has ? "No picture yet: press Choose picture." : "");
+}
+
+window.addEventListener("beforeunload", (e) => {
+  if (dirty) { e.preventDefault(); e.returnValue = ""; }
+});
+
+window.__spriteEditor = { godotTres, get sheet() { return sheet; } };
+start();
+</script>
+</body>
+</html>

@@ -27,6 +27,7 @@ const { createCodes } = require("./codes");
 const { createConfig } = require("./config");
 const { createAccounts } = require("./accounts");
 const { createUpdates } = require("./updates");
+const { createSprites, ID_PATTERN: SPRITE_ID_PATTERN } = require("./sprites");
 
 const PROTOCOL = 2;              // bump when the message format changes (old games get "please update")
 const PORT = parseInt(process.env.PORT || "8080", 10);
@@ -61,6 +62,7 @@ const REPORT_FILE = path.join(__dirname, "reports.log");
 const QUICK_CHAT_COUNT = 12;
 const ACCOUNT_COOKIE = "peti_session";
 const ACCOUNT_BODY_LIMIT = 8 * 1024;
+const SPRITE_BODY_LIMIT = 3 * 1024 * 1024 + 64 * 1024;   // a 2 MB PNG as base64 plus the frame list
 const ACCOUNT_SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
 
 // Match settings the host may change, with what's allowed.
@@ -147,7 +149,7 @@ function cookieValue(req, name) {
   return "";
 }
 
-function readJsonBody(req) {
+function readJsonBody(req, limit = ACCOUNT_BODY_LIMIT) {
   return new Promise((resolve, reject) => {
     const contentType = String(req.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
     if (contentType !== "application/json") {
@@ -160,7 +162,7 @@ function readJsonBody(req) {
     const chunks = [];
     req.on("data", (chunk) => {
       size += chunk.length;
-      if (size > ACCOUNT_BODY_LIMIT) {
+      if (size > limit) {
         tooLarge = true;
         chunks.length = 0;
       } else if (!tooLarge) {
@@ -205,6 +207,7 @@ async function handleAccountApi(req, res, pathname) {
     const player = store.players.get(session.pid) || {};
     return jsonResponse(res, 200, {
       authenticated: true,
+      admin: Boolean(session.admin),
       email: session.email,
       profile: session.profile,
       player: {
@@ -316,6 +319,7 @@ const store = new Store(log);
 let social = null;
 let config = null;
 let accounts = null;
+let sprites = null;
 
 // ------------------------------------------------------------------ helpers --
 
@@ -654,10 +658,71 @@ function applySettings(room, s) {
   }
 }
 
+// ------------------------------------------------------ admin sprite editor --
+// /api/admin/sprites            GET list
+// /api/admin/sprites/<id>       GET sheet, PUT save {name, frames, fps, texture_path, image?}, DELETE
+// /api/admin/sprites/<id>/image GET the PNG
+// Only a signed-in admin account (ADMIN_ACCOUNT_IDS) may use them.
+
+async function handleSpriteApi(req, res, pathname) {
+  if (!accounts || !sprites) return accountApiError(res, 503, "The sprite editor is unavailable.");
+  const session = accounts.accountForSession(cookieValue(req, ACCOUNT_COOKIE), requestIsSecure(req));
+  if (!session) return accountApiError(res, 401, "Sign in with an admin account.");
+  if (!session.admin) return accountApiError(res, 403, "This account is not an admin account.");
+  const parts = pathname.slice("/api/admin/sprites".length).split("/").filter(Boolean);
+  if (parts.length > 2 || (parts.length === 2 && parts[1] !== "image")) return accountApiError(res, 404, "Not found.");
+  const id = parts[0] || "";
+  if (id && !SPRITE_ID_PATTERN.test(id)) return accountApiError(res, 404, "Not found.");
+  const who = session.email;
+
+  if (!id) {
+    if (req.method !== "GET") return accountApiError(res, 405, "Use GET.");
+    return jsonResponse(res, 200, { sheets: sprites.list() });
+  }
+  if (parts[1] === "image") {
+    if (req.method !== "GET") return accountApiError(res, 405, "Use GET.");
+    const png = sprites.image(id);
+    if (!png) return accountApiError(res, 404, "This sheet has no picture.");
+    res.writeHead(200, {
+      "content-type": "image/png", "content-length": png.length, "cache-control": "no-store",
+      "x-content-type-options": "nosniff", "content-disposition": `inline; filename="${id}.png"`,
+    });
+    res.end(png);
+    return;
+  }
+  if (req.method === "GET") {
+    const sheet = sprites.get(id);
+    return sheet ? jsonResponse(res, 200, { sheet }) : accountApiError(res, 404, "That sheet doesn't exist.");
+  }
+  if (req.method !== "PUT" && req.method !== "DELETE") return accountApiError(res, 405, "Use GET, PUT or DELETE.");
+  if (!sameOriginRequest(req)) return accountApiError(res, 403, "This request could not be verified.");
+  if (req.method === "DELETE") {
+    const result = await sprites.remove(id, who);
+    return result.ok ? jsonResponse(res, 200, { ok: true }) : accountApiError(res, 404, result.message);
+  }
+  let body;
+  try {
+    body = await readJsonBody(req, SPRITE_BODY_LIMIT);
+  } catch (e) {
+    return accountApiError(res, e.statusCode || 400,
+      e.statusCode === 413 ? "The picture is too big (2 MB at most)." : "Send a valid JSON request.");
+  }
+  const result = await sprites.save(id, body, who);
+  return result.ok ? jsonResponse(res, 200, { sheet: result.sheet }) : accountApiError(res, 400, result.message);
+}
+
 // ------------------------------------------------------------------ server --
 
 const server = http.createServer((req, res) => {
   const requestPath = req.url && req.url.split("?")[0].replace(/\/+$/, "");
+  if (requestPath && (requestPath === "/api/admin/sprites" || requestPath.startsWith("/api/admin/sprites/"))) {
+    handleSpriteApi(req, res, requestPath).catch((e) => {
+      log("sprite HTTP handler error:", e && e.message ? e.message : "unknown_error");
+      if (!res.headersSent) accountApiError(res, 500, "The request could not be completed. Please try again.");
+      else res.destroy();
+    });
+    return;
+  }
   if (requestPath && requestPath.startsWith("/api/")) {
     handleAccountApi(req, res, requestPath).catch((e) => {
       log("account HTTP handler error:", e && e.message ? e.message : "unknown_error");
@@ -817,6 +882,7 @@ async function main() {
     },
   });
   Object.assign(handlers, accounts.handlers);
+  sprites = createSprites({ store, log });
   server.listen(PORT, () => log(`i-Pet Cyber Store 2096 lobby listening on port ${PORT}`));
 }
 

@@ -275,7 +275,7 @@ function createAccounts({
     }
     return {
       key, email: account.email, pid: account.pid, profile: account.profile,
-      profileRevision: getProfileRevision(account),
+      profileRevision: getProfileRevision(account), admin: isAdminAccount(account),
     };
   }
 
