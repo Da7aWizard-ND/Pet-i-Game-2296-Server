@@ -3,6 +3,8 @@
 const crypto = require("crypto");
 const { promisify } = require("util");
 
+const P = require("./profile");
+
 const scrypt = promisify(crypto.scrypt);
 const DUMMY_PASSWORD_HASH = hashPassword(crypto.randomBytes(24).toString("hex"));
 const EMAIL_CODE_TTL = 15 * 60 * 1000;
@@ -149,6 +151,16 @@ function createAccounts({
   const ADMIN_USER_PAGE_SIZE = 25;
   for (const [key, account] of store.accounts) {
     for (const session of account.sessions || []) sessionIndex.set(session.hash, key);
+    // Saved before profile version 2: convert once (the old fields are kept in `extra`).
+    if (!account.profile || account.profile.version !== P.PROFILE_VERSION) {
+      account.profile = P.normalizeStored(account.profile);
+      store.touchAccount(account);
+    }
+  }
+
+  // The flat version-1 profile that games up to 1.14 load.
+  function legacyProfile(account) {
+    return P.toLegacy(account.profile);
   }
 
   function limited(key, maximum, windowMs) {
@@ -201,7 +213,9 @@ function createAccounts({
     account.codeExpiresAt = 0;
     account.verifyAttempts = 0;
     if (!account.rewardGranted) {
-      account.profile.bolts = Math.min(1_000_000_000, account.profile.bolts + BONUS_BOLTS);
+      const profile = P.normalizeStored(account.profile);
+      profile.wallet.bolts = Math.min(P.MAX_BOLTS, profile.wallet.bolts + BONUS_BOLTS);
+      account.profile = profile;
       account.rewardGranted = true;
       account.rewardGrantedAt = Date.now();
     }
@@ -279,7 +293,7 @@ function createAccounts({
       return null;
     }
     return {
-      key, email: account.email, pid: account.pid, profile: account.profile,
+      key, email: account.email, pid: account.pid, profile: legacyProfile(account),
       profileRevision: getProfileRevision(account), admin: isAdminAccount(account),
     };
   }
@@ -344,7 +358,7 @@ function createAccounts({
       };
       profile.bolts = Math.min(1_000_000_000, profile.bolts + BONUS_BOLTS);
       account.pid = pid;
-      account.profile = profile;
+      account.profile = P.normalizeStored(profile);
       account.profileRevision = 0;
       account.profileUpdatedAt = Date.now();
       account.websiteRegistrationPending = false;
@@ -391,7 +405,7 @@ function createAccounts({
       return { ok: false, code: "account_storage", message: "Your sign-in could not be saved. Please try again." };
     }
     return {
-      ok: true, email, token, expiresAt: sessionClient.accountExpiresAt, profile: account.profile,
+      ok: true, email, token, expiresAt: sessionClient.accountExpiresAt, profile: legacyProfile(account),
       profileRevision: getProfileRevision(account),
     };
   }
@@ -557,13 +571,13 @@ function createAccounts({
     const previousAccount = account ? { ...account, sessions: (account.sessions || []).slice() } : null;
     if (!account) {
       account = {
-        email, emailKey: key, pid: c.pid, passwordHash: passwordHashValue, profile,
+        email, emailKey: key, pid: c.pid, passwordHash: passwordHashValue, profile: P.normalizeStored(profile),
         ...details, verifiedAt: 0, rewardGranted: false, sessions: [], createdAt: Date.now(),
       };
       store.accounts.set(key, account);
     } else {
       account.passwordHash = passwordHashValue;
-      account.profile = profile;
+      account.profile = P.normalizeStored(profile);
       Object.assign(account, details);
     }
     activateAccount(account);
@@ -591,7 +605,7 @@ function createAccounts({
       return error(c, "account_storage", "Your account could not be saved. Please try again.");
     }
     send(c, {
-      t: "account", event: "signed_in", email, token, profile: account.profile,
+      t: "account", event: "signed_in", email, token, profile: legacyProfile(account),
       profile_revision: getProfileRevision(account), new_account: true, reward: BONUS_BOLTS,
       admin: Boolean(c.accountAdmin),
     });
@@ -641,7 +655,7 @@ function createAccounts({
     } while ((store.players && store.players.has(pid)) || linkedAccount(pid));
     const account = {
       email, emailKey: key, pid, passwordHash: passwordHashValue,
-      profile: { version: 1, species: 0, bolts: BONUS_BOLTS },
+      profile: P.normalizeStored({ version: 1, species: 0, bolts: BONUS_BOLTS }),
       ...details, verifiedAt: Date.now(), rewardGranted: true, sessions: [], createdAt: Date.now(),
       websiteRegistrationPending: true,
     };
@@ -688,13 +702,24 @@ function createAccounts({
     if (submittedRevision !== profileRevision) {
       send(c, {
         t: "account", event: "profile_admin_updated",
-        profile: account.profile, profile_revision: profileRevision,
+        profile: legacyProfile(account), profile_revision: profileRevision,
       });
       return error(c, "account_sync_revision", "The server profile changed. The latest profile is being restored.");
     }
+    // Older game: merge, and never let blank or missing fields wipe saved ones.
+    const incoming = P.fromLegacy(profile);
+    if (P.isEmptyProfile(P.normalizeStored(profile)) && !P.isEmptyProfile(account.profile)) {
+      send(c, { t: "account", event: "profile_saved", sync_id: m.sync_id });
+      send(c, {
+        t: "account", event: "profile_admin_updated",
+        profile: legacyProfile(account), profile_revision: profileRevision,
+      });
+      return;
+    }
     const previousProfile = account.profile;
     const previousUpdatedAt = account.profileUpdatedAt;
-    account.profile = profile;
+    account.profile = P.mergeProfile(account.profile, incoming, { keepBlank: true });
+    account.profile.progress.updated_at = Date.now();
     account.profileUpdatedAt = Date.now();
     store.touchAccount(account);
     if (!await store.flush()) {
@@ -725,7 +750,7 @@ function createAccounts({
   }
 
   function adminUserView(account, includeProfile = false) {
-    const profile = account.profile && typeof account.profile === "object" ? account.profile : {};
+    const profile = legacyProfile(account);     // the admin page edits the flat layout
     const view = {
       email: account.email,
       username: String(account.username || ""),
@@ -824,7 +849,9 @@ function createAccounts({
     const previousProfile = found.account.profile;
     const previousUpdatedAt = found.account.profileUpdatedAt;
     const previousRevision = found.account.profileRevision;
-    found.account.profile = profile;
+    // Fields the admin page doesn't show (name, nickname) stay as they are.
+    found.account.profile = P.mergeProfile(found.account.profile, P.fromLegacy(profile));
+    found.account.profile.progress.updated_at = Date.now();
     found.account.profileUpdatedAt = Date.now();
     found.account.profileRevision = getProfileRevision(found.account) + 1;
     store.touchAccount(found.account);
@@ -838,10 +865,16 @@ function createAccounts({
       return error(c, "admin_user_storage", "The profile could not be saved. Please try again.");
     }
     for (const client of clients.values()) {
-      if (client.account === found.key) {
+      if (client.account !== found.key) continue;
+      if (speaksProfile2(client)) {
+        send(client, {
+          t: "profile", reason: "admin", profile: found.account.profile,
+          profile_revision: found.account.profileRevision, is_new: false,
+        });
+      } else {
         send(client, {
           t: "account", event: "profile_admin_updated",
-          profile, profile_revision: found.account.profileRevision,
+          profile: legacyProfile(found.account), profile_revision: found.account.profileRevision,
         });
       }
     }
@@ -936,7 +969,81 @@ function createAccounts({
     send(c, { t: "admin_users", action: "deleted", email: account.email, pid: account.pid });
   }
 
+  // ----------------------------------------------- profile version 2 (1.15+) --
+
+  function speaksProfile2(c) {
+    return Array.isArray(c.caps) && c.caps.includes("profile2");
+  }
+
+  function signedInAccount(c) {
+    const account = c.account ? store.accounts.get(c.account) : null;
+    return account && account.pid === c.pid && !account.suspendedAt ? account : null;
+  }
+
+  function sendProfile(c, account, reason) {
+    send(c, {
+      t: "profile", reason, profile: account.profile,
+      profile_revision: getProfileRevision(account), is_new: P.isEmptyProfile(account.profile),
+    });
+  }
+
+  // The whole saved profile. is_new = nothing saved yet: the game uploads its own once.
+  function profileGet(c) {
+    const account = signedInAccount(c);
+    if (!account) return error(c, "account_required", "Sign in to load your profile.");
+    if (!limited(`profile_get:${c.account}:${c.ip}`, 10, 10 * 1000)) {
+      return error(c, "profile_rate", "Profile loading is busy. Please wait a moment.");
+    }
+    sendProfile(c, account, "get");
+  }
+
+  // Saves the sections the game sent. Missing fields keep their saved values;
+  // bolts are clamped to 0+, item counts to 0-5, unknown item/wardrobe ids dropped.
+  async function profileSave(c, m) {
+    const account = signedInAccount(c);
+    if (!account) return error(c, "account_required", "Sign in to save your profile.");
+    const saveId = Number.isSafeInteger(m.save_id) && m.save_id >= 0 ? m.save_id : 0;
+    if (!limited(`profile_save:${c.account}:${c.ip}`, 4, 1000)) {
+      return error(c, "profile_rate", "Profile saving is busy. It will retry.");
+    }
+    const report = { dropped: [] };
+    const incoming = P.cleanIncoming(m.profile, report);
+    if (!incoming) return error(c, "profile_invalid", "Your profile could not be saved: the data was not valid.");
+    const revision = getProfileRevision(account);
+    const sent = Number.isSafeInteger(m.profile_revision) && m.profile_revision >= 0 ? m.profile_revision : -1;
+    if (sent !== revision) {
+      // Changed on the server since this game loaded it (an admin edit): server wins.
+      sendProfile(c, account, "revision");
+      return error(c, "profile_revision", "Your profile changed on the server. The latest one is being loaded.");
+    }
+    const merged = P.mergeProfile(account.profile, incoming);
+    // A blank profile never replaces a real one (a fresh install signing in).
+    if (P.isEmptyProfile(merged) && !P.isEmptyProfile(account.profile)) {
+      sendProfile(c, account, "kept");
+      return send(c, { t: "profile_saved", save_id: saveId, profile_revision: revision, kept: true });
+    }
+    merged.progress.updated_at = Date.now();
+    const previous = account.profile;
+    const previousUpdatedAt = account.profileUpdatedAt;
+    account.profile = merged;
+    account.profileUpdatedAt = merged.progress.updated_at;
+    store.touchAccount(account);
+    if (!await store.flush()) {
+      account.profile = previous;
+      if (previousUpdatedAt === undefined) delete account.profileUpdatedAt;
+      else account.profileUpdatedAt = previousUpdatedAt;
+      store.touchAccount(account);
+      return error(c, "profile_storage", "The server could not save your profile. It will retry.");
+    }
+    send(c, {
+      t: "profile_saved", save_id: saveId, profile_revision: revision,
+      updated_at: merged.progress.updated_at, dropped: report.dropped.slice(0, 20),
+    });
+  }
+
   const handlers = {
+    profile_get: profileGet,
+    profile_save: profileSave,
     account_register: register,
     account_login: login,
     account_sync: sync,

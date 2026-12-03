@@ -520,6 +520,7 @@ const handlers = {
       profile: social.profile(c), cfg: config.current(), cfg_updated: config.updated(),
       account: account ? { email: account.email, admin: Boolean(account.admin) } : null, account_profile: account ? account.profile : null,
       account_profile_revision: account ? account.profileRevision : 0,
+      profile_api: 2,          // profile_get / profile_save (sectioned profile)
       maps: maps && canPlayLiveMaps(c) ? maps.published() : [] });
   },
 
