@@ -130,7 +130,8 @@ async function verifyPassword(password, stored) {
 
 // Admin accounts: the hidden player IDs (24 hex characters, shown in the admin
 // panel's Users list as "Player profile ID") listed in ADMIN_ACCOUNT_IDS,
-// comma separated. The ID, not the email, decides it: emails are not
+// comma separated, plus accounts an admin promoted in the User Manager
+// (saved as account.admin = true). The ID, not the email, decides it: emails are not
 // confirmed, so anyone could register an address first, but a player ID is
 // random and fixed when the account is made.
 function parseAdminIds(value) {
@@ -206,9 +207,13 @@ function createAccounts({
     }
   }
 
+  function isConfigAdmin(account) {
+    return Boolean(account && ADMIN_IDS.has(String(account.pid || "").toLowerCase()));
+  }
+
   function isAdminAccount(account) {
     return Boolean(account && account.verifiedAt && !account.suspendedAt
-      && ADMIN_IDS.has(String(account.pid || "").toLowerCase()));
+      && (isConfigAdmin(account) || account.admin === true));
   }
 
   // Gives or takes back admin rights that came from a signed-in account.
@@ -735,6 +740,8 @@ function createAccounts({
       sessionCount: Array.isArray(account.sessions) ? account.sessions.length : 0,
       bolts: Number(profile.bolts) || 0,
       species: Number(profile.species) || 0,
+      admin: isConfigAdmin(account) || account.admin === true,
+      adminFromConfig: isConfigAdmin(account),
     };
     if (includeProfile) {
       view.profile = profile;
@@ -873,7 +880,43 @@ function createAccounts({
       signOutAccountClients(found.key);
     }
     log(`admin ${c.tag} ${m.suspended ? "suspended" : "restored"} player ${account.pid}`);
-    send(c, { t: "admin_users", action: "status", user: adminUserView(account) });
+    send(c, { t: "admin_users", action: "status", user: adminUserView(account, true) });
+  }
+
+  async function adminUserSetAdmin(c, m) {
+    const found = accountForAdmin(c, m.email);
+    if (!found) return;
+    if (typeof m.admin !== "boolean") {
+      return error(c, "admin_user_input", "Choose whether this account should be an administrator.");
+    }
+    const account = found.account;
+    if (!m.admin && c.account === found.key) {
+      return error(c, "admin_user_self", "You cannot remove your own administrator rights.");
+    }
+    if (!m.admin && isConfigAdmin(account)) {
+      return error(c, "admin_user_config",
+        "This administrator is set in the server's ADMIN_ACCOUNT_IDS setting. Remove the ID there to take the rights away.");
+    }
+    if (m.admin && !account.verifiedAt) {
+      return error(c, "admin_user_inactive", "Only active accounts can be made administrators.");
+    }
+    const previous = account.admin;
+    if (m.admin) account.admin = true;
+    else delete account.admin;
+    store.touchAccount(account);
+    if (!await store.flush()) {
+      if (previous === undefined) delete account.admin;
+      else account.admin = previous;
+      store.touchAccount(account);
+      return error(c, "admin_user_storage", "The administrator change could not be saved. Please try again.");
+    }
+    for (const client of clients.values()) {
+      if (client.account !== found.key) continue;
+      const now = applyAccountAdmin(client, account);
+      send(client, { t: "account", event: "admin_changed", admin: now });
+    }
+    log(`admin ${c.tag} ${m.admin ? "made" : "removed"} administrator ${account.pid}`);
+    send(c, { t: "admin_users", action: "updated", user: adminUserView(account, true) });
   }
 
   async function adminUserDelete(c, m) {
@@ -902,6 +945,7 @@ function createAccounts({
     admin_user_get: adminUserGet,
     admin_user_update: adminUserUpdate,
     admin_user_suspend: adminUserSuspend,
+    admin_user_set_admin: adminUserSetAdmin,
     admin_user_delete: adminUserDelete,
   };
 
