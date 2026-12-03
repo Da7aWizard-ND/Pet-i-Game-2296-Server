@@ -1,16 +1,16 @@
 {
     "channel":  "beta",
-    "version":  "1.14.2",
+    "version":  "1.14.3",
     "min_version":  "1.12.0",
-    "url":  "/releases/iPetSetup-1.14.2.exe",
-    "sha256":  "8fd0338d1b78e00485352fb2b4f4502c7628ff7523b3b14f46ac11a6eacd1a4a",
-    "size":  37471440,
-    "notes":  "1.14.2 beta: admin User Manager fixes and admin roles.",
+    "url":  "/releases/iPetSetup-1.14.3.exe",
+    "sha256":  "3df4d203e315b023be74f79ef93093646914fe50f2db95fc9b13b4ee070e382c",
+    "size":  37475332,
+    "notes":  "1.14.3 beta: livelier pets (breathing, hops and wobbles) and sign-in fixes.",
     "mandatory":  false,
-    "published":  "2026-12-03T09:43:59.000Z",
+    "published":  "2026-12-03T14:37:23.513Z",
     "android":  {
-                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.14.2-beta.apk",
-                    "sha256":  "c1fbb7438875bf19473baea9b3a26dead58b5046e6d1fc12d7c2ca8e8322a661",
-                    "size":  61042886
+                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.14.3-beta.apk",
+                    "sha256":  "21ff29570e36084a0190c0d35a28ddac1cc5a81fb8ea2be2525f389541aeb76b",
+                    "size":  61046982
                 }
 }
