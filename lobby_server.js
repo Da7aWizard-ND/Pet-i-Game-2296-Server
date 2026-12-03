@@ -24,7 +24,7 @@ const { cleanText, cleanTag } = require("./filter");
 const { Store } = require("./store");
 const { createSocial } = require("./social");
 const { createCodes } = require("./codes");
-const { createConfig } = require("./config");
+const { createConfig, GROUPS: CFG_GROUPS, TEXT_DEFAULTS: CFG_TEXT_DEFAULTS } = require("./config");
 const { createAccounts } = require("./accounts");
 const { createUpdates } = require("./updates");
 const { createSprites, ID_PATTERN: SPRITE_ID_PATTERN } = require("./sprites");
@@ -855,6 +855,72 @@ async function handleProfilesApi(req, res, pathname, query) {
   return jsonResponse(res, 200, detail, { "cache-control": "no-store" });
 }
 
+// ------------------------------------------------------ admin control panel --
+// The website version of the game's hidden admin panel (website/admin/panel.html).
+// /api/admin/panel   GET  settings rows, current values and recent gift codes
+//                    POST {action, ...} runs one of the game's admin messages
+// The actions are the same handlers the game uses over the WebSocket, run for
+// the signed-in admin account, so the rules (limits, self-protection) match.
+// Only a signed-in admin account (ADMIN_ACCOUNT_IDS or made admin) may use it.
+
+const PANEL_ACTIONS = new Set([
+  "admin_list", "admin_make", "admin_cfg",
+  "admin_user_list", "admin_user_get", "admin_user_update",
+  "admin_user_suspend", "admin_user_set_admin", "admin_user_delete",
+]);
+const PANEL_BODY_LIMIT = 256 * 1024;
+
+async function runPanelAction(session, action, body) {
+  const out = [];
+  const fake = {
+    id: 0, tag: `web:${session.email}`, admin: true, accountAdmin: true, hello: false,
+    account: session.key, pid: session.pid, localPid: session.pid, ip: "web", secure: true, caps: [],
+    ws: { readyState: 1, send: (s) => { try { out.push(JSON.parse(s)); } catch { /* ignore */ } } },
+  };
+  await handlers[action](fake, body || {});
+  const err = out.find((m) => m.t === "error");
+  // admin_cfg answers by broadcasting to connected games; the web page isn't one.
+  if (!err && action === "admin_cfg" && !out.some((m) => m.t === "cfg")) {
+    out.push({ t: "cfg", values: config.current(), updated: config.updated() });
+  }
+  return { ok: !err, error: err ? err.text : "", messages: out };
+}
+
+async function handlePanelApi(req, res, pathname) {
+  if (!accounts || !config) return accountApiError(res, 503, "The admin panel is unavailable.");
+  const session = accounts.accountForSession(cookieValue(req, ACCOUNT_COOKIE), requestIsSecure(req));
+  if (!session) return accountApiError(res, 401, "Sign in with an admin account.");
+  if (!session.admin) return accountApiError(res, 403, "This account is not an admin account.");
+  if (pathname !== "/api/admin/panel") return accountApiError(res, 404, "Not found.");
+  if (req.method === "GET") {
+    const codes = await runPanelAction(session, "admin_list", {});
+    const list = codes.messages.find((m) => m.t === "admin");
+    return jsonResponse(res, 200, {
+      groups: CFG_GROUPS, text_defaults: CFG_TEXT_DEFAULTS,
+      values: config.current(), updated: config.updated(),
+      codes: list ? list.codes : [], me: { email: session.email, pid: session.pid },
+    }, { "cache-control": "no-store" });
+  }
+  if (req.method !== "POST") return accountApiError(res, 405, "Use GET or POST.");
+  if (!sameOriginRequest(req)) return originMismatch(res, req);
+  let body;
+  try {
+    body = await readJsonBody(req, PANEL_BODY_LIMIT);
+  } catch (e) {
+    return accountApiError(res, e.statusCode || 400, e.statusCode === 413 ? "That request is too big." : "Send a valid JSON request.");
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return accountApiError(res, 400, "Send a valid JSON request.");
+  const action = String(body.action || "");
+  if (!PANEL_ACTIONS.has(action) || typeof handlers[action] !== "function") {
+    return accountApiError(res, 400, "Unknown admin action.");
+  }
+  const msg = Object.assign({}, body, { t: action });
+  delete msg.action;
+  const result = await runPanelAction(session, action, msg);
+  log(`admin ${session.email} used the website panel: ${action}${result.ok ? "" : " (refused)"}`);
+  return jsonResponse(res, result.ok ? 200 : 400, result, { "cache-control": "no-store" });
+}
+
 // --------------------------------------------------------- admin map editor --
 // /api/admin/maps                      GET list + templates + catalog
 // /api/admin/maps/templates/<id>       GET a built-in map to start from
@@ -951,6 +1017,14 @@ const server = http.createServer((req, res) => {
     const query = new URL(req.url, "http://localhost").searchParams;
     handleProfilesApi(req, res, requestPath, query).catch((e) => {
       log("profile HTTP handler error:", e && e.message ? e.message : "unknown_error");
+      if (!res.headersSent) accountApiError(res, 500, "The request could not be completed. Please try again.");
+      else res.destroy();
+    });
+    return;
+  }
+  if (requestPath && (requestPath === "/api/admin/panel" || requestPath.startsWith("/api/admin/panel/"))) {
+    handlePanelApi(req, res, requestPath).catch((e) => {
+      log("admin panel HTTP handler error:", e && e.message ? e.message : "unknown_error");
       if (!res.headersSent) accountApiError(res, 500, "The request could not be completed. Please try again.");
       else res.destroy();
     });

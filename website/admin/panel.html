@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>Admin Panel · i-Pet Cyber Store 2096 admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Luckiest+Guy&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#170c2b;--bg2:#21123b;--panel:#2a1748;--line:#4b2d78;--ink:#f6f1ff;--soft:#c9b8ea;--pink:#ff3fb4;--cyan:#33ffe0;--gold:#ffd23f;--green:#6cff5a;--red:#ff6b81;--ink2:#120820}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Fredoka,"Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column}
+h1{font:400 26px/1 "Luckiest Guy",Fredoka,sans-serif;color:var(--pink);margin:0;letter-spacing:.02em;text-shadow:2px 3px 0 var(--ink2)}
+h2{font:600 13px/1.2 Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin:0 0 10px}
+h3{font:400 22px/1.1 "Luckiest Guy",Fredoka,sans-serif;color:var(--cyan);margin:0}
+button{font:600 14px/1 Fredoka,sans-serif;min-height:34px;padding:8px 14px;border-radius:10px;border:2px solid var(--ink2);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:2px 3px 0 var(--ink2);display:inline-flex;align-items:center;gap:6px}
+button:hover:not(:disabled){filter:brightness(1.15)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button.primary{background:var(--green);color:var(--ink2)}
+button.danger{background:var(--red);color:var(--ink2)}
+button.small{min-height:26px;padding:4px 10px;font-size:12px;box-shadow:none}
+input,select,textarea{font:14px Fredoka,sans-serif;background:var(--ink2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
+textarea{font:12px/1.4 ui-monospace,Consolas,monospace;min-height:260px;resize:vertical}
+input[type=checkbox]{width:auto}
+label{display:block;font-size:12px;color:var(--soft);margin:0 0 3px}
+.field{margin-bottom:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row>.field{flex:1 1 140px}
+header{display:flex;align-items:center;gap:16px;padding:12px 18px;border-bottom:2px solid var(--line);background:var(--bg2);flex-wrap:wrap}
+header nav{display:flex;gap:12px;font-size:13px;flex-wrap:wrap}
+header nav a{color:var(--soft);text-decoration:none}
+header nav a:hover{color:var(--cyan)}
+header .who{margin-left:auto;color:var(--soft);font-size:13px}
+#status{padding:6px 18px;min-height:30px;font-size:14px;color:var(--soft);border-bottom:1px solid var(--line)}
+#status.ok{color:var(--green)}#status.bad{color:var(--red)}
+.tabs{display:flex;gap:6px;padding:12px 18px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{box-shadow:none;border-radius:10px 10px 0 0;border-color:var(--line);border-bottom:0;background:transparent;color:var(--soft)}
+.tabs button[aria-selected="true"]{background:var(--panel);color:var(--ink);border-color:var(--cyan)}
+main{padding:18px 20px;max-width:1200px;width:100%;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.card{background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:14px}
+.hint{font-size:12px;color:var(--soft);margin:6px 0 0}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--soft)}
+.pill.yes{color:var(--ink2);background:var(--green);border-color:var(--green)}
+.pill.warn{color:var(--ink2);background:var(--red);border-color:var(--red)}
+.pill.gold{color:var(--ink2);background:var(--gold);border-color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th{text-align:left;color:var(--soft);font-weight:600;padding:4px 8px;border-bottom:1px solid var(--line)}
+td{padding:5px 8px;border-bottom:1px solid rgba(75,45,120,.45);vertical-align:middle}
+td.code{font:13px ui-monospace,Consolas,monospace;letter-spacing:.04em}
+.made{font:18px/1.6 ui-monospace,Consolas,monospace;color:var(--gold);background:var(--ink2);border-radius:8px;padding:8px 12px;white-space:pre-wrap;margin:10px 0 0}
+.set{display:grid;grid-template-columns:1fr 120px auto;gap:6px 10px;align-items:center}
+.set .lbl{font-size:14px}
+.set .lbl small{display:block;color:var(--soft);font-size:11px}
+.set .lbl.changed{color:var(--gold)}
+.users{display:grid;grid-template-columns:320px 1fr;gap:14px;align-items:start}
+.list{list-style:none;margin:0;padding:0}
+.list li button{width:100%;text-align:left;justify-content:space-between;box-shadow:none;border-color:transparent;background:transparent;margin-bottom:2px;padding:7px 9px;flex-wrap:wrap}
+.list li button[aria-current="true"]{background:var(--panel);border-color:var(--cyan)}
+.list small{color:var(--soft);font-weight:400;width:100%;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:13px;color:var(--soft)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:0 0 12px}
+.kv dt{color:var(--soft)}.kv dd{margin:0;overflow-wrap:anywhere}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.gate{max-width:420px;margin:60px auto;background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:24px}
+.gate p{color:var(--soft)}
+dialog{background:var(--bg2);color:var(--ink);border:2px solid var(--red);border-radius:14px;max-width:420px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+[hidden]{display:none!important}
+@media (max-width:820px){.users{grid-template-columns:1fr}.set{grid-template-columns:1fr 100px}.set .rs{grid-column:2}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Admin Panel</h1>
+  <nav aria-label="Admin tools"><a href="/admin/maps.html">Map editor</a><a href="/admin/sprites.html">Sprite editor</a><a href="/admin/profiles.html">Profile viewer</a></nav>
+  <span class="who" id="who"></span>
+  <button id="logout" hidden>Sign out</button>
+</header>
+
+<section class="gate" id="gate" hidden>
+  <h2 id="gateTitle">Admin sign in</h2>
+  <p id="gateText">Sign in with an admin account.</p>
+  <form id="loginForm">
+    <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+    <button class="primary" type="submit">Sign in</button>
+  </form>
+</section>
+
+<div id="status" role="status" aria-live="polite" hidden></div>
+
+<div id="app" hidden>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-codes" aria-controls="pane-codes" aria-selected="true">Gift codes</button>
+    <button role="tab" id="tab-settings" aria-controls="pane-settings" aria-selected="false">Game settings</button>
+    <button role="tab" id="tab-video" aria-controls="pane-video" aria-selected="false">How to Play video</button>
+    <button role="tab" id="tab-users" aria-controls="pane-users" aria-selected="false">Users</button>
+  </div>
+  <main>
+    <!-- Gift codes -->
+    <section id="pane-codes" role="tabpanel" aria-labelledby="tab-codes">
+      <div class="grid">
+        <div class="card">
+          <h2>Make gift codes</h2>
+          <form id="makeForm">
+            <div class="row">
+              <div class="field"><label for="mkExpiry">Lasts for</label>
+                <select id="mkExpiry"><option value="48h">48 hours</option><option value="1w" selected>1 week</option><option value="3m">3 months</option></select></div>
+              <div class="field"><label for="mkCount">How many codes (1–20)</label><input id="mkCount" type="number" min="1" max="20" value="1"></div>
+            </div>
+            <div class="row">
+              <div class="field"><label for="mkBolts">Bolts (0–10,000)</label><input id="mkBolts" type="number" min="0" max="10000" step="5" value="50"></div>
+              <div class="field"><label for="mkVend">Vending passes (0–10)</label><input id="mkVend" type="number" min="0" max="10" value="0"></div>
+            </div>
+            <div class="field"><label for="mkItem">Special item</label><select id="mkItem"></select></div>
+            <div class="field"><label for="mkHat">Wardrobe item</label><select id="mkHat"></select></div>
+            <div class="field"><label for="mkNote">Note shown to the player (optional, 40 characters)</label><input id="mkNote" maxlength="40" placeholder="Thanks for playing!"></div>
+            <button class="primary" type="submit">Make codes</button>
+          </form>
+          <div id="made" class="made" hidden></div>
+          <div class="actions" id="madeActions" hidden><button class="small" type="button" id="copyMade">Copy codes</button></div>
+        </div>
+        <div class="card" style="grid-column:span 2">
+          <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h2 style="margin:0">Recent codes (last 40)</h2><button class="small" type="button" id="reloadCodes">↻ Reload</button></div>
+          <div style="overflow:auto"><table><thead><tr><th>Code</th><th>Reward</th><th>Made</th><th>Expires</th><th>Status</th></tr></thead><tbody id="codes"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game settings -->
+    <section id="pane-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+      <div class="card" style="margin-bottom:14px">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <div><h2 style="margin:0">Live game settings</h2><p class="hint" id="cfgUpdated"></p></div>
+          <div class="actions" style="margin:0"><button type="button" id="cfgResetAll">Reset all to defaults</button><button class="primary" type="button" id="cfgSave">Save settings</button></div>
+        </div>
+        <p class="hint">Saved settings go to every game that's online straight away, and to games that connect later. Gold labels differ from the default.</p>
+      </div>
+      <div class="grid" id="cfgGroups"></div>
+    </section>
+
+    <!-- Video -->
+    <section id="pane-video" role="tabpanel" aria-labelledby="tab-video" hidden>
+      <div class="card" style="max-width:640px">
+        <h2>How to Play video</h2>
+        <div class="field"><label for="videoUrl">YouTube link opened by the game's How to Play button</label><input id="videoUrl" type="url" placeholder="https://youtu.be/..."></div>
+        <div class="actions"><button class="primary" type="button" id="videoSave">Save link</button><button type="button" id="videoReset">Use the default</button><a id="videoOpen" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);align-self:center">Open it ↗</a></div>
+        <p class="hint" id="videoNote"></p>
+      </div>
+    </section>
+
+    <!-- Users -->
+    <section id="pane-users" role="tabpanel" aria-labelledby="tab-users" hidden>
+      <div class="users">
+        <div class="card">
+          <div class="field"><label for="userSearch">Search accounts</label><input id="userSearch" type="search" placeholder="Email, username or player id" autocomplete="off"></div>
+          <p class="hint" id="userCount" style="margin:0 0 8px"></p>
+          <ul class="list" id="userList"></ul>
+          <div class="pager"><button class="small" id="userPrev" disabled>◀ Prev</button><span id="userPage"></span><button class="small" id="userNext" disabled>Next ▶</button></div>
+        </div>
+        <div class="card" id="userDetail"><p class="hint" style="margin:30px auto;text-align:center">Pick an account to see and edit it.</p></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="confirmBox">
+  <h3 id="confirmTitle">Are you sure?</h3>
+  <p id="confirmText"></p>
+  <div class="actions"><button type="button" id="confirmNo">Keep it</button><button class="danger" type="button" id="confirmYes">Delete</button></div>
+</dialog>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const API = "/api/admin/panel";
+const PETS = ["Puppy", "Kitten", "Bunny", "Hamster", "Mouse", "Rat", "Guinea Pig", "Chinchilla",
+  "Ferret", "Hedgehog", "Lizard", "Frog", "Snake", "Turtle", "Macaw", "Goldfish"];
+const ITEMS = {tennis:"Squeaky Tennis Ball",laser:"Laser Pointer",spring:"Spring Ball",wheel:"Running Wheel",screws:"Tin of Screws",
+  chess:"Pocket Chess Set",carrot:"Knitted Carrot",dust:"Dust-bath Ball",sock:"Borrowed Sock",bag:"Paper Bag",pebble:"Warm Pebble",
+  mic:"Toy Microphone",tunnel:"Rainbow Tunnel",car:"Wind-up Car",bell:"Bell on a String",castle:"Plastic Castle",holo:"Holo Decoy",
+  fog:"Neon Fog Bomb",collar:"Stealth Collar",blink:"Blink Tag",soldout:"\"Sold Out\" Sign",sinkey:"Sin Bin Key",flare:"Spotlight Flare",
+  trolley:"Turbo Trolley",drone:"Sniffer Drone",magnet:"Bolt Magnet",can:"Energy Can",shield:"Shield Bubble"};
+// scripts/wardrobe.gd ids
+const WARDROBE = ["party","antenna","bow","chef","tophat","headphones","propeller","halo","cap","cowboy","pirate","wizard","viking","crown",
+  "specs","hearts","stars","visor","aviators","catseye","flower","pixel","prism","bolt","racer",
+  "bowtie","bandana","spikes","chain","backpack","cape","wings","jetpack"];
+
+let data = null;          // GET /api/admin/panel
+let cfgDraft = {};        // key -> value | null (reset)
+let userPage = 0, userPages = 1, userCurrent = "", searchTimer = 0, me = null;
+
+function say(text, kind = "") { const s = $("status"); s.hidden = !text; s.textContent = text || ""; s.className = kind; }
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v);
+  }
+  for (const k of kids) if (k !== null && k !== undefined) n.append(k);
+  return n;
+}
+const titleCase = (id) => String(id).replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+const num = (n) => (Number(n) || 0).toLocaleString();
+function when(ms) {
+  if (!ms) return "—";
+  const d = new Date(ms);
+  return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) + " " +
+    d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+}
+
+async function getPanel() {
+  const res = await fetch(API, { credentials: "same-origin" });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw Object.assign(new Error((body && body.error) || `The server said ${res.status}.`), { status: res.status });
+  return body;
+}
+// Runs one admin action; returns the server's messages. Throws with the server's words on refusal.
+async function act(action, params = {}) {
+  const res = await fetch(API, {
+    method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" },
+    body: JSON.stringify(Object.assign({ action }, params)),
+  });
+  const body = await res.json().catch(() => null);
+  if (res.status === 401 || res.status === 403) { start(); throw new Error((body && body.error) || "Sign in again."); }
+  if (!res.ok || !body || !body.ok) throw new Error((body && (body.error)) || `The server said ${res.status}.`);
+  return body.messages || [];
+}
+
+// ------------------------------------------------------------- sign in --
+async function start() {
+  try {
+    const res = await fetch("/api/me", { credentials: "same-origin" });
+    me = res.ok ? await res.json() : { authenticated: false };
+  } catch { me = { authenticated: false }; }
+  if (!me.authenticated) return showGate("Admin sign in", "Sign in with your admin account (the same email and password as the game).", true);
+  $("who").textContent = me.email;
+  $("logout").hidden = false;
+  if (!me.admin) return showGate("Not an admin account", "This account isn't an admin yet. Another admin can make it one in Users → Make admin; then reload this page.", false);
+  $("gate").hidden = true;
+  $("app").hidden = false;
+  try {
+    data = await getPanel();
+  } catch (err) { return say(err.message, "bad"); }
+  drawCodes(data.codes);
+  drawSettings();
+  drawVideo();
+  loadUsers();
+  say("");
+}
+function showGate(title, text, form) {
+  $("gateTitle").textContent = title; $("gateText").textContent = text;
+  $("loginForm").hidden = !form; $("gate").hidden = false; $("app").hidden = true;
+}
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  say("Signing in…");
+  try {
+    const res = await fetch("/api/login", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: $("email").value, password: $("password").value }) });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error || `The server said ${res.status}.`);
+    $("password").value = "";
+    say("");
+    await start();
+  } catch (err) { say(err.message, "bad"); }
+});
+$("logout").addEventListener("click", async () => {
+  try { await fetch("/api/logout", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: "{}" }); }
+  catch (err) { say("Sign out failed: " + err.message, "bad"); return; }
+  location.reload();
+});
+
+// ---------------------------------------------------------------- tabs --
+const TABS = ["codes", "settings", "video", "users"];
+function showTab(name) {
+  for (const t of TABS) {
+    $("tab-" + t).setAttribute("aria-selected", String(t === name));
+    $("pane-" + t).hidden = t !== name;
+  }
+  history.replaceState(null, "", "#" + name);
+}
+for (const t of TABS) $("tab-" + t).addEventListener("click", () => showTab(t));
+if (TABS.includes(location.hash.slice(1))) showTab(location.hash.slice(1));
+
+// ---------------------------------------------------------- gift codes --
+(function fillRewardLists() {
+  const item = $("mkItem");
+  item.append(el("option", { value: "", text: "None" }),
+    el("option", { value: "random:common", text: "Random common item" }),
+    el("option", { value: "random:rare", text: "Random rare item" }),
+    el("option", { value: "random:legendary", text: "Random legendary item" }));
+  for (const [id, name] of Object.entries(ITEMS)) item.append(el("option", { value: id, text: name }));
+  const hat = $("mkHat");
+  hat.append(el("option", { value: "", text: "None" }));
+  for (const id of WARDROBE) hat.append(el("option", { value: id, text: titleCase(id) }));
+})();
+
+function rewardText(r) {
+  if (!r) return "—";
+  const parts = [];
+  if (r.bolts) parts.push(`${num(r.bolts)} bolts`);
+  if (r.vend) parts.push(`${r.vend} vending pass${r.vend === 1 ? "" : "es"}`);
+  if (r.item) parts.push(r.item.startsWith("random:") ? `random ${r.item.slice(7)} item` : (ITEMS[r.item] || titleCase(r.item)));
+  if (r.hat) parts.push(titleCase(r.hat));
+  let s = parts.join(" + ") || "nothing";
+  if (r.note) s += ` · “${r.note}”`;
+  return s;
+}
+function drawCodes(codes) {
+  const tb = $("codes");
+  tb.textContent = "";
+  for (const c of codes || []) {
+    const pill = c.status === "ready" ? el("span", { class: "pill yes", text: "Ready" })
+      : c.status === "used" ? el("span", { class: "pill gold", text: `Used by ${c.used_by || "?"}` })
+      : el("span", { class: "pill", text: "Expired" });
+    tb.append(el("tr", {}, el("td", { class: "code", text: c.code }), el("td", { text: rewardText(c.reward) }),
+      el("td", { text: when(c.made) }), el("td", { text: when(c.expires) }), el("td", {}, pill)));
+  }
+  if (!tb.childElementCount) tb.append(el("tr", {}, el("td", { colspan: "5", style: "color:var(--soft)", text: "No codes yet." })));
+}
+$("makeForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const reward = { bolts: Number($("mkBolts").value) || 0, vend: Number($("mkVend").value) || 0,
+    item: $("mkItem").value, hat: $("mkHat").value, note: $("mkNote").value.trim() };
+  if (!reward.bolts && !reward.vend && !reward.item && !reward.hat) return say("Give the code a reward first (bolts, a pass, an item or a wardrobe item).", "bad");
+  say("Making codes…");
+  try {
+    const msgs = await act("admin_make", { expiry: $("mkExpiry").value, count: Number($("mkCount").value) || 1, reward });
+    const m = msgs.find((x) => x.t === "admin") || {};
+    drawCodes(m.codes);
+    $("made").textContent = (m.made || []).join("\n");
+    $("made").hidden = $("madeActions").hidden = !(m.made || []).length;
+    say(`Made ${(m.made || []).length} code(s).`, "ok");
+  } catch (err) { say(err.message, "bad"); }
+});
+$("copyMade").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("made").textContent); say("Codes copied.", "ok"); }
+  catch { say("Couldn't copy; select the codes and copy them yourself.", "bad"); }
+});
+$("reloadCodes").addEventListener("click", async () => {
+  try { const m = (await act("admin_list")).find((x) => x.t === "admin") || {}; drawCodes(m.codes); say("Codes reloaded.", "ok"); }
+  catch (err) { say(err.message, "bad"); }
+});
+
+// ------------------------------------------------------- game settings --
+function effective(key, def) {
+  if (Object.prototype.hasOwnProperty.call(cfgDraft, key)) return cfgDraft[key] === null ? def : cfgDraft[key];
+  return Object.prototype.hasOwnProperty.call(data.values, key) ? data.values[key] : def;
+}
+function drawSettings() {
+  $("cfgUpdated").textContent = data.updated ? `Last saved ${data.updated}` : "Never changed: every setting is at its default.";
+  const box = $("cfgGroups");
+  box.textContent = "";
+  for (const g of data.groups) {
+    const set = el("div", { class: "set" });
+    for (const [key, label, def, min, max, step, kind] of g.rows) {
+      const val = effective(key, def);
+      const lbl = el("label", { class: "lbl" + (Number(val) !== Number(def) ? " changed" : ""), for: "cfg-" + key, text: label },
+        el("small", { text: `default ${kind === "bool" ? (def ? "on" : "off") : def + (kind === "pct" ? "%" : "")}` }));
+      let input;
+      if (kind === "bool") {
+        input = el("select", { id: "cfg-" + key }, el("option", { value: "1", text: "On" }), el("option", { value: "0", text: "Off" }));
+        input.value = Number(val) ? "1" : "0";
+      } else {
+        input = el("input", { id: "cfg-" + key, type: "number", min: String(min), max: String(max), step: String(step), value: String(val) });
+      }
+      input.addEventListener("change", () => {
+        let v = Number(input.value);
+        if (!Number.isFinite(v)) return;
+        v = Math.max(min, Math.min(max, v));
+        cfgDraft[key] = v === Number(def) ? null : v;
+        lbl.classList.toggle("changed", v !== Number(def));
+        say("Unsaved changes: press Save settings.");
+      });
+      const reset = el("button", { class: "small rs", type: "button", text: "Default", title: `Reset ${label} to ${def}` });
+      reset.addEventListener("click", () => { cfgDraft[key] = null; input.value = kind === "bool" ? (def ? "1" : "0") : String(def); lbl.classList.remove("changed"); say("Unsaved changes: press Save settings."); });
+      set.append(lbl, input, reset);
+    }
+    box.append(el("div", { class: "card" }, el("h2", { text: g.name }), set));
+  }
+}
+async function saveCfg(values, done) {
+  say("Saving…");
+  try {
+    const msgs = await act("admin_cfg", { values });
+    const m = msgs.find((x) => x.t === "cfg");
+    if (m) { data.values = m.values || {}; data.updated = m.updated || ""; }
+    cfgDraft = {};
+    drawSettings(); drawVideo();
+    say(done, "ok");
+  } catch (err) { say(err.message, "bad"); }
+}
+$("cfgSave").addEventListener("click", () => {
+  if (!Object.keys(cfgDraft).length) return say("Nothing changed.");
+  saveCfg(cfgDraft, "Settings saved and sent to every online game.");
+});
+$("cfgResetAll").addEventListener("click", () => {
+  const values = {};
+  for (const g of data.groups) for (const r of g.rows) values[r[0]] = null;
+  saveCfg(values, "Every game setting is back to its default.");
+});
+
+// --------------------------------------------------------------- video --
+function drawVideo() {
+  const def = data.text_defaults["video.url"];
+  const url = data.values["video.url"] || def;
+  $("videoUrl").value = url;
+  $("videoOpen").href = url;
+  $("videoNote").textContent = data.values["video.url"] ? `Default: ${def}` : "Using the default video.";
+}
+$("videoSave").addEventListener("click", () => {
+  const v = $("videoUrl").value.trim();
+  if (!/^https:\/\/(www\.|m\.)?(youtube\.com\/(watch\?v=|shorts\/|embed\/)|youtu\.be\/)[A-Za-z0-9_-]{6,20}([?&][A-Za-z0-9_=&%.-]*)?$/.test(v)) {
+    return say("That isn't a YouTube link. Use one like https://youtu.be/abc123 or https://www.youtube.com/watch?v=abc123.", "bad");
+  }
+  saveCfg({ "video.url": v }, "Video link saved. Games pick it up straight away.");
+});
+$("videoReset").addEventListener("click", () => saveCfg({ "video.url": null }, "The How to Play button uses the default video again."));
+
+// --------------------------------------------------------------- users --
+async function loadUsers() {
+  try {
+    const msgs = await act("admin_user_list", { query: $("userSearch").value.trim(), page: userPage });
+    const m = msgs.find((x) => x.t === "admin_users") || { users: [], total: 0, page: 0, page_size: 25 };
+    userPage = m.page;
+    userPages = Math.max(1, Math.ceil(m.total / m.page_size));
+    $("userCount").textContent = m.total === 1 ? "1 account" : `${num(m.total)} accounts`;
+    $("userPage").textContent = `Page ${userPage + 1} of ${userPages}`;
+    $("userPrev").disabled = userPage <= 0;
+    $("userNext").disabled = userPage >= userPages - 1;
+    const ul = $("userList");
+    ul.textContent = "";
+    for (const u of m.users) {
+      const b = el("button", { type: "button", "aria-current": String(u.email === userCurrent) },
+        el("span", { style: "font-weight:600", text: u.username || u.email }),
+        u.admin ? el("span", { class: "pill gold", text: "Admin" }) : null,
+        u.suspendedAt ? el("span", { class: "pill warn", text: "Suspended" }) : !u.active ? el("span", { class: "pill", text: "Not activated" }) : null,
+        el("small", { text: [u.email, `${num(u.bolts)} bolts`, PETS[u.species] || ""].filter(Boolean).join(" · ") }));
+      b.addEventListener("click", () => openUser(u.email));
+      ul.append(el("li", {}, b));
+    }
+    if (!m.users.length) ul.append(el("li", { class: "hint", text: "No accounts match." }));
+  } catch (err) { say(err.message, "bad"); }
+}
+$("userSearch").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { userPage = 0; loadUsers(); }, 250); });
+$("userPrev").addEventListener("click", () => { userPage--; loadUsers(); });
+$("userNext").addEventListener("click", () => { userPage++; loadUsers(); });
+
+async function openUser(email) {
+  userCurrent = email;
+  say("Loading account…");
+  try {
+    const m = (await act("admin_user_get", { email })).find((x) => x.t === "admin_users");
+    drawUser(m.user);
+    say("");
+    loadUsers();
+  } catch (err) { say(err.message, "bad"); }
+}
+
+function drawUser(u) {
+  const box = $("userDetail");
+  box.textContent = "";
+  const self = me && u.email && me.email && u.email.toLowerCase() === me.email.toLowerCase();
+  const top = el("div", { class: "row", style: "align-items:center;margin-bottom:10px" }, el("h3", { text: u.username || u.email }));
+  if (u.admin) top.append(el("span", { class: "pill gold", text: u.adminFromConfig ? "Admin (server setting)" : "Admin" }));
+  if (u.suspendedAt) top.append(el("span", { class: "pill warn", text: "Suspended" }));
+  else if (u.active) top.append(el("span", { class: "pill yes", text: "Active" }));
+  else top.append(el("span", { class: "pill", text: "Not activated" }));
+  const prof = el("a", { href: `/admin/profiles.html?id=${encodeURIComponent(u.pid)}`, style: "color:var(--cyan);margin-left:auto", text: "Open in Profile viewer ↗" });
+  top.append(prof);
+  box.append(top);
+
+  const dl = el("dl", { class: "kv" });
+  const rows = [["Email", u.email], ["Player id", u.pid], ["Name", [u.firstName, u.surname].filter(Boolean).join(" ")],
+    ["Country", u.country], ["Age", u.age ?? ""], ["Created", when(u.createdAt)], ["Activated", when(u.activatedAt)],
+    ["Suspended", u.suspendedAt ? when(u.suspendedAt) : "no"], ["Profile saved", when(u.profileUpdatedAt)],
+    ["Profile revision", u.profileRevision], ["Signed-in devices", u.sessionCount], ["Bolts", num(u.bolts)], ["Pet", PETS[u.species] || u.species]];
+  for (const [k, v] of rows) dl.append(el("dt", { text: k }), el("dd", { text: v === "" || v === null || v === undefined ? "—" : String(v) }));
+  box.append(dl);
+
+  // Quick bolts
+  const boltsIn = el("input", { id: "uBolts", type: "number", min: "0", max: "1000000000", value: String(Number(u.profile && u.profile.bolts) || 0) });
+  const boltsSave = el("button", { class: "primary", type: "button", text: "Set bolts" });
+  box.append(el("div", { class: "row" }, el("div", { class: "field" }, el("label", { for: "uBolts", text: "Bolts" }), boltsIn), el("div", { class: "field", style: "flex:0" }, boltsSave)));
+
+  // Full profile (the same flat layout the game's User Manager edits)
+  const ta = el("textarea", { id: "uProfile", spellcheck: "false" });
+  ta.value = JSON.stringify(u.profile || {}, null, 2);
+  const save = el("button", { class: "primary", type: "button", text: "Save profile" });
+  const revert = el("button", { type: "button", text: "Undo my edits" });
+  box.append(el("details", {}, el("summary", { style: "cursor:pointer;font-weight:600;margin:6px 0", text: "Edit the whole profile (JSON)" }),
+    el("label", { for: "uProfile", text: "Items, wardrobe, badges, stats… Must stay valid JSON with \"version\": 1." }), ta,
+    el("div", { class: "actions" }, save, revert)));
+
+  // Account actions
+  const suspend = el("button", { type: "button", text: u.suspendedAt ? "Restore account" : "Suspend account" });
+  const adminBtn = el("button", { type: "button", text: u.admin ? "Remove admin" : "Make admin" });
+  const del = el("button", { class: "danger", type: "button", text: "Delete account" });
+  if (self) { suspend.disabled = !u.suspendedAt; adminBtn.disabled = u.admin; del.disabled = true; }
+  if (u.adminFromConfig && u.admin) adminBtn.disabled = true;
+  box.append(el("h2", { style: "margin-top:16px", text: "Account" }), el("div", { class: "actions" }, suspend, adminBtn, del));
+  if (self) box.append(el("p", { class: "hint", text: "This is your own account, so you can't suspend, delete or un-admin it here." }));
+  else if (u.adminFromConfig) box.append(el("p", { class: "hint", text: "This admin comes from the server's ADMIN_ACCOUNT_IDS setting; remove the id there to take the rights away." }));
+
+  const done = (m, text) => { if (m && m.user) drawUser(m.user); say(text, "ok"); loadUsers(); };
+  async function saveProfile(profile, text) {
+    say("Saving…");
+    try { done((await act("admin_user_update", { email: u.email, profile })).find((x) => x.t === "admin_users"), text); }
+    catch (err) { say(err.message, "bad"); }
+  }
+  boltsSave.addEventListener("click", () => {
+    const n = Math.floor(Number(boltsIn.value));
+    if (!Number.isFinite(n) || n < 0) return say("Enter a whole number of bolts.", "bad");
+    saveProfile(Object.assign({}, u.profile, { bolts: n }), `Bolts set to ${num(n)}.`);
+  });
+  save.addEventListener("click", () => {
+    let p;
+    try { p = JSON.parse(ta.value); } catch (err) { return say("That isn't valid JSON: " + err.message, "bad"); }
+    saveProfile(p, "Profile saved. If the player is online, their game updates now.");
+  });
+  revert.addEventListener("click", () => { ta.value = JSON.stringify(u.profile || {}, null, 2); say(""); });
+  suspend.addEventListener("click", async () => {
+    try { done((await act("admin_user_suspend", { email: u.email, suspended: !u.suspendedAt })).find((x) => x.t === "admin_users"),
+      u.suspendedAt ? "Account restored." : "Account suspended and signed out everywhere."); }
+    catch (err) { say(err.message, "bad"); }
+  });
+  adminBtn.addEventListener("click", async () => {
+    try { done((await act("admin_user_set_admin", { email: u.email, admin: !u.admin })).find((x) => x.t === "admin_users"),
+      u.admin ? "Admin rights removed." : "Account is now an admin."); }
+    catch (err) { say(err.message, "bad"); }
+  });
+  del.addEventListener("click", async () => {
+    if (!await confirmDelete(u.email)) return;
+    try {
+      await act("admin_user_delete", { email: u.email });
+      userCurrent = "";
+      $("userDetail").textContent = "";
+      $("userDetail").append(el("p", { class: "hint", style: "margin:30px auto;text-align:center", text: `Deleted ${u.email}.` }));
+      say(`Deleted the account ${u.email}.`, "ok");
+      loadUsers();
+    } catch (err) { say(err.message, "bad"); }
+  });
+}
+
+function confirmDelete(email) {
+  return new Promise((resolve) => {
+    const d = $("confirmBox");
+    $("confirmTitle").textContent = "Delete this account?";
+    $("confirmText").textContent = `${email} will be removed with its saved profile, wallet and items. This can't be undone.`;
+    const finish = (v) => { d.close(); $("confirmYes").onclick = $("confirmNo").onclick = null; resolve(v); };
+    $("confirmYes").onclick = () => finish(true);
+    $("confirmNo").onclick = () => finish(false);
+    d.oncancel = () => resolve(false);
+    d.showModal();
+    $("confirmNo").focus();
+  });
+}
+
+start();
+</script>
+</body>
+</html>
