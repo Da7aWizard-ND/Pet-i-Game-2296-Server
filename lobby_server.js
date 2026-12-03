@@ -158,6 +158,15 @@ function sameOriginRequest(req) {
   return false;
 }
 
+// The 403 text names both addresses, so a mismatch behind a new proxy can be
+// read straight off the screen.
+function originMismatch(res, req) {
+  let page = "unknown";
+  try { page = new URL(req.headers.origin || req.headers.referer || "").host || "unknown"; } catch {}
+  const server = String(req.headers["x-forwarded-host"] || req.headers.host || "unknown");
+  return accountApiError(res, 403, `This request could not be verified (page ${page}, server ${server}).`);
+}
+
 function cookieValue(req, name) {
   for (const part of String(req.headers.cookie || "").split(";")) {
     const equals = part.indexOf("=");
@@ -247,7 +256,9 @@ async function handleAccountApi(req, res, pathname) {
     res.end();
     return;
   }
-  if (!sameOriginRequest(req)) return accountApiError(res, 403, "This request could not be verified.");
+  // Signing out can't hurt anyone, so it skips the same-site check: a proxy
+  // that rewrites addresses must never leave a player stuck signed in.
+  if (pathname !== "/api/logout" && !sameOriginRequest(req)) return originMismatch(res, req);
 
   let body;
   try {
@@ -766,7 +777,7 @@ async function handleSpriteApi(req, res, pathname) {
     return sheet ? jsonResponse(res, 200, { sheet }) : accountApiError(res, 404, "That sheet doesn't exist.");
   }
   if (req.method !== "PUT" && req.method !== "DELETE") return accountApiError(res, 405, "Use GET, PUT or DELETE.");
-  if (!sameOriginRequest(req)) return accountApiError(res, 403, "This request could not be verified.");
+  if (!sameOriginRequest(req)) return originMismatch(res, req);
   if (req.method === "DELETE") {
     const result = await sprites.remove(id, who);
     return result.ok ? jsonResponse(res, 200, { ok: true }) : accountApiError(res, 404, result.message);
@@ -812,7 +823,7 @@ async function handleMapApi(req, res, pathname) {
   if (parts.length === 2) {
     if (parts[1] !== "publish" && parts[1] !== "unpublish") return accountApiError(res, 404, "Not found.");
     if (req.method !== "POST") return accountApiError(res, 405, "Use POST.");
-    if (!sameOriginRequest(req)) return accountApiError(res, 403, "This request could not be verified.");
+    if (!sameOriginRequest(req)) return originMismatch(res, req);
     const result = await maps.publish(id, who, parts[1] === "publish");
     if (result.ok && parts[1] === "publish") broadcastMaps();
     return result.ok ? jsonResponse(res, 200, { map: result.map }) : accountApiError(res, 404, result.message);
@@ -822,7 +833,7 @@ async function handleMapApi(req, res, pathname) {
     return map ? jsonResponse(res, 200, { map }) : accountApiError(res, 404, "That map doesn't exist.");
   }
   if (req.method !== "PUT" && req.method !== "DELETE") return accountApiError(res, 405, "Use GET, PUT or DELETE.");
-  if (!sameOriginRequest(req)) return accountApiError(res, 403, "This request could not be verified.");
+  if (!sameOriginRequest(req)) return originMismatch(res, req);
   if (req.method === "DELETE") {
     const result = await maps.remove(id, who);
     return result.ok ? jsonResponse(res, 200, { ok: true }) : accountApiError(res, 404, result.message);
