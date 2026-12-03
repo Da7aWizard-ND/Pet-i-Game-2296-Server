@@ -1,16 +1,16 @@
 {
     "channel":  "beta",
-    "version":  "1.14.3",
+    "version":  "1.14.4",
     "min_version":  "1.12.0",
-    "url":  "/releases/iPetSetup-1.14.3.exe",
-    "sha256":  "3df4d203e315b023be74f79ef93093646914fe50f2db95fc9b13b4ee070e382c",
-    "size":  37475332,
-    "notes":  "1.14.3 beta: livelier pets (breathing, hops and wobbles) and sign-in fixes.",
+    "url":  "/releases/iPetSetup-1.14.4.exe",
+    "sha256":  "dd5bf2fe87d1cdbee9dce825f5f0b2687f8d3c395d83e8c864a847c602db1c8c",
+    "size":  37531617,
+    "notes":  "1.14.4 beta: the new Pet Room, a home for your pets with a bed, toys, a bath and messes to tidy.",
     "mandatory":  false,
-    "published":  "2026-12-03T14:37:23.513Z",
+    "published":  "2026-12-03T15:47:01.576Z",
     "android":  {
-                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.14.3-beta.apk",
-                    "sha256":  "21ff29570e36084a0190c0d35a28ddac1cc5a81fb8ea2be2525f389541aeb76b",
-                    "size":  61046982
+                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.14.4-beta.apk",
+                    "sha256":  "115f1bf04046fa5f5b0f4b84ecb3803042063533229ac6c40a28806e3cd5dde5",
+                    "size":  61112826
                 }
 }
