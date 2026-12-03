@@ -1,16 +1,16 @@
 {
     "channel":  "beta",
-    "version":  "1.14.0",
+    "version":  "1.14.1",
     "min_version":  "1.12.0",
-    "url":  "/releases/iPetSetup-1.14.0.exe",
-    "sha256":  "654bdab5148aeb66a855fa31381f85722e42c2fcc372cf9eeeb06481e79fb687",
-    "size":  37448364,
-    "notes":  "1.14.0 beta: the latest improvements and fixes.",
+    "url":  "/releases/iPetSetup-1.14.1.exe",
+    "sha256":  "9bcdb74217486bd8942e6ed3c63f60a367a9455ea6195cf2a3d7a717cb35e9e4",
+    "size":  37469700,
+    "notes":  "1.14.1 beta: new maps can now arrive straight from the server, plus fixes.",
     "mandatory":  false,
-    "published":  "2026-12-03T07:27:59.329Z",
+    "published":  "2026-12-03T09:14:09.000Z",
     "android":  {
-                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.14.0-beta.apk",
-                    "sha256":  "a079e8a37ac5155497995ca922c3d034c227ba968b1c4cc0154e063878ebcb9c",
-                    "size":  61013749
+                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.14.1-beta.apk",
+                    "sha256":  "6ff5751ef2ef441ee343750fc5f2487d60e3654a88fc5fd077c956827d689ada",
+                    "size":  61042886
                 }
 }
