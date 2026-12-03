@@ -81,7 +81,10 @@ function int(v, lo, hi) {
   return Math.max(lo, Math.min(hi, n));
 }
 
-function createSocial({ store, clients, send, error, log, cleanText, cleanTag }) {
+// wallet (optional): the server wallet of signed-in accounts (economy.js through accounts.js).
+//   pay(c, bolts, toTag) -> null (no account: the game pays from its own save) or {ok}
+//   receive(pid, bolts, fromTag, reason) -> true when an account was credited
+function createSocial({ store, clients, send, error, log, cleanText, cleanTag, wallet = null }) {
   // ------------------------------------------------------------ periods --
   function rollover() {
     const w = weekId();
@@ -584,10 +587,14 @@ function createSocial({ store, clients, send, error, log, cleanText, cleanTag })
       if (bolts === 0 && !item) return;
       if (g.bolts + bolts > GIFT_BOLTS_DAY) return error(c, "gift_limit", `You can send ${GIFT_BOLTS_DAY - g.bolts} more bolts today.`);
       if (item && g.items + 1 > GIFT_ITEMS_DAY) return error(c, "gift_limit", "You've sent today's item already.");
+      // A signed-in sender pays from the server wallet; that has to work first.
+      const paid = bolts > 0 && wallet ? wallet.pay(c, bolts, target.tag) : null;
+      if (paid && !paid.ok) return error(c, "gift_bolts", "You don't have that many bolts.");
       g.bolts += bolts;
       if (item) g.items += 1;
       store.touchPlayer(p);
-      const gift = { from: c.tag, bolts, item, at: Date.now() };
+      const credited = bolts > 0 && wallet ? wallet.receive(pid, bolts, c.tag, "gift") : false;
+      const gift = { from: c.tag, bolts, item, at: Date.now(), credited };
       k.giftlog = (k.giftlog || []).concat([{ from: p.pid, to: pid, bolts, item, at: gift.at }]).slice(-100);
       log(`gift [${k.tag}] ${c.tag} -> ${target.tag}: ${bolts} bolts ${item}`);
       const tc = onlineByPid().get(pid);
@@ -596,7 +603,7 @@ function createSocial({ store, clients, send, error, log, cleanText, cleanTag })
         target.inbox = (target.inbox || []).concat([gift]).slice(-20);
         store.touchPlayer(target);
       }
-      send(c, { t: "gift_sent", bolts, item, to: target.tag });
+      send(c, { t: "gift_sent", bolts, item, to: target.tag, paid: Boolean(paid) });
       const what = [bolts ? `${bolts} bolts` : "", item ? "a special item" : ""].filter(Boolean).join(" and ");
       packSay(k, `${c.tag} sent ${target.tag} ${what}`, true, "", true);
     },
@@ -609,7 +616,8 @@ function createSocial({ store, clients, send, error, log, cleanText, cleanTag })
       if (!k || !fw || k.faction !== fw.faction || p.factionClaim === fw.week) return;
       p.factionClaim = fw.week;
       store.touchPlayer(p);
-      send(c, { t: "faction_reward", bolts: FACTION_WIN_BOLTS, faction: FACTIONS[fw.faction] });
+      const credited = wallet ? wallet.receive(p.pid, FACTION_WIN_BOLTS, "faction", "faction_reward") : false;
+      send(c, { t: "faction_reward", bolts: FACTION_WIN_BOLTS, faction: FACTIONS[fw.faction], credited });
     },
 
     pack_leave(c) {
@@ -661,7 +669,8 @@ function createSocial({ store, clients, send, error, log, cleanText, cleanTag })
       if (kw.progress < kw.target || kw.claimed.includes(p.pid)) return;
       kw.claimed.push(p.pid);
       store.touchPack(k);
-      send(c, { t: "pack_reward", bolts: PACK_REWARD_BOLTS });
+      const credited = wallet ? wallet.receive(p.pid, PACK_REWARD_BOLTS, k.tag, "pack_reward") : false;
+      send(c, { t: "pack_reward", bolts: PACK_REWARD_BOLTS, credited });
       send(c, packView(k, p));
     },
   };

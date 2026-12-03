@@ -4,6 +4,7 @@ const crypto = require("crypto");
 const { promisify } = require("util");
 
 const P = require("./profile");
+const { createEconomy } = require("./economy");
 
 const scrypt = promisify(crypto.scrypt);
 const DUMMY_PASSWORD_HASH = hashPassword(crypto.randomBytes(24).toString("hex"));
@@ -144,7 +145,9 @@ function parseAdminIds(value) {
 function createAccounts({
   store, clients = new Map(), send, error, log = console.log, mailer = null, secret = "",
   onPasswordReset = () => {}, adminIds = process.env.ADMIN_ACCOUNT_IDS,
+  config = null, economyOptions = {},
 }) {
+  const economy = createEconomy({ config, log, ...economyOptions });
   const ADMIN_IDS = adminIds instanceof Set ? adminIds : parseAdminIds(adminIds);
   const sessionIndex = new Map();
   const limits = new Map();
@@ -152,7 +155,9 @@ function createAccounts({
   for (const [key, account] of store.accounts) {
     for (const session of account.sessions || []) sessionIndex.set(session.hash, key);
     // Saved before profile version 2: convert once (the old fields are kept in `extra`).
-    if (!account.profile || account.profile.version !== P.PROFILE_VERSION) {
+    const p = account.profile;
+    if (!p || p.version !== P.PROFILE_VERSION
+        || !["identity", "wallet", "items", "wardrobe", "progress", "extra"].every((k) => p[k] && typeof p[k] === "object")) {
       account.profile = P.normalizeStored(account.profile);
       store.touchAccount(account);
     }
@@ -216,6 +221,7 @@ function createAccounts({
       const profile = P.normalizeStored(account.profile);
       profile.wallet.bolts = Math.min(P.MAX_BOLTS, profile.wallet.bolts + BONUS_BOLTS);
       account.profile = profile;
+      economy.record(account, "welcome_bonus", BONUS_BOLTS);
       account.rewardGranted = true;
       account.rewardGrantedAt = Date.now();
     }
@@ -359,6 +365,7 @@ function createAccounts({
       profile.bolts = Math.min(1_000_000_000, profile.bolts + BONUS_BOLTS);
       account.pid = pid;
       account.profile = P.normalizeStored(profile);
+      economy.record(account, "welcome_bonus", BONUS_BOLTS);
       account.profileRevision = 0;
       account.profileUpdatedAt = Date.now();
       account.websiteRegistrationPending = false;
@@ -716,21 +723,172 @@ function createAccounts({
       });
       return;
     }
-    const previousProfile = account.profile;
+    const before = walletSnapshot(account);
     const previousUpdatedAt = account.profileUpdatedAt;
+    // Bolts and passes belong to the server: a 1.14 game's total becomes spending
+    // (a drop) or capped earning (a rise).
+    const legacyAfter = economy.legacyTotals(account, profile.bolts, profile.vend_passes);
+    if (incoming && incoming.wallet) { delete incoming.wallet.bolts; delete incoming.wallet.vending_passes; }
     account.profile = P.mergeProfile(account.profile, incoming, { keepBlank: true });
     account.profile.progress.updated_at = Date.now();
     account.profileUpdatedAt = Date.now();
     store.touchAccount(account);
     if (!await store.flush()) {
-      account.profile = previousProfile;
+      restoreWallet(account, before);
       if (previousUpdatedAt === undefined) delete account.profileUpdatedAt;
       else account.profileUpdatedAt = previousUpdatedAt;
       store.touchAccount(account);
       return error(c, "account_storage", "The server could not save your profile. It will retry.");
     }
     send(c, { t: "account", event: "profile_saved", sync_id: m.sync_id });
+    if (legacyAfter.bolts !== Math.trunc(Number(profile.bolts) || 0)) {
+      // Tell the 1.14 game the real total (its earning was capped).
+      send(c, { t: "account", event: "profile_admin_updated", profile: legacyProfile(account), profile_revision: profileRevision });
+    }
   }
+
+  // ------------------------------------------------------------ economy --
+  // Everything that changes bolts or vending passes (see economy.js). Each change
+  // is saved before the answer goes out; if saving fails it's undone.
+
+  function walletSnapshot(account) {
+    return structuredClone({
+      profile: account.profile, ledger: account.ledger, claims: account.claims,
+      unverified: account.unverified, spins: account.spins,
+    });
+  }
+
+  function restoreWallet(account, snap) {
+    for (const [k, v] of Object.entries(snap)) {
+      if (v === undefined) delete account[k];
+      else account[k] = v;
+    }
+  }
+
+  // Runs fn(account), saves, and on success tells every game signed in to this
+  // account the new wallet. Returns fn's result, or {ok:false, why:"storage"}.
+  async function economyChange(account, key, fn, reason = "") {
+    const snap = walletSnapshot(account);
+    const result = fn(account);
+    store.touchAccount(account);
+    if (!await store.flush()) {
+      restoreWallet(account, snap);
+      store.touchAccount(account);
+      return { ok: false, why: "storage" };
+    }
+    pushWallet(key, account, reason);
+    return result;
+  }
+
+  function pushWallet(key, account, reason = "") {
+    const msg = { t: "wallet", reason, ...economy.wallet(account),
+      owned_wardrobe: account.profile.wardrobe.owned_wardrobe.slice() };
+    for (const client of clients.values()) {
+      if (client.account === key && speaksProfile2(client)) send(client, msg);
+    }
+  }
+
+  function walletAccount(c, what) {
+    const account = signedInAccount(c);
+    if (!account) {
+      error(c, "account_required", `Sign in to ${what}.`);
+      return null;
+    }
+    if (!limited(`economy:${c.account}:${c.ip}`, 12, 2000)) {
+      error(c, "economy_rate", "That was quick! Try again in a moment.");
+      return null;
+    }
+    return account;
+  }
+
+  async function walletGet(c) {
+    const account = walletAccount(c, "see your wallet");
+    if (!account) return;
+    send(c, { t: "wallet", reason: "get", ...economy.wallet(account), owned_wardrobe: account.profile.wardrobe.owned_wardrobe.slice() });
+  }
+
+  async function wardrobeBuy(c, m) {
+    const account = walletAccount(c, "buy Wardrobe items");
+    if (!account) return;
+    const r = await economyChange(account, c.account, (a) => economy.wardrobeBuy(a, String(m.id || "")), "wardrobe");
+    send(c, { t: "wardrobe_bought", req: Number.isSafeInteger(m.req) ? m.req : 0, ...r });
+  }
+
+  async function machineSpin(c, m) {
+    const account = walletAccount(c, "use the machines");
+    if (!account) return;
+    const machine = String(m.machine || "");
+    const r = await economyChange(account, c.account,
+      (a) => economy.machineStart(a, machine, { bet: m.bet, item: m.item, pass: m.pass === true }), machine);
+    send(c, { t: "machine", step: "start", req: Number.isSafeInteger(m.req) ? m.req : 0, machine, ...r });
+  }
+
+  async function machineFinish(c, m) {
+    const account = walletAccount(c, "use the machines");
+    if (!account) return;
+    const r = await economyChange(account, c.account,
+      (a) => economy.machineFinish(a, String(m.spin_id || ""), { target: m.target, hit: m.hit === true }), "machine");
+    send(c, { t: "machine", step: "finish", req: Number.isSafeInteger(m.req) ? m.req : 0, spin_id: String(m.spin_id || ""), ...r });
+  }
+
+  // Local transactions from the game (bot matches, Pet Room, bolt tokens ...).
+  async function walletSync(c, m) {
+    const account = walletAccount(c, "sync your bolts");
+    if (!account) return;
+    const r = await economyChange(account, c.account, (a) => economy.localSync(a, m.txs), "sync");
+    send(c, { t: "wallet_synced", ...r });
+  }
+
+  async function challengeClaim(c, m) {
+    const account = walletAccount(c, "collect challenge bolts");
+    if (!account) return;
+    const claim = { kind: String(m.kind || ""), date: String(m.date || ""), id: String(m.id || "") };
+    const r = await economyChange(account, c.account, (a) => economy.challengeClaim(a, claim), "challenge");
+    send(c, { t: "challenge_claimed", ...claim, ...r });
+  }
+
+  // Lobby: a finished online match pays everyone signed in (once per match).
+  async function matchReward(c, { matchId, won }) {
+    const account = signedInAccount(c);
+    if (!account) return null;
+    const r = await economyChange(account, c.account, (a) => economy.matchReward(a, { matchId, won }), "match");
+    if (r.ok) send(c, { t: "match_bolts", ...economy.wallet(account), reward: r.reward, won: Boolean(won) });
+    return r;
+  }
+
+  // codes.js: a gift code redeemed while signed in pays into the account.
+  async function creditCode(c, reward, codeId) {
+    const account = signedInAccount(c);
+    if (!account) return null;
+    const r = await economyChange(account, c.account, (a) => economy.creditCode(a, reward, codeId), "gift_code");
+    return r.ok ? r : null;
+  }
+
+  // social.js: Pack gifts and rewards.
+  function accountKeyByPid(pid) {
+    for (const [key, account] of store.accounts) if (account.pid === pid) return key;
+    return "";
+  }
+  const wallet = {
+    pay(c, bolts, toTag) {
+      const account = signedInAccount(c);
+      if (!account) return null;
+      const r = economy.giftSend(account, bolts, toTag);
+      if (r.ok) { store.touchAccount(account); pushWallet(c.account, account, "gift"); }
+      return r;
+    },
+    receive(pid, bolts, fromTag, reason = "gift") {
+      const key = accountKeyByPid(pid);
+      const account = key ? store.accounts.get(key) : null;
+      if (!account || !account.verifiedAt) return false;
+      const r = reason === "gift" ? economy.giftReceive(account, bolts, fromTag)
+        : economy.apply(account, bolts, reason);
+      if (!r.ok) return false;
+      store.touchAccount(account);
+      pushWallet(key, account, reason);
+      return true;
+    },
+  };
 
   async function logout(c) {
     const key = c.account;
@@ -850,7 +1008,10 @@ function createAccounts({
     const previousUpdatedAt = found.account.profileUpdatedAt;
     const previousRevision = found.account.profileRevision;
     // Fields the admin page doesn't show (name, nickname) stay as they are.
+    const walletBefore = economy.wallet(found.account);
     found.account.profile = P.mergeProfile(found.account.profile, P.fromLegacy(profile));
+    const walletAfter = economy.wallet(found.account);
+    economy.record(found.account, "admin_edit", walletAfter.bolts - walletBefore.bolts, walletAfter.vending_passes - walletBefore.vending_passes);
     found.account.profile.progress.updated_at = Date.now();
     found.account.profileUpdatedAt = Date.now();
     found.account.profileRevision = getProfileRevision(found.account) + 1;
@@ -1009,6 +1170,10 @@ function createAccounts({
     const report = { dropped: [] };
     const incoming = P.cleanIncoming(m.profile, report);
     if (!incoming) return error(c, "profile_invalid", "Your profile could not be saved: the data was not valid.");
+    // Bolts, vending passes and owned Wardrobe items only change through the
+    // economy messages (wallet_sync, wardrobe_buy, machine_spin ...), never a save.
+    if (incoming.wallet) { delete incoming.wallet.bolts; delete incoming.wallet.vending_passes; }
+    if (incoming.wardrobe) delete incoming.wardrobe.owned_wardrobe;
     const revision = getProfileRevision(account);
     const sent = Number.isSafeInteger(m.profile_revision) && m.profile_revision >= 0 ? m.profile_revision : -1;
     if (sent !== revision) {
@@ -1018,7 +1183,7 @@ function createAccounts({
     }
     const merged = P.mergeProfile(account.profile, incoming);
     // A blank profile never replaces a real one (a fresh install signing in).
-    if (P.isEmptyProfile(merged) && !P.isEmptyProfile(account.profile)) {
+    if (!P.hasProgress(P.mergeProfile(P.emptyProfile(), incoming)) && P.hasProgress(account.profile)) {
       sendProfile(c, account, "kept");
       return send(c, { t: "profile_saved", save_id: saveId, profile_revision: revision, kept: true });
     }
@@ -1044,6 +1209,12 @@ function createAccounts({
   const handlers = {
     profile_get: profileGet,
     profile_save: profileSave,
+    wallet_get: walletGet,
+    wallet_sync: walletSync,
+    wardrobe_buy: wardrobeBuy,
+    machine_spin: machineSpin,
+    machine_finish: machineFinish,
+    challenge_claim: challengeClaim,
     account_register: register,
     account_login: login,
     account_sync: sync,
@@ -1059,6 +1230,7 @@ function createAccounts({
   return {
     handlers, restoreSession, authenticate, accountForSession, revokeSession,
     requestPasswordReset, resetPassword, registerWebsite,
+    economy, wallet, matchReward, creditCode,
   };
 }
 

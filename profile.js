@@ -243,6 +243,14 @@ function isEmptyProfile(p) {
     && !(wr.owned_wardrobe || []).length && isBlank(pr.badges) && isBlank(pr.lifetime_stats);
 }
 
+// Progress a blank save could wipe: items, wardrobe, badges or match stats.
+function hasProgress(p) {
+  if (!isObj(p)) return false;
+  const it = p.items || {}, wr = p.wardrobe || {}, pr = p.progress || {};
+  return Object.values(it.special_items || {}).some((n) => n > 0) || (wr.owned_wardrobe || []).length > 0
+    || !isBlank(pr.badges) || !isBlank(pr.lifetime_stats);
+}
+
 // Copies the fields present in `partial` onto a copy of `base`.
 // keepBlank: an empty string/list/object (or all-zero item counts) never
 // replaces a saved non-empty value: used for older games' syncs.
@@ -353,5 +361,5 @@ function normalizeStored(p) {
 
 module.exports = {
   PROFILE_VERSION, SPECIAL_IDS, WARDROBE, WARDROBE_IDS, SLOTS, MAX_ITEM, MAX_BOLTS,
-  emptyProfile, cleanIncoming, mergeProfile, isEmptyProfile, fromLegacy, toLegacy, normalizeStored,
+  emptyProfile, cleanIncoming, mergeProfile, isEmptyProfile, hasProgress, fromLegacy, toLegacy, normalizeStored,
 };

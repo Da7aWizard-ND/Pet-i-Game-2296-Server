@@ -411,6 +411,23 @@ function roomState(room) {
   };
 }
 
+// Online match bolts (economy.js): every signed-in player who finished is paid
+// once per match (finishing + winning, × the double-bolts multiplier). Players
+// without an account keep earning in their own save, as before.
+const MATCH_BOLTS_MIN_MS = process.env.IPET_MIN_MATCH_MS !== undefined ? Number(process.env.IPET_MIN_MATCH_MS) || 0 : 60 * 1000;
+function payMatchBolts(room, result, players) {
+  if (!accounts || !result || typeof result !== "object") return;
+  if (Date.now() - (room.startedAt || Date.now()) < MATCH_BOLTS_MIN_MS || players.length < 2) return;
+  const rows = result.pp && typeof result.pp === "object" ? result.pp : {};
+  const hidersWon = result.hiders_won === true;
+  const matchId = `${room.code}:${room.startedAt}`;
+  for (const c of players) {
+    const row = rows[String(c.id)] || {};
+    const won = (row.role === "catcher") !== hidersWon;
+    accounts.matchReward(c, { matchId, won }).catch((e) => log("match bolts:", e && e.message));
+  }
+}
+
 function broadcast(room, msg, exceptId = 0) {
   for (const id of room.players) {
     if (id === exceptId) continue;
@@ -522,7 +539,7 @@ const handlers = {
       profile: social.profile(c), cfg: config.current(), cfg_updated: config.updated(),
       account: account ? { email: account.email, admin: Boolean(account.admin) } : null, account_profile: account ? account.profile : null,
       account_profile_revision: account ? account.profileRevision : 0,
-      profile_api: 2,          // profile_get / profile_save (sectioned profile)
+      profile_api: 3,          // 2: profile_get / profile_save; 3: + the server wallet (economy.js)
       maps: maps && canPlayLiveMaps(c) ? maps.published() : [] });
   },
 
@@ -651,6 +668,7 @@ const handlers = {
     broadcast(room, { t: "match_over", reason: "finished", result: m.result || null });
     const finishers = (room.startPlayers || []).map((id) => clients.get(id)).filter((p) => p && p.room === room.code);
     social.awardMatch(room, m.result, finishers);
+    payMatchBolts(room, m.result, finishers);
     pushRoom(room);
   },
 
@@ -1085,14 +1103,19 @@ setInterval(() => {
 
 async function main() {
   await store.open();
-  social = createSocial({ store, clients, send, error, log, cleanText, cleanTag });
+  // Pack gifts and rewards pay through the account wallet (accounts is made below).
+  social = createSocial({ store, clients, send, error, log, cleanText, cleanTag, wallet: {
+    pay: (c, bolts, toTag) => (accounts ? accounts.wallet.pay(c, bolts, toTag) : null),
+    receive: (pid, bolts, fromTag, reason) => (accounts ? accounts.wallet.receive(pid, bolts, fromTag, reason) : false),
+  } });
   Object.assign(handlers, social.handlers);
-  Object.assign(handlers, createCodes({ store, send, error, log, playerOf: social.playerOf }).handlers);
+  Object.assign(handlers, createCodes({ store, send, error, log, playerOf: social.playerOf,
+    creditAccount: (c, reward, codeId) => (accounts ? accounts.creditCode(c, reward, codeId) : null) }).handlers);
   config = createConfig({ store, clients, send, error, log });
   Object.assign(handlers, config.handlers);
   const mailer = { sendMail: sendEmail };
   accounts = createAccounts({
-    store, clients, send, error, log, mailer,
+    store, clients, send, error, log, mailer, config,     // config: live prices and odds for the economy
     secret: process.env.ACCOUNT_SECRET || "",
     onPasswordReset(accountKey) {
       for (const client of clients.values()) {

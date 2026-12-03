@@ -61,6 +61,11 @@ aside{padding:14px;overflow:auto;border-right:1px solid var(--line);background:v
 .items li b{font-variant-numeric:tabular-nums}
 .items li.eq{color:var(--cyan)}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
+.ledger{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.ledger th{text-align:left;color:var(--soft);font-weight:600;padding:4px 8px;border-bottom:1px solid var(--line)}
+.ledger td{padding:4px 8px;border-bottom:1px solid rgba(75,45,120,.45)}
+.ledger td:nth-child(3),.ledger td:nth-child(4),.ledger th:nth-child(3),.ledger th:nth-child(4){text-align:right}
+.ledger .pos{color:var(--green)}.ledger .neg{color:var(--red)}
 details{margin-top:14px;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 summary{cursor:pointer;font-weight:600}
 pre{font:12px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--soft);margin:8px 0 0}
@@ -349,6 +354,32 @@ function draw(d) {
     grid.append(card("Lifetime stats", kv(stats.length || nested.length ? [...stats, ...nested] : [["Matches", "none yet"]])));
   }
 
+  if (a) {
+    // The last 20 wallet changes (server/economy.js), newest first.
+    const rows = Array.isArray(d.ledger) ? d.ledger : [];
+    const table = el("table", { class: "ledger" });
+    table.append(el("thead", {}, el("tr", {}, el("th", { text: "When" }), el("th", { text: "Why" }),
+      el("th", { text: "Bolts" }), el("th", { text: "Balance" }))));
+    const body = el("tbody");
+    for (const l of rows) {
+      const delta = Number(l.delta_bolts) || 0;
+      const passes = Number(l.delta_passes) || 0;
+      const change = (delta > 0 ? "+" : "") + num(delta) + (passes ? `  (${passes > 0 ? "+" : ""}${passes} pass${Math.abs(passes) === 1 ? "" : "es"})` : "");
+      body.append(el("tr", {},
+        el("td", { text: when(l.timestamp) }),
+        el("td", { text: LEDGER_REASONS[String(l.reason).split(":")[0]] ? `${LEDGER_REASONS[String(l.reason).split(":")[0]]}${String(l.reason).includes(":") ? " · " + String(l.reason).split(":").slice(1).join(":") : ""}` : String(l.reason) }),
+        el("td", { class: delta < 0 ? "neg" : delta > 0 ? "pos" : "", text: change }),
+        el("td", { text: num(l.balance_after) })));
+    }
+    if (!rows.length) body.append(el("tr", {}, el("td", { colspan: "4", style: "color:var(--soft)", text: "No wallet changes yet." })));
+    table.append(body);
+    const ledgerCard = card(`Wallet ledger · last ${rows.length}`, table,
+      el("p", { class: "hint", style: "font-size:12px;color:var(--soft);margin:8px 0 0",
+        text: `Unchecked earnings today (bot matches, bolt tokens, Pet Room, arcade): ${num(d.unverified_today)} of 300 bolts.` }));
+    ledgerCard.style.gridColumn = "1 / -1";
+    grid.append(ledgerCard);
+  }
+
   if (o) {
     grid.append(card("Online",
       kv([["Tag", o.tag], ["Rank", `${o.rank_name}`], ["Season Paw Points", num(o.season_pp)], ["This week", num(o.week_pp)],
@@ -370,6 +401,19 @@ function draw(d) {
   const raw = el("details", {}, el("summary", { text: "Raw data" }), el("pre", { text: JSON.stringify({ profile: p, online: o, public: pub }, null, 2) }));
   v.append(raw);
 }
+
+// Ledger reasons (server/economy.js) in plain words; anything else is shown as it is.
+const LEDGER_REASONS = {
+  match: "Online match", match_won: "Online match (won)", challenge_daily: "Daily challenge", challenge_bonus: "Bonus challenge",
+  gift_code: "Gift code", wardrobe: "Wardrobe", slots_pull: "Slots pull", slots_win: "Slots win", slots_jackpot: "Slots JACKPOT",
+  claw_try: "Claw try", claw_overflow: "Claw prize (bag full)", arcade_try: "Arcade try", arcade_win: "Arcade win",
+  vending: "Vending (bolts)", vending_pass: "Vending (pass)", vending_overflow: "Vending (bag full)",
+  bot_match: "Bot match", tokens: "Bolt tokens", freeroam: "Free Roam", machine_offline: "Machine (offline)",
+  item_overflow: "Extra special item", pet_bond: "Pet Room bond", pack_reward: "Pack reward", care_food: "Pet Room food",
+  care_toy: "Pet Room toy", care_theme: "Pet Room theme", care_decor: "Pet Room decor", bonus_slot: "Bonus slot",
+  legacy_sync: "1.14 game sync", gift_to: "Gift sent", gift_from: "Gift received", faction_reward: "Faction reward",
+  welcome_bonus: "Welcome bonus", admin_edit: "Admin edit", other: "Other",
+};
 
 // scripts/wardrobe.gd: id -> slot
 const WARDROBE_SLOT = {

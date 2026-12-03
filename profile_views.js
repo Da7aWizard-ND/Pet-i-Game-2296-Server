@@ -125,6 +125,10 @@ function createProfileViews({ store, social, adminIds = new Set() }) {
         sessions: Array.isArray(account.sessions) ? account.sessions.length : 0,
       } : null,
       profile: account ? P.normalizeStored(account.profile) : null,
+      // The last 20 wallet changes (economy.js), newest first.
+      ledger: account && Array.isArray(account.ledger) ? account.ledger.slice().reverse() : [],
+      unverified_today: account && account.unverified && account.unverified.day === new Date().toISOString().slice(0, 10)
+        ? Number(account.unverified.bolts) || 0 : 0,
       online: info ? {
         tag: info.tag, species: info.species, hat: info.hat, seen: info.seen,
         rank: info.rank, rank_name: info.rank_name, week_pp: info.week_pp, season_pp: info.season_pp,

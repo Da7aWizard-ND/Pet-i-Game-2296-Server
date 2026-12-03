@@ -20,7 +20,9 @@ const FAIL_WINDOW_MS = 10 * 60e3;
 const MAX_MAKE = 20;          // codes per press
 const KEEP_EXPIRED_MS = 30 * 24 * 3600e3;
 
-function createCodes({ store, send, error, log, playerOf }) {
+// creditAccount(c, reward, codeId) (optional): pays a signed-in player's account on the server
+// and returns what it paid, or null (not signed in: the game adds the reward itself).
+function createCodes({ store, send, error, log, playerOf, creditAccount = null }) {
   const fails = new Map();    // "c:<id>" / "ip:<addr>" -> [times]
 
   function blocked(c) {
@@ -114,7 +116,9 @@ function createCodes({ store, send, error, log, playerOf }) {
         return send(c, { t: "redeem", ok: false, why: "storage", text: "The code could not be saved. Please try again." });
       }
       log(`code ${text.slice(0, 4)}… redeemed by ${c.tag}`);
-      send(c, { t: "redeem", ok: true, reward: code.reward });
+      const credited = creditAccount ? await creditAccount(c, code.reward, text) : null;
+      send(c, { t: "redeem", ok: true, reward: code.reward,
+        credited: credited ? { bolts: credited.bolts, vend: credited.vend, hat: credited.hat, hat_bolts: credited.hat_bolts } : null });
     },
 
     admin_make(c, m) {
