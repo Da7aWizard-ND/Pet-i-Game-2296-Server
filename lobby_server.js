@@ -28,6 +28,7 @@ const { createConfig } = require("./config");
 const { createAccounts } = require("./accounts");
 const { createUpdates } = require("./updates");
 const { createSprites, ID_PATTERN: SPRITE_ID_PATTERN } = require("./sprites");
+const { createMaps, ID_PATTERN: MAP_ID_PATTERN, BUILTIN: BUILTIN_LEVELS } = require("./maps");
 
 const PROTOCOL = 2;              // bump when the message format changes (old games get "please update")
 const PORT = parseInt(process.env.PORT || "8080", 10);
@@ -63,12 +64,14 @@ const QUICK_CHAT_COUNT = 12;
 const ACCOUNT_COOKIE = "peti_session";
 const ACCOUNT_BODY_LIMIT = 8 * 1024;
 const SPRITE_BODY_LIMIT = 3 * 1024 * 1024 + 64 * 1024;   // a 2 MB PNG as base64 plus the frame list
+const MAP_BODY_LIMIT = 768 * 1024;                          // a big map file
 const ACCOUNT_SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
 
 // Match settings the host may change, with what's allowed.
 const SETTING_RULES = {
   mode: (v) => ["classic", "tag", "infection", "heist", "alpha", "blackout", "freeze", "mole"].includes(v),
-  level: (v) => ["megastore", "vet", "warehouse", "garden", "dogpark", "funhouse", "military"].includes(v),
+  // Built-in maps, or a live map published from the admin map editor.
+  level: (v) => BUILTIN_LEVELS.includes(v) || Boolean(maps && typeof v === "string" && maps.isPublished(v)),
   difficulty: (v) => ["easy", "normal", "hard"].includes(v),
   bots: (v) => Number.isInteger(v) && v >= 0 && v <= 30,
   items_trip: (v) => Number.isInteger(v) && v >= 0 && v <= 5,
@@ -320,6 +323,7 @@ let social = null;
 let config = null;
 let accounts = null;
 let sprites = null;
+let maps = null;
 
 // ------------------------------------------------------------------ helpers --
 
@@ -341,7 +345,29 @@ function newCode() {
 }
 
 function publicPlayer(c) {
-  return { id: c.id, tag: c.tag, species: c.species, ready: c.ready, ...(social ? social.badge(c) : {}) };
+  const room = c.room ? rooms.get(c.room) : null;
+  const key = room ? mapKey(room) : "";
+  return { id: c.id, tag: c.tag, species: c.species, ready: c.ready, has_map: Boolean(key) && c.haveMap === key,
+    ...(social ? social.badge(c) : {}) };
+}
+
+// ------------------------------------------------------------------ live maps --
+// A room may play a live map only if every player's game can load them
+// ("maps1" in hello caps), and a match starts only when everyone has the
+// published version of it (they say so with "have_map").
+
+function liveMapOf(room) {
+  const level = room.settings.level;
+  return BUILTIN_LEVELS.includes(level) || !maps ? null : maps.publishedMap(level);
+}
+
+function canPlayLiveMaps(c) {
+  return Array.isArray(c.caps) && c.caps.includes("maps1");
+}
+
+function mapKey(room) {
+  const live = liveMapOf(room);
+  return live ? `${room.settings.level}@${live.version}` : "";
 }
 
 function roomState(room) {
@@ -352,6 +378,7 @@ function roomState(room) {
     started: room.started,
     max: MAX_PLAYERS,
     settings: room.settings,
+    map_version: (liveMapOf(room) || {}).version || "",
     pack: room.pack ? social.packTagOf(room.pack) : "",
     players: room.players.map((id) => publicPlayer(clients.get(id))).filter(Boolean),
   };
@@ -431,6 +458,9 @@ function joinRoom(client, room) {
   if (room.started) return error(client, "started", "That game has already started. Try again when it's back in the lobby.");
   if (room.banned.has(client.ip)) return error(client, "banned", "You can't join that game.");
   if (!social.canJoinPackRoom(client, room)) return error(client, "pack_only", "That game is only for its Pack's members.");
+  if (liveMapOf(room) && !canPlayLiveMaps(client)) {
+    return error(client, "map_update", "That game is on a new live map. Update i-Pet Cyber Store 2096 to join it.");
+  }
   if (client.room) leaveRoom(client);
   client.room = room.code;
   client.ready = false;
@@ -455,6 +485,8 @@ const handlers = {
     c.species = Number.isInteger(m.species) ? m.species : 0;
     c.version = String(m.version || "").slice(0, 20);
     c.hat = typeof m.hat === "string" ? m.hat.replace(/[^a-z]/g, "").slice(0, 20) : "";
+    c.caps = Array.isArray(m.caps) ? m.caps.filter((x) => typeof x === "string").slice(0, 10).map((x) => x.slice(0, 20)) : [];
+    c.haveMap = false;
     c.hello = true;
     social.identify(c, m.key);
     c.localPid = c.pid;
@@ -462,7 +494,8 @@ const handlers = {
     send(c, { t: "welcome", id: c.id, tag: c.tag, protocol: PROTOCOL, max_players: MAX_PLAYERS, quick_count: QUICK_CHAT_COUNT,
       profile: social.profile(c), cfg: config.current(), cfg_updated: config.updated(),
       account: account ? { email: account.email, admin: Boolean(account.admin) } : null, account_profile: account ? account.profile : null,
-      account_profile_revision: account ? account.profileRevision : 0 });
+      account_profile_revision: account ? account.profileRevision : 0,
+      maps: maps && canPlayLiveMaps(c) ? maps.published() : [] });
   },
 
   create(c, m) {
@@ -471,6 +504,7 @@ const handlers = {
     if (!code) return error(c, "busy", "Couldn't make a room code. Try again.");
     const room = { code, host: c.id, players: [], started: false, settings: { ...DEFAULT_SETTINGS }, history: [], banned: new Set(), created: Date.now() };
     applySettings(room, m.settings || {});
+    if (liveMapOf(room) && !canPlayLiveMaps(c)) room.settings.level = DEFAULT_SETTINGS.level;
     if (m.settings && m.settings.pack_only) {
       room.pack = social.packRoomFor(c);
       if (!room.pack) return error(c, "no_pack", "Join a Pack first to make a Pack-only game.");
@@ -524,8 +558,16 @@ const handlers = {
   settings(c, m) {
     const room = rooms.get(c.room);
     if (!room || room.host !== c.id || room.started) return;
+    const previousLevel = room.settings.level;
     applySettings(room, m.settings || {});
     if (room.pack) room.settings.specials = false;
+    if (room.settings.level !== previousLevel && liveMapOf(room)) {
+      const old = room.players.map((id) => clients.get(id)).filter((p) => p && !canPlayLiveMaps(p));
+      if (old.length) {
+        room.settings.level = previousLevel;
+        error(c, "map_update", `${old.map((p) => p.tag).join(", ")} must update the game to play live maps.`);
+      }
+    }
     // Changing the match un-readies everyone so nobody starts something they didn't agree to.
     for (const id of room.players) if (id !== room.host) clients.get(id).ready = false;
     pushRoom(room);
@@ -537,6 +579,12 @@ const handlers = {
     if (room.players.length < 2) return error(c, "alone", "You need at least one other player to start an online game.");
     const waiting = room.players.map((id) => clients.get(id)).filter((p) => p.id !== room.host && !p.ready);
     if (waiting.length) return error(c, "not_ready", `Waiting for ${waiting.map((p) => p.tag).join(", ")} to press Ready.`);
+    if (!BUILTIN_LEVELS.includes(room.settings.level)) {
+      if (!liveMapOf(room)) return error(c, "map_gone", "That live map isn't available any more. Pick another map.");
+      const key = mapKey(room);
+      const missing = room.players.map((id) => clients.get(id)).filter((p) => p.haveMap !== key);
+      if (missing.length) return error(c, "map_loading", `Waiting for ${missing.map((p) => p.tag).join(", ")} to download the map.`);
+    }
     room.started = true;
     room.startedAt = Date.now();
     room.startPlayers = [...room.players];
@@ -650,6 +698,15 @@ const handlers = {
   ping(c, m) {
     send(c, { t: "pong", at: m.at });
   },
+
+  // The game has downloaded (and built) a live map: "<id>@<version>".
+  have_map(c, m) {
+    const key = `${String(m.id || "").slice(0, 40)}@${String(m.version || "").slice(0, 20)}`;
+    if (c.haveMap === key) return;
+    c.haveMap = key;
+    const room = rooms.get(c.room);
+    if (room) pushRoom(room);
+  },
 };
 
 function applySettings(room, s) {
@@ -711,10 +768,98 @@ async function handleSpriteApi(req, res, pathname) {
   return result.ok ? jsonResponse(res, 200, { sheet: result.sheet }) : accountApiError(res, 400, result.message);
 }
 
+// --------------------------------------------------------- admin map editor --
+// /api/admin/maps                      GET list + templates + catalog
+// /api/admin/maps/templates/<id>       GET a built-in map to start from
+// /api/admin/maps/<id>                 GET draft, PUT save draft, DELETE
+// /api/admin/maps/<id>/publish         POST (players get the current draft)
+// /api/admin/maps/<id>/unpublish       POST
+// Public, for the game: GET /maps and GET /maps/<id>.json (published maps only).
+
+async function handleMapApi(req, res, pathname) {
+  if (!accounts || !maps) return accountApiError(res, 503, "The map editor is unavailable.");
+  const session = accounts.accountForSession(cookieValue(req, ACCOUNT_COOKIE), requestIsSecure(req));
+  if (!session) return accountApiError(res, 401, "Sign in with an admin account.");
+  if (!session.admin) return accountApiError(res, 403, "This account is not an admin account.");
+  const parts = pathname.slice("/api/admin/maps".length).split("/").filter(Boolean);
+  const who = session.email;
+
+  if (parts.length === 0) {
+    if (req.method !== "GET") return accountApiError(res, 405, "Use GET.");
+    return jsonResponse(res, 200, { maps: maps.list(), templates: maps.templates(), catalog: maps.catalog() });
+  }
+  if (parts[0] === "templates" && parts.length === 2) {
+    if (req.method !== "GET") return accountApiError(res, 405, "Use GET.");
+    const map = maps.template(parts[1]);
+    return map ? jsonResponse(res, 200, { map }) : accountApiError(res, 404, "No built-in map with that id.");
+  }
+  const id = parts[0];
+  if (!MAP_ID_PATTERN.test(id) || parts.length > 2) return accountApiError(res, 404, "Not found.");
+  if (parts.length === 2) {
+    if (parts[1] !== "publish" && parts[1] !== "unpublish") return accountApiError(res, 404, "Not found.");
+    if (req.method !== "POST") return accountApiError(res, 405, "Use POST.");
+    if (!sameOriginRequest(req)) return accountApiError(res, 403, "This request could not be verified.");
+    const result = await maps.publish(id, who, parts[1] === "publish");
+    if (result.ok && parts[1] === "publish") broadcastMaps();
+    return result.ok ? jsonResponse(res, 200, { map: result.map }) : accountApiError(res, 404, result.message);
+  }
+  if (req.method === "GET") {
+    const map = maps.get(id);
+    return map ? jsonResponse(res, 200, { map }) : accountApiError(res, 404, "That map doesn't exist.");
+  }
+  if (req.method !== "PUT" && req.method !== "DELETE") return accountApiError(res, 405, "Use GET, PUT or DELETE.");
+  if (!sameOriginRequest(req)) return accountApiError(res, 403, "This request could not be verified.");
+  if (req.method === "DELETE") {
+    const result = await maps.remove(id, who);
+    return result.ok ? jsonResponse(res, 200, { ok: true }) : accountApiError(res, 404, result.message);
+  }
+  let body;
+  try {
+    body = await readJsonBody(req, MAP_BODY_LIMIT);
+  } catch (e) {
+    return accountApiError(res, e.statusCode || 400, e.statusCode === 413 ? "The map is too big." : "Send a valid JSON request.");
+  }
+  const result = await maps.save(id, body, who);
+  return result.ok ? jsonResponse(res, 200, { map: result.map }) : accountApiError(res, 400, result.message);
+}
+
+// Tells connected games that the published maps changed, so they fetch them.
+function broadcastMaps() {
+  const list = maps.published();
+  for (const c of clients.values()) {
+    if (c.hello && canPlayLiveMaps(c)) send(c, { t: "maps", maps: list });
+  }
+}
+
+function handlePublicMaps(req, res, requestPath) {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    res.writeHead(405, { allow: "GET, HEAD" });
+    res.end();
+    return;
+  }
+  if (requestPath === "/maps") return jsonResponse(res, 200, { maps: maps ? maps.published() : [] });
+  const match = /^\/maps\/([a-z0-9][a-z0-9_-]{0,39})\.json$/.exec(requestPath);
+  const live = match && maps ? maps.publishedMap(match[1]) : null;
+  if (!live) return jsonResponse(res, 404, { error: "No published map with that id." });
+  return jsonResponse(res, 200, live);
+}
+
 // ------------------------------------------------------------------ server --
 
 const server = http.createServer((req, res) => {
   const requestPath = req.url && req.url.split("?")[0].replace(/\/+$/, "");
+  if (requestPath && (requestPath === "/api/admin/maps" || requestPath.startsWith("/api/admin/maps/"))) {
+    handleMapApi(req, res, requestPath).catch((e) => {
+      log("map HTTP handler error:", e && e.message ? e.message : "unknown_error");
+      if (!res.headersSent) accountApiError(res, 500, "The request could not be completed. Please try again.");
+      else res.destroy();
+    });
+    return;
+  }
+  if (requestPath === "/maps" || (requestPath && requestPath.startsWith("/maps/"))) {
+    handlePublicMaps(req, res, requestPath);
+    return;
+  }
   if (requestPath && (requestPath === "/api/admin/sprites" || requestPath.startsWith("/api/admin/sprites/"))) {
     handleSpriteApi(req, res, requestPath).catch((e) => {
       log("sprite HTTP handler error:", e && e.message ? e.message : "unknown_error");
@@ -883,6 +1028,7 @@ async function main() {
   });
   Object.assign(handlers, accounts.handlers);
   sprites = createSprites({ store, log });
+  maps = createMaps({ store, log });
   server.listen(PORT, () => log(`i-Pet Cyber Store 2096 lobby listening on port ${PORT}`));
 }
 

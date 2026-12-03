@@ -101,6 +101,25 @@ else gets "Sign in" or "Not an admin account". The routes are
 `/api/admin/sprites/<id>/image`. Sheets saved here do not change the game until
 the exported files are added to the project and a new version is released.
 
+## Map editor and live maps (admins only)
+
+`/admin/maps.html` on the website is a map editor. **+ New map** starts from a
+copy of one of the 7 game maps (`map_templates/`) or a blank map. Draw rooms,
+walls, angled walls and doorways; place props, squeeze gaps, vents, teleport
+pads, the Sin Bin, rescue pad, start points, machine spots and CTF bases; add
+currents, bots, shutters, decks, floods and deliveries. **Save draft** keeps it
+on the server (`m:<id>`); **Publish** sends that version to players.
+
+Games 1.15+ download published maps from `GET /maps` and `GET /maps/<id>.json`
+when they start (and straight away when you publish), keep a copy and show
+them on the Map tab. Online, a room can only pick a live map when every
+player's game can load them, and a match starts only when everyone has the
+same version. **Unpublish** takes a map away on the players' next start.
+
+Every map is checked field by field before it is saved (`maps.js`): known
+names only (floors, props, decor, skins, themes, music), numbers inside the
+map, at most 400 props, and so on. Only admin accounts can use the editor.
+
 ## Email accounts and profile sync
 
 The website and in-game Account page can create an account using an email

@@ -49,7 +49,7 @@ fi
 
 echo "==> Installing the lobby server files in /opt/peti-lobby"
 $SUDO mkdir -p /opt/peti-lobby
-for FILE in lobby_server.js filter.js store.js social.js codes.js config.js accounts.js email_gateway.js updates.js sprites.js package.json package-lock.json; do
+for FILE in lobby_server.js filter.js store.js social.js codes.js config.js accounts.js email_gateway.js updates.js sprites.js maps.js package.json package-lock.json; do
   if [[ ! -f "$SCRIPT_DIR/$FILE" ]]; then
     echo "Required server file is missing: $SCRIPT_DIR/$FILE"
     exit 1
@@ -64,6 +64,12 @@ if [[ "$SITE_MODE" == "folder" ]]; then
   $SUDO cp -a "$SITE_SOURCE"/. /opt/peti-lobby/site/
 else
   $SUDO cp -a "$SITE_SOURCE/index.html" "$SITE_SOURCE/img" /opt/peti-lobby/site/
+  [[ -d "$SITE_SOURCE/admin" ]] && $SUDO cp -a "$SITE_SOURCE/admin" /opt/peti-lobby/site/
+fi
+# The 7 built-in maps, as starting points in the admin map editor.
+if [[ -d "$SCRIPT_DIR/map_templates" ]]; then
+  $SUDO mkdir -p /opt/peti-lobby/map_templates
+  $SUDO cp -a "$SCRIPT_DIR/map_templates"/. /opt/peti-lobby/map_templates/
 fi
 # Published installers for the in-game updater (optional: a fresh server has none).
 if [[ -d "$SCRIPT_DIR/releases" ]]; then

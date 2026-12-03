@@ -27,6 +27,7 @@ class Store {
     this.codes = new Map();   // 12-digit gift code -> code record (codes.js)
     this.accounts = new Map(); // hashed email -> account record (accounts.js)
     this.sprites = new Map();  // sheet id -> sprite sheet (sprites.js, admin sprite editor)
+    this.maps = new Map();     // map id -> {draft, published, version} (maps.js, admin map editor)
     this.meta = { week: null, season: null, champion: null, lastWeekPacks: [] };
     this._dirty = new Set();  // keys like "p:<pid>", "k:<id>", "meta"
     this._timer = null;
@@ -75,6 +76,7 @@ class Store {
     else if (k.startsWith("c:")) this.codes.set(k.slice(2), v);
     else if (k.startsWith("a:")) this.accounts.set(k.slice(2), v);
     else if (k.startsWith("s:")) this.sprites.set(k.slice(2), v);
+    else if (k.startsWith("m:")) this.maps.set(k.slice(2), v);
   }
 
   touchPlayer(p) { this._mark("p:" + p.pid); }
@@ -83,6 +85,11 @@ class Store {
   touchCode(c) { this._mark("c:" + c.code); }
   touchAccount(a) { this._mark("a:" + a.emailKey); }
   touchSprite(s) { this._mark("s:" + s.id); }
+  touchMap(m) { this._mark("m:" + m.id); }
+  dropMap(id) {
+    this.maps.delete(id);
+    this._mark("m:" + id);
+  }
   dropSprite(id) {
     this.sprites.delete(id);
     this._mark("s:" + id);
@@ -112,6 +119,7 @@ class Store {
     if (key.startsWith("c:")) return this.codes.get(key.slice(2));
     if (key.startsWith("a:")) return this.accounts.get(key.slice(2));
     if (key.startsWith("s:")) return this.sprites.get(key.slice(2));
+    if (key.startsWith("m:")) return this.maps.get(key.slice(2));
     return undefined;
   }
 
@@ -140,6 +148,7 @@ class Store {
           for (const [code, v] of this.codes) all["c:" + code] = v;
           for (const [key, v] of this.accounts) all["a:" + key] = v;
           for (const [id, v] of this.sprites) all["s:" + id] = v;
+          for (const [id, v] of this.maps) all["m:" + id] = v;
           fs.mkdirSync(path.dirname(this._file), { recursive: true });
           const tmp = this._file + ".tmp";
           fs.writeFileSync(tmp, JSON.stringify(all));

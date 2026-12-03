@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>Map Editor · i-Pet Cyber Store 2096 admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Luckiest+Guy&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#170c2b;--bg2:#21123b;--panel:#2a1748;--line:#4b2d78;--ink:#f6f1ff;--soft:#c9b8ea;--pink:#ff3fb4;--cyan:#33ffe0;--gold:#ffd23f;--green:#6cff5a;--red:#ff6b81;--ink2:#120820}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Fredoka,"Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1{font:400 24px/1 "Luckiest Guy",Fredoka,sans-serif;color:var(--pink);margin:0;letter-spacing:.02em;text-shadow:2px 3px 0 var(--ink2)}
+h2{font:600 12px/1.2 Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin:12px 0 6px}
+button,.file{font:600 13px/1 Fredoka,sans-serif;min-height:30px;padding:6px 11px;border-radius:9px;border:2px solid var(--ink2);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:2px 2px 0 var(--ink2);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+button:hover:not(:disabled),.file:hover{filter:brightness(1.18)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.file:focus-within{outline:2px solid var(--gold);outline-offset:1px}
+button.primary{background:var(--green);color:var(--ink2)}
+button.cyan{background:var(--cyan);color:var(--ink2)}
+button.pink{background:var(--pink);color:var(--ink2)}
+button.danger{background:transparent;color:var(--red);border-color:var(--red);box-shadow:none}
+button.tool{box-shadow:none;border-color:var(--line);min-height:28px;padding:5px 9px}
+button.tool[aria-pressed="true"]{background:var(--cyan);color:var(--ink2);border-color:var(--cyan)}
+.file input{position:absolute;width:1px;height:1px;opacity:0}
+input,select,textarea{font:13px Fredoka,sans-serif;background:var(--ink2);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:5px 7px;width:100%}
+input[type=color]{padding:1px;height:28px}
+input[type=checkbox]{width:auto}
+textarea{font:12px ui-monospace,Consolas,monospace;min-height:60px;resize:vertical}
+label{display:block;font-size:11px;color:var(--soft);margin:0 0 2px}
+.f{margin-bottom:7px}
+.row{display:flex;gap:6px;align-items:end}
+.row>*{flex:1}
+header{display:flex;align-items:center;gap:14px;padding:9px 14px;border-bottom:2px solid var(--line);background:var(--bg2)}
+header .who{margin-left:auto;color:var(--soft);font-size:13px}
+#status{padding:5px 14px;min-height:26px;font-size:13px;color:var(--soft);border-bottom:1px solid var(--line)}
+#status.ok{color:var(--green)}#status.bad{color:var(--red)}
+main{flex:1;display:grid;grid-template-columns:210px 1fr 310px;min-height:0}
+aside{padding:10px 12px;overflow:auto;background:var(--bg2);border-right:1px solid var(--line)}
+aside.right{border-right:0;border-left:1px solid var(--line)}
+.maps{list-style:none;margin:0 0 10px;padding:0}
+.maps button{width:100%;justify-content:space-between;box-shadow:none;border-color:transparent;background:transparent;margin-bottom:2px;white-space:normal;text-align:left}
+.maps button[aria-current="true"]{background:var(--panel);border-color:var(--cyan)}
+.badge{font-size:10px;font-weight:600;padding:2px 6px;border-radius:99px;background:var(--line);color:var(--soft)}
+.badge.live{background:var(--green);color:var(--ink2)}
+.badge.changed{background:var(--gold);color:var(--ink2)}
+.center{display:flex;flex-direction:column;min-height:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--line)}
+.toolbar .sep{width:1px;height:24px;background:var(--line);margin:0 3px}
+.toolbar select{width:auto;padding:4px 6px}
+.toolbar .lbl{font-size:11px;color:var(--soft)}
+#stage{flex:1;position:relative;overflow:hidden;background:#0d0719}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--soft);background:rgba(18,8,32,.8);padding:4px 8px;border-radius:7px;pointer-events:none}
+.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--soft);text-align:center;padding:30px}
+.gate{max-width:420px;margin:60px auto;background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:22px}
+.gate p{color:var(--soft)}
+dialog{background:var(--bg2);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:18px;max-width:460px;width:92vw}
+dialog::backdrop{background:rgba(10,4,20,.7)}
+.layers label{display:inline-flex;gap:4px;align-items:center;margin:0 8px 0 0;font-size:12px;color:var(--ink)}
+.hint{font-size:11px;color:var(--soft);margin:4px 0}
+.selhead{display:flex;justify-content:space-between;align-items:center}
+.selhead b{color:var(--cyan)}
+[hidden]{display:none!important}
+.adders{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.dirty::after{content:" •";color:var(--gold)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Map Editor</h1>
+  <span class="who" id="who"></span>
+  <button id="logout" hidden>Sign out</button>
+</header>
+
+<section class="gate" id="gate" hidden>
+  <h2 id="gateTitle">Admin sign in</h2>
+  <p id="gateText">Sign in with an admin account.</p>
+  <form id="loginForm">
+    <div class="f"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+    <div class="f"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+    <button class="primary" type="submit">Sign in</button>
+  </form>
+</section>
+
+<div id="status" role="status" aria-live="polite" hidden></div>
+
+<main id="app" hidden>
+  <aside>
+    <h2 style="margin-top:0">Live maps</h2>
+    <ul class="maps" id="mapList"></ul>
+    <button id="newMap" class="cyan">+ New map</button>
+    <p class="hint">Start from one of the 7 game maps or a blank one. Players only get a map after you press <b>Publish</b>.</p>
+  </aside>
+
+  <section class="center">
+    <div class="toolbar" id="tools">
+      <button class="tool" data-tool="select" aria-pressed="true" title="Select, move and resize (V)">Select</button>
+      <span class="sep"></span>
+      <button class="tool" data-tool="room" title="Drag to draw a room">Room</button>
+      <button class="tool" data-tool="wall" title="Drag to draw a wall">Wall</button>
+      <button class="tool" data-tool="poly_wall" title="Click corners, double-click to finish">Angled wall</button>
+      <button class="tool" data-tool="door" title="Drag to mark a doorway mat">Door</button>
+      <span class="sep"></span>
+      <button class="tool" data-tool="prop" title="Click to place a prop">Prop</button>
+      <select id="propKind" aria-label="Prop to place"></select>
+      <span class="sep"></span>
+      <button class="tool" data-tool="vent" title="Click both ends">Vent</button>
+      <button class="tool" data-tool="teleport" title="Click both pads">Teleport</button>
+      <button class="tool" data-tool="gap" title="Click to place a hider-only squeeze gap">Gap</button>
+      <span class="sep"></span>
+      <select id="markerTool" aria-label="Place a marker">
+        <option value="">Place marker…</option>
+        <option value="hider_spawn">Hider start</option>
+        <option value="catcher_spawn">Catcher start</option>
+        <option value="sin_bin">Sin Bin</option>
+        <option value="rescue_pad">Rescue pad</option>
+        <option value="claw">Claw machine spot</option>
+        <option value="vend">Vending machine spot</option>
+        <option value="arcade">Arcade spot</option>
+        <option value="slots">Slot machine spot</option>
+        <option value="ctf_red">CTF red base</option>
+        <option value="ctf_blue">CTF blue base</option>
+      </select>
+      <span class="sep"></span>
+      <span class="lbl">Snap</span>
+      <select id="snap" aria-label="Snap to grid"><option value="1">off</option><option value="4">4</option><option value="8" selected>8</option><option value="16">16</option><option value="32">32</option></select>
+      <button id="fit" class="tool" title="Fit the map in view (F)">Fit</button>
+      <button id="undo" class="tool" title="Undo (Ctrl+Z)" disabled>↶</button>
+      <button id="redo" class="tool" title="Redo (Ctrl+Y)" disabled>↷</button>
+    </div>
+    <div id="stage">
+      <canvas id="canvas" tabindex="0" aria-label="Map canvas"></canvas>
+      <div class="empty" id="empty">Pick a map on the left, or press <b>+ New map</b>.</div>
+      <div id="hint" hidden></div>
+    </div>
+  </section>
+
+  <aside class="right">
+    <div class="row" style="margin-bottom:6px">
+      <button id="save" class="primary" disabled>Save draft</button>
+      <button id="publish" class="pink" disabled>Publish</button>
+    </div>
+    <div class="row">
+      <button id="unpublish" disabled>Unpublish</button>
+      <button id="exportJson" disabled>Export</button>
+      <label class="file" title="Load a map file">Import<input id="importJson" type="file" accept=".json,application/json"></label>
+    </div>
+
+    <div class="layers" style="margin-top:10px">
+      <label><input type="checkbox" data-layer="floors" checked>Floors</label>
+      <label><input type="checkbox" data-layer="props" checked>Props</label>
+      <label><input type="checkbox" data-layer="extras" checked>Extras</label>
+      <label><input type="checkbox" data-layer="names" checked>Names</label>
+    </div>
+
+    <section id="selPanel" hidden>
+      <h2 class="selhead"><b id="selTitle">Selected</b>
+        <span><button class="tool" id="dup" title="Duplicate (Ctrl+D)">Copy</button>
+        <button class="tool danger" id="del" title="Delete (Del)">Delete</button></span></h2>
+      <div id="selFields"></div>
+    </section>
+
+    <details id="mapPanel" open>
+      <summary><h2 style="display:inline">Map settings</h2></summary>
+      <div id="mapFields"></div>
+      <button class="danger" id="deleteMap" disabled style="margin-top:8px">Delete this map</button>
+    </details>
+  </aside>
+</main>
+
+<dialog id="newDialog">
+  <form method="dialog" id="newForm">
+    <h2 style="margin-top:0">New map</h2>
+    <div class="f"><label for="newFrom">Start from</label><select id="newFrom"><option value="">A blank map</option></select></div>
+    <div class="f"><label for="newName">Name (shown in the game)</label><input id="newName" maxlength="24" required></div>
+    <div class="f"><label for="newId">Id (a-z, 0-9, _ and -; can't change later)</label><input id="newId" maxlength="40" required pattern="[a-z0-9][a-z0-9_\-]*"></div>
+    <div class="row"><button value="cancel" formnovalidate>Cancel</button><button class="primary" value="ok" id="newOk">Create</button></div>
+  </form>
+</dialog>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const API = "/api/admin/maps";
+const ID_RE = /^[a-z0-9][a-z0-9_-]{0,39}$/;
+const KIND_SIZE = [[280, 50, 70], [220, 60, 50], [120, 70, 44], [150, 90, 34], [110, 74, 20], [260, 56, 10], [80, 60, 50],
+  [110, 70, 20], [200, 90, 40], [220, 120, 20], [60, 50, 30], [72, 54, 50], [84, 60, 72], [66, 54, 86], [60, 46, 90]];
+const DECOR_SIZE = { bin: [32, 30, 44], cage_stand: [40, 34, 110], cat_tree: [60, 46, 90], hanging_plant: [40, 30, 70],
+  leash_rack: [44, 34, 80], mop_bucket: [46, 36, 50], rug: [200, 140, 0], sale_sign: [44, 36, 60], trolley: [56, 44, 50] };
+const KIND_FILE = ["shelf", "counter", "boxes", "table", "bed", "tube", "machine", "fluff", "tank", "fountain", "planter", "carrier", "dryer", "pod"];
+
+let catalog = null, templates = [], maps = [];
+let doc = null;         // {id, saved, published, map}
+let sel = null;         // {t: type, i: index, end?: "a"|"b"}
+let dirty = false;
+let tool = "select";
+let pending = null;     // multi-click tools: {pts: []}
+let drag = null;
+let view = { s: 0.4, x: 20, y: 20 };
+const layers = { floors: true, props: true, extras: true, names: true };
+let undoStack = [], redoStack = [];
+const images = {};
+
+// ------------------------------------------------------------------ util --
+function say(text, kind = "") { const s = $("status"); s.hidden = !text; s.textContent = text || ""; s.className = kind; }
+async function api(path, options = {}) {
+  const res = await fetch(path, { credentials: "same-origin", ...options });
+  let body = null;
+  try { body = await res.json(); } catch {}
+  if (!res.ok) throw new Error((body && body.error) || `The server said ${res.status}.`);
+  return body;
+}
+const clone = (v) => JSON.parse(JSON.stringify(v));
+const snapN = (v) => { const g = +$("snap").value; return Math.round(v / g) * g; };
+const r1 = (v) => Math.round(v);
+function img(name) {
+  if (!images[name]) {
+    const i = new Image();
+    i.onload = () => redraw();
+    i.src = `map_assets/${name}.png`;
+    images[name] = i;
+  }
+  return images[name].complete && images[name].naturalWidth ? images[name] : null;
+}
+function hexRGB(c) { return (c || "#ffffffff").slice(0, 7); }
+function rgba(c, a) {
+  const h = (c || "#ffffff").replace("#", "");
+  return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a})`;
+}
+
+// ---------------------------------------------------------------- sign in --
+async function start() {
+  let me;
+  try {
+    const res = await fetch("/api/me", { credentials: "same-origin" });
+    me = res.ok ? await res.json() : { authenticated: false };
+  } catch { me = { authenticated: false }; }
+  if (!me.authenticated) return gate("Admin sign in", "Sign in with your admin account (the same email and password as the game).", true);
+  $("who").textContent = me.email;
+  $("logout").hidden = false;
+  if (!me.admin) return gate("Not an admin account", "This account isn't listed as an admin on the server. Add its player ID to ADMIN_ACCOUNT_IDS (see the server README), then reload.", false);
+  $("gate").hidden = true;
+  $("app").hidden = false;
+  await loadList();
+  resize();
+}
+function gate(title, text, form) {
+  $("gateTitle").textContent = title; $("gateText").textContent = text;
+  $("loginForm").hidden = !form; $("gate").hidden = false; $("app").hidden = true;
+}
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    await api("/api/login", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: $("email").value, password: $("password").value }) });
+    $("password").value = ""; say(""); await start();
+  } catch (err) { say(err.message, "bad"); }
+});
+$("logout").addEventListener("click", async () => {
+  if (dirty && !confirm("You have unsaved changes. Sign out anyway?")) return;
+  try { await api("/api/logout", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }); } catch {}
+  location.reload();
+});
+
+// ------------------------------------------------------------ map list --
+async function loadList() {
+  try {
+    const data = await api(API);
+    maps = data.maps; templates = data.templates; catalog = data.catalog;
+    const k = $("propKind");
+    if (!k.options.length) {
+      catalog.kinds.forEach((name, i) => {
+        if (name === "DECOR") return;
+        k.add(new Option(name.charAt(0) + name.slice(1).toLowerCase(), String(i)));
+      });
+      for (const d of catalog.decor) k.add(new Option(`Decor: ${d.replace(/_/g, " ")}`, `14:${d}`));
+      const from = $("newFrom");
+      for (const t of templates) from.add(new Option(`Copy of ${t.name}`, t.id));
+    }
+    drawList();
+  } catch (err) { say(err.message, "bad"); }
+}
+function drawList() {
+  const ul = $("mapList");
+  ul.textContent = "";
+  if (!maps.length) { const li = document.createElement("li"); li.className = "hint"; li.textContent = "No live maps yet."; ul.append(li); }
+  for (const m of maps) {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("aria-current", doc && doc.id === m.id ? "true" : "false");
+    const name = document.createElement("span"); name.textContent = m.name;
+    const badge = document.createElement("span");
+    badge.className = "badge" + (m.published ? (m.draftChanged ? " changed" : " live") : "");
+    badge.textContent = m.published ? (m.draftChanged ? "changed" : "live") : "draft";
+    b.append(name, badge);
+    b.addEventListener("click", () => openMap(m.id));
+    li.append(b); ul.append(li);
+  }
+}
+function leaveOk() { return !dirty || confirm("You have unsaved changes on this map. Leave it anyway?"); }
+async function openMap(id) {
+  if (!leaveOk()) return;
+  try {
+    const { map } = await api(`${API}/${encodeURIComponent(id)}`);
+    setDoc({ id: map.id, saved: true, published: map.published, map: map.draft });
+    say(`Opened “${map.name}”.`, "ok");
+  } catch (err) { say(err.message, "bad"); }
+}
+function setDoc(d) {
+  doc = d; sel = null; undoStack = []; redoStack = []; pending = null;
+  setDirty(false);
+  fitView(); drawList(); buildMapFields(); refresh();
+}
+
+function blankMap(id, name) {
+  const W = 2560, H = 1440;
+  return {
+    format: 1, id, name, blurb: "", business: "", music: "megastore", size: [W, H],
+    backdrop: { theme: "vet", store_sign: "i-PET CYBER STORE", sign_colour: "#ff3fb4ff", door_text: "CLOSED · OPENS 08:00",
+      rooms: [{ name: "Main Hall", rect: [28, 96, W - 56, H - 124], tex: "floor_shop", tint: "#ffffffff", neon: "#33ffe0ff", sign: "MAIN HALL", paint: "" }],
+      walls: [[0, 72, W, 24], [0, H - 28, W, 28], [0, 72, 28, H - 72], [W - 28, 72, 28, H - 72]],
+      doors: [], poly_walls: [], door_polys: [], windows: [], posters: [] },
+    sin_bin: { pos: [W / 2 - 100, H / 2 - 70], size: [200, 140] }, rescue_pad: { pos: [W / 2, H / 2 + 160], radius: 34 },
+    markers: { hider_spawn: [400, H / 2], catcher_spawn: [W - 400, H / 2] },
+    props: [], gaps: [], vents: [], teleports: [], belts: [], bots: [], shutters: [], deliveries: [], decks: [], floods: [],
+  };
+}
+
+$("newMap").addEventListener("click", () => {
+  if (!leaveOk()) return;
+  $("newName").value = ""; $("newId").value = "";
+  $("newDialog").showModal();
+});
+$("newName").addEventListener("input", () => {
+  $("newId").value = $("newName").value.toLowerCase().replace(/[^a-z0-9_-]+/g, "_").replace(/^[_-]+|_+$/g, "").slice(0, 40);
+});
+$("newDialog").addEventListener("close", async () => {
+  if ($("newDialog").returnValue !== "ok") return;
+  const id = $("newId").value.trim(), name = $("newName").value.trim();
+  if (!ID_RE.test(id) || !name) return say("Give the map a name and an id (a-z, 0-9, _ and -).", "bad");
+  if (catalog.builtin.includes(id)) return say("That id belongs to a built-in map. Pick another.", "bad");
+  if (maps.some((m) => m.id === id)) return say("A map with that id already exists.", "bad");
+  let map;
+  const from = $("newFrom").value;
+  if (from) {
+    try { map = clone((await api(`${API}/templates/${from}`)).map); } catch (err) { return say(err.message, "bad"); }
+    map.id = id; map.name = name;
+  } else {
+    map = blankMap(id, name);
+  }
+  setDoc({ id, saved: false, published: false, map });
+  setDirty(true);
+  say(`New map “${name}”: edit it, then press Save draft.`, "ok");
+});
+
+// ----------------------------------------------------------- the types --
+// Each editable thing: where its list is, how to draw, hit, move and resize it.
+const M = () => doc.map;
+const LISTS = {
+  rooms: { label: "Room", get: () => M().backdrop.rooms },
+  walls: { label: "Wall", get: () => M().backdrop.walls },
+  doors: { label: "Door", get: () => M().backdrop.doors },
+  poly_walls: { label: "Angled wall", get: () => M().backdrop.poly_walls },
+  door_polys: { label: "Angled door", get: () => M().backdrop.door_polys },
+  posters: { label: "Poster", get: () => M().backdrop.posters },
+  props: { label: "Prop", get: () => M().props },
+  gaps: { label: "Squeeze gap", get: () => M().gaps },
+  vents: { label: "Vent pair", get: () => M().vents },
+  teleports: { label: "Teleport pair", get: () => M().teleports },
+  belts: { label: "Current / conveyor", get: () => M().belts },
+  bots: { label: "Cleaning bot", get: () => M().bots },
+  shutters: { label: "Shutter", get: () => M().shutters },
+  deliveries: { label: "Delivery", get: () => M().deliveries },
+  decks: { label: "Deck", get: () => M().decks },
+  floods: { label: "Flood", get: () => M().floods },
+};
+const MARKERS = {
+  hider_spawn: ["Hider start", "#33ffe0", "H"], catcher_spawn: ["Catcher start", "#ff3355", "C"],
+  claw: ["Claw spot", "#ffd23f", "Cl"], vend: ["Vending spot", "#ffd23f", "V"], arcade: ["Arcade spot", "#ffd23f", "A"],
+  slots: ["Slots spot", "#ffd23f", "S"], ctf_red: ["CTF red base", "#ff3355", "R"], ctf_blue: ["CTF blue base", "#3d7dff", "B"],
+  sin_bin: ["Sin Bin", "#ff8c1a", ""], rescue_pad: ["Rescue pad", "#6cff5a", ""],
+};
+function markerPos(key) {
+  const m = M();
+  if (key === "sin_bin") return m.sin_bin.pos;
+  if (key === "rescue_pad") return m.rescue_pad.pos;
+  if (key === "ctf_red") return m.ctf && m.ctf.red;
+  if (key === "ctf_blue") return m.ctf && m.ctf.blue;
+  return m.markers[key];
+}
+function setMarker(key, p) {
+  const m = M();
+  if (key === "sin_bin") m.sin_bin.pos = p;
+  else if (key === "rescue_pad") m.rescue_pad.pos = p;
+  else if (key === "ctf_red" || key === "ctf_blue") {
+    m.ctf = m.ctf || { red: [400, 720], blue: [2160, 720] };
+    m.ctf[key === "ctf_red" ? "red" : "blue"] = p;
+  } else m.markers[key] = p;
+}
+
+// The rect of a rect-like item ([x,y,w,h]) or null.
+function rectOf(t, it) {
+  switch (t) {
+    case "walls": case "doors": return it;
+    case "rooms": case "posters": return it.rect;
+    case "shutters": case "decks": return it.rect;
+    case "props": return [it.pos[0] - it.size[0] / 2, it.pos[1] - it.size[1], it.size[0], it.size[1]];
+    case "gaps": return [it.pos[0] - it.size[0] / 2, it.pos[1] - it.size[1] / 2, it.size[0], it.size[1]];
+    case "belts": return [it.pos[0], it.pos[1], it.size[0], it.size[1]];
+    case "marker:sin_bin": return [M().sin_bin.pos[0], M().sin_bin.pos[1], M().sin_bin.size[0], M().sin_bin.size[1]];
+  }
+  return null;
+}
+function pointsOf(t, it) {
+  if (t === "rooms" && it.poly) return it.poly;
+  if (t === "poly_walls" || t === "door_polys") return it;
+  if (t === "bots") return it.route;
+  if (t === "floods") return it.points;
+  if (t === "deliveries") return it.positions;
+  return null;
+}
+function moveItem(t, it, dx, dy) {
+  const mv = (p) => { p[0] = r1(p[0] + dx); p[1] = r1(p[1] + dy); };
+  switch (t) {
+    case "walls": case "doors": it[0] = r1(it[0] + dx); it[1] = r1(it[1] + dy); break;
+    case "rooms": it.rect[0] = r1(it.rect[0] + dx); it.rect[1] = r1(it.rect[1] + dy); if (it.poly) it.poly.forEach(mv); if (it.label) mv(it.label); break;
+    case "posters": case "shutters": it.rect[0] = r1(it.rect[0] + dx); it.rect[1] = r1(it.rect[1] + dy); break;
+    case "decks": it.rect[0] = r1(it.rect[0] + dx); it.rect[1] = r1(it.rect[1] + dy); it.ramps.forEach((r) => { r[0] = r1(r[0] + dx); r[1] = r1(r[1] + dy); }); break;
+    case "poly_walls": case "door_polys": it.forEach(mv); break;
+    case "props": case "gaps": case "belts": mv(it.pos); break;
+    case "vents": case "teleports": mv(it.a); mv(it.b); break;
+    case "bots": it.route.forEach(mv); break;
+    case "floods": it.points.forEach(mv); mv(it.source); break;
+    case "deliveries": it.positions.forEach(mv); break;
+  }
+}
+function resizeItem(t, it, w, h) {
+  w = Math.max(4, r1(w)); h = Math.max(4, r1(h));
+  switch (t) {
+    case "walls": case "doors": it[2] = w; it[3] = h; break;
+    case "rooms": case "posters": case "shutters": case "decks": it.rect[2] = w; it.rect[3] = h; break;
+    case "props": case "gaps": case "belts": it.size = [w, h]; break;
+  }
+}
+// Keep a poly room's bounding rect in step with its outline.
+function fixRoomRect(room) {
+  if (!room.poly) return;
+  const xs = room.poly.map((p) => p[0]), ys = room.poly.map((p) => p[1]);
+  room.rect = [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
+}
+
+// ------------------------------------------------------------- drawing --
+const canvas = $("canvas");
+const ctx = canvas.getContext("2d");
+let needs = false;
+function redraw() { if (!needs) { needs = true; requestAnimationFrame(draw); } }
+function resize() {
+  const r = $("stage").getBoundingClientRect();
+  canvas.width = Math.max(1, r.width * devicePixelRatio);
+  canvas.height = Math.max(1, r.height * devicePixelRatio);
+  redraw();
+}
+window.addEventListener("resize", resize);
+function fitView() {
+  if (!doc) return;
+  const r = $("stage").getBoundingClientRect();
+  const [W, H] = M().size;
+  view.s = Math.min((r.width - 30) / W, (r.height - 30) / H) || 0.4;
+  view.x = (r.width - W * view.s) / 2;
+  view.y = (r.height - H * view.s) / 2;
+  redraw();
+}
+const toWorld = (e) => {
+  const r = canvas.getBoundingClientRect();
+  return [(e.clientX - r.left - view.x) / view.s, (e.clientY - r.top - view.y) / view.s];
+};
+
+function pathPoly(pts) { ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); }
+function floorFill(tex) {
+  const im = img(tex);
+  if (!im) return "#2a2040";
+  const pat = ctx.createPattern(im, "repeat");
+  pat.setTransform(new DOMMatrix().scale(128 / im.naturalWidth));
+  return pat;
+}
+function isSel(t, i) { return sel && sel.t === t && sel.i === i; }
+
+function draw() {
+  needs = false;
+  const has = !!doc;
+  $("empty").hidden = has;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!has) return;
+  const m = M();
+  ctx.setTransform(devicePixelRatio * view.s, 0, 0, devicePixelRatio * view.s, devicePixelRatio * view.x, devicePixelRatio * view.y);
+  const px = 1 / view.s;  // one screen pixel in map units
+  ctx.fillStyle = m.backdrop.theme === "garden" ? "#101a20" : "#1c1630";
+  ctx.fillRect(0, 0, m.size[0], m.size[1]);
+
+  // Rooms (floors)
+  m.backdrop.rooms.forEach((r, i) => {
+    if (layers.floors) {
+      ctx.save();
+      if (r.poly) { pathPoly(r.poly); ctx.clip(); ctx.fillStyle = floorFill(r.tex); ctx.fill(); ctx.fillStyle = rgba(r.tint, 0.28); ctx.fill(); }
+      else { ctx.fillStyle = floorFill(r.tex); ctx.fillRect(...r.rect); ctx.fillStyle = rgba(r.tint, 0.28); ctx.fillRect(...r.rect); }
+      ctx.restore();
+    }
+    ctx.lineWidth = (isSel("rooms", i) ? 3 : 1.2) * px;
+    ctx.strokeStyle = isSel("rooms", i) ? "#33ffe0" : rgba(r.neon, 0.55);
+    if (r.poly) { pathPoly(r.poly); ctx.stroke(); } else ctx.strokeRect(...r.rect);
+  });
+  // Doors
+  m.backdrop.doors.forEach((d, i) => { ctx.fillStyle = isSel("doors", i) ? "rgba(51,255,224,.5)" : "rgba(108,255,90,.22)"; ctx.fillRect(...d); });
+  m.backdrop.door_polys.forEach((q, i) => { pathPoly(q); ctx.fillStyle = isSel("door_polys", i) ? "rgba(51,255,224,.5)" : "rgba(108,255,90,.22)"; ctx.fill(); });
+  // Walls
+  ctx.fillStyle = "#4a3a6e";
+  m.backdrop.walls.forEach((w, i) => { ctx.fillStyle = isSel("walls", i) ? "#33ffe0" : "#5b4886"; ctx.fillRect(...w); });
+  m.backdrop.poly_walls.forEach((q, i) => { pathPoly(q); ctx.fillStyle = isSel("poly_walls", i) ? "#33ffe0" : "#5b4886"; ctx.fill(); });
+  // Posters
+  m.backdrop.posters.forEach((p, i) => {
+    ctx.fillStyle = rgba(p.colour, isSel("posters", i) ? 0.6 : 0.35); ctx.fillRect(...p.rect);
+  });
+
+  if (layers.extras) {
+    m.belts.forEach((b, i) => {
+      ctx.fillStyle = b.conveyor ? "rgba(160,160,190,.35)" : "rgba(51,160,255,.35)"; ctx.fillRect(b.pos[0], b.pos[1], b.size[0], b.size[1]);
+      ctx.strokeStyle = isSel("belts", i) ? "#33ffe0" : "#7fc8ff"; ctx.lineWidth = 2 * px; ctx.strokeRect(b.pos[0], b.pos[1], b.size[0], b.size[1]);
+      const cx = b.pos[0] + b.size[0] / 2, cy = b.pos[1] + b.size[1] / 2, len = Math.hypot(...b.flow) || 1;
+      arrow(cx, cy, cx + b.flow[0] / len * 40, cy + b.flow[1] / len * 40, "#7fc8ff", px);
+    });
+    m.decks.forEach((d, i) => {
+      ctx.fillStyle = "rgba(255,140,26,.16)"; ctx.fillRect(...d.rect);
+      ctx.strokeStyle = isSel("decks", i) ? "#33ffe0" : "#ff8c1a"; ctx.lineWidth = 2 * px; ctx.strokeRect(...d.rect);
+      d.ramps.forEach((r) => { ctx.fillStyle = "rgba(255,140,26,.45)"; ctx.fillRect(...r); });
+    });
+    m.shutters.forEach((s, i) => { ctx.fillStyle = isSel("shutters", i) ? "#33ffe0" : rgba(s.accent, 0.7); ctx.fillRect(...s.rect); });
+    m.gaps.forEach((g, i) => { const r = rectOf("gaps", g); ctx.fillStyle = isSel("gaps", i) ? "#33ffe0" : rgba(g.accent, 0.8); ctx.fillRect(...r); });
+  }
+
+  // Props
+  if (layers.props) {
+    m.props.forEach((p, i) => {
+      const r = rectOf("props", p);
+      const name = p.skin ? `skin_${p.skin}` : (p.kind === 14 ? `decor_${p.decor}` : KIND_FILE[p.kind]);
+      const im = name && img(name);
+      if (im) {
+        const w = p.size[0], h = Math.min(w * im.naturalHeight / im.naturalWidth, p.size[1] + p.height * 1.6 + 40);
+        ctx.drawImage(im, p.pos[0] - w / 2, p.pos[1] - h, w, h);
+      } else { ctx.fillStyle = rgba(p.accent, 0.5); ctx.fillRect(...r); }
+      ctx.lineWidth = (isSel("props", i) ? 3 : 1) * px;
+      ctx.strokeStyle = isSel("props", i) ? "#33ffe0" : "rgba(255,255,255,.35)";
+      ctx.strokeRect(...r);
+    });
+  }
+
+  if (layers.extras) {
+    for (const t of ["vents", "teleports"]) {
+      M()[t].forEach((v, i) => {
+        const c = isSel(t, i) ? "#33ffe0" : hexRGB(v.colour);
+        ctx.setLineDash([10 * px, 8 * px]); ctx.strokeStyle = rgba(c, 0.6); ctx.lineWidth = 2 * px;
+        ctx.beginPath(); ctx.moveTo(...v.a); ctx.lineTo(...v.b); ctx.stroke(); ctx.setLineDash([]);
+        for (const [p, l] of [[v.a, "A"], [v.b, "B"]]) dot(p, t === "vents" ? 22 : 28, c, (t === "vents" ? "V" : "T") + l, px, t === "teleports");
+      });
+    }
+    m.bots.forEach((b, i) => {
+      ctx.strokeStyle = isSel("bots", i) ? "#33ffe0" : hexRGB(b.accent); ctx.lineWidth = 3 * px; ctx.setLineDash([16 * px, 10 * px]);
+      ctx.beginPath(); b.route.forEach((p, k) => (k ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+      dot(b.route[0], 18, hexRGB(b.accent), "Bot", px);
+    });
+    m.floods.forEach((f, i) => { f.points.forEach((p) => dot(p, 10, isSel("floods", i) ? "#33ffe0" : "#3da8ff", "", px)); dot(f.source, 16, "#3da8ff", "W", px); });
+    m.deliveries.forEach((d, i) => d.positions.forEach((p, k) => {
+      const s = d.sizes[k] || [60, 40];
+      ctx.setLineDash([6 * px, 5 * px]); ctx.strokeStyle = isSel("deliveries", i) ? "#33ffe0" : "#ff8c1a"; ctx.lineWidth = 2 * px;
+      ctx.strokeRect(p[0] - s[0] / 2, p[1] - s[1], s[0], s[1]); ctx.setLineDash([]);
+    }));
+  }
+  // Markers
+  const sb = m.sin_bin;
+  ctx.fillStyle = "rgba(255,140,26,.18)"; ctx.fillRect(sb.pos[0], sb.pos[1], sb.size[0], sb.size[1]);
+  ctx.strokeStyle = isSel("marker", "sin_bin") ? "#33ffe0" : "#ff8c1a"; ctx.lineWidth = 3 * px; ctx.strokeRect(sb.pos[0], sb.pos[1], sb.size[0], sb.size[1]);
+  label("SIN BIN", sb.pos[0] + sb.size[0] / 2, sb.pos[1] + sb.size[1] / 2, "#ff8c1a", px, 14);
+  ctx.beginPath(); ctx.arc(m.rescue_pad.pos[0], m.rescue_pad.pos[1], m.rescue_pad.radius, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(108,255,90,.2)"; ctx.fill(); ctx.strokeStyle = isSel("marker", "rescue_pad") ? "#33ffe0" : "#6cff5a"; ctx.lineWidth = 3 * px; ctx.stroke();
+  for (const key of ["hider_spawn", "catcher_spawn", "claw", "vend", "arcade", "slots", "ctf_red", "ctf_blue"]) {
+    const p = markerPos(key);
+    if (p) dot(p, 26, isSel("marker", key) ? "#33ffe0" : MARKERS[key][1], MARKERS[key][2], px, true);
+  }
+  // Names
+  if (layers.names) {
+    m.backdrop.rooms.forEach((r) => {
+      const at = r.label || [r.rect[0] + r.rect[2] / 2, r.rect[1] + 30];
+      label(r.name || r.sign, at[0], at[1], "rgba(246,241,255,.85)", px, 13);
+    });
+  }
+  // Selection handles
+  if (sel) {
+    const it = sel.t === "marker" ? null : LISTS[sel.t].get()[sel.i];
+    const r = sel.t === "marker" ? (sel.i === "sin_bin" ? rectOf("marker:sin_bin") : null) : rectOf(sel.t, it);
+    const pts = it && pointsOf(sel.t, it);
+    if (pts) pts.forEach((p) => handle(p, px));
+    else if (r && sel.t !== "props" || (r && sel.t === "props")) handle([r[0] + r[2], r[1] + r[3]], px, true);
+  }
+  // In-progress tools
+  if (drag && drag.kind === "draw") {
+    const [a, b] = [drag.start, drag.now];
+    ctx.setLineDash([8 * px, 6 * px]); ctx.strokeStyle = "#ff3fb4"; ctx.lineWidth = 2 * px;
+    ctx.strokeRect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])); ctx.setLineDash([]);
+  }
+  if (pending && pending.pts.length) {
+    ctx.strokeStyle = "#ff3fb4"; ctx.lineWidth = 2 * px; ctx.beginPath();
+    pending.pts.forEach((p, k) => (k ? ctx.lineTo(...p) : ctx.moveTo(...p)));
+    if (pending.hover) ctx.lineTo(...pending.hover);
+    ctx.stroke(); pending.pts.forEach((p) => handle(p, px));
+  }
+}
+function dot(p, r, colour, text, px, ring = false) {
+  ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI * 2);
+  ctx.fillStyle = rgba(colour, ring ? 0.35 : 0.8); ctx.fill();
+  ctx.lineWidth = 2.5 * px; ctx.strokeStyle = colour; ctx.stroke();
+  if (text) label(text, p[0], p[1] + 1, "#fff", px, 12);
+}
+function label(text, x, y, colour, px, size) {
+  if (!text) return;
+  ctx.font = `600 ${size * px}px Fredoka, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.lineWidth = 3 * px; ctx.strokeStyle = "rgba(18,8,32,.85)"; ctx.strokeText(text, x, y);
+  ctx.fillStyle = colour; ctx.fillText(text, x, y);
+}
+function arrow(x1, y1, x2, y2, c, px) {
+  ctx.strokeStyle = c; ctx.lineWidth = 3 * px; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - 12 * Math.cos(a - 0.5), y2 - 12 * Math.sin(a - 0.5));
+  ctx.lineTo(x2 - 12 * Math.cos(a + 0.5), y2 - 12 * Math.sin(a + 0.5)); ctx.closePath(); ctx.fillStyle = c; ctx.fill();
+}
+function handle(p, px, square = false) {
+  const s = 6 * px;
+  ctx.fillStyle = "#33ffe0"; ctx.strokeStyle = "#120820"; ctx.lineWidth = 1.5 * px;
+  if (square) { ctx.fillRect(p[0] - s, p[1] - s, s * 2, s * 2); ctx.strokeRect(p[0] - s, p[1] - s, s * 2, s * 2); }
+  else { ctx.beginPath(); ctx.arc(p[0], p[1], s, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+}
+
+// ------------------------------------------------------------ hit test --
+const inRect = (p, r, pad = 0) => p[0] >= r[0] - pad && p[0] <= r[0] + r[2] + pad && p[1] >= r[1] - pad && p[1] <= r[1] + r[3] + pad;
+function inPoly(p, pts) {
+  let c = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+const near = (p, q, d) => q && Math.hypot(p[0] - q[0], p[1] - q[1]) <= d;
+function hit(p) {
+  const tol = 8 / view.s, m = M();
+  for (const key of ["hider_spawn", "catcher_spawn", "claw", "vend", "arcade", "slots", "ctf_red", "ctf_blue"]) {
+    if (near(p, markerPos(key), 26 + tol)) return { t: "marker", i: key };
+  }
+  if (near(p, m.rescue_pad.pos, m.rescue_pad.radius + tol)) return { t: "marker", i: "rescue_pad" };
+  if (layers.extras) {
+    for (const t of ["vents", "teleports"]) {
+      for (let i = m[t].length - 1; i >= 0; i--) {
+        if (near(p, m[t][i].a, 28 + tol)) return { t, i, end: "a" };
+        if (near(p, m[t][i].b, 28 + tol)) return { t, i, end: "b" };
+      }
+    }
+    for (let i = m.bots.length - 1; i >= 0; i--) if (m.bots[i].route.some((q) => near(p, q, 18 + tol))) return { t: "bots", i };
+    for (let i = m.floods.length - 1; i >= 0; i--) if (m.floods[i].points.some((q) => near(p, q, 12 + tol)) || near(p, m.floods[i].source, 16 + tol)) return { t: "floods", i };
+    for (let i = m.gaps.length - 1; i >= 0; i--) if (inRect(p, rectOf("gaps", m.gaps[i]), tol)) return { t: "gaps", i };
+  }
+  if (layers.props) for (let i = m.props.length - 1; i >= 0; i--) if (inRect(p, rectOf("props", m.props[i]), tol / 2)) return { t: "props", i };
+  if (inRect(p, rectOf("marker:sin_bin"))) return { t: "marker", i: "sin_bin" };
+  if (layers.extras) {
+    for (const t of ["shutters", "decks", "belts"]) for (let i = m[t].length - 1; i >= 0; i--) if (inRect(p, rectOf(t, m[t][i]))) return { t, i };
+    for (let i = m.deliveries.length - 1; i >= 0; i--) if (m.deliveries[i].positions.some((q) => near(p, q, 30))) return { t: "deliveries", i };
+  }
+  for (let i = m.backdrop.walls.length - 1; i >= 0; i--) if (inRect(p, m.backdrop.walls[i], tol / 2)) return { t: "walls", i };
+  for (let i = m.backdrop.poly_walls.length - 1; i >= 0; i--) if (inPoly(p, m.backdrop.poly_walls[i])) return { t: "poly_walls", i };
+  for (let i = m.backdrop.doors.length - 1; i >= 0; i--) if (inRect(p, m.backdrop.doors[i])) return { t: "doors", i };
+  for (let i = m.backdrop.door_polys.length - 1; i >= 0; i--) if (inPoly(p, m.backdrop.door_polys[i])) return { t: "door_polys", i };
+  for (let i = m.backdrop.posters.length - 1; i >= 0; i--) if (inRect(p, m.backdrop.posters[i].rect)) return { t: "posters", i };
+  for (let i = m.backdrop.rooms.length - 1; i >= 0; i--) {
+    const r = m.backdrop.rooms[i];
+    if (r.poly ? inPoly(p, r.poly) : inRect(p, r.rect)) return { t: "rooms", i };
+  }
+  return null;
+}
+
+// -------------------------------------------------------------- editing --
+function snapshot() {
+  undoStack.push(JSON.stringify(M()));
+  if (undoStack.length > 80) undoStack.shift();
+  redoStack = [];
+  setDirty(true);
+}
+function undo(back = true) {
+  const from = back ? undoStack : redoStack, to = back ? redoStack : undoStack;
+  if (!from.length) return;
+  to.push(JSON.stringify(M()));
+  doc.map = JSON.parse(from.pop());
+  sel = null; setDirty(true); buildMapFields(); refresh();
+}
+$("undo").addEventListener("click", () => undo(true));
+$("redo").addEventListener("click", () => undo(false));
+
+function setTool(t) {
+  tool = t; pending = null;
+  for (const b of document.querySelectorAll("#tools .tool[data-tool]")) b.setAttribute("aria-pressed", b.dataset.tool === t ? "true" : "false");
+  if (!t.startsWith("marker:")) $("markerTool").value = "";
+  const hints = {
+    select: "Drag a thing to move it; drag the square corner to resize; drag dots to reshape. Drag empty space to pan, wheel to zoom.",
+    room: "Drag to draw a room.", wall: "Drag to draw a wall.", door: "Drag to mark a doorway.",
+    poly_wall: "Click each corner of the angled wall; double-click (or Enter) to finish, Esc to cancel.",
+    prop: "Click to place the chosen prop.", gap: "Click to place a squeeze gap.",
+    vent: "Click where the first vent goes, then the second.", teleport: "Click the first pad, then the second.",
+  };
+  const h = t.startsWith("marker:") ? `Click to place the ${MARKERS[t.slice(7)][0].toLowerCase()}.` : hints[t];
+  $("hint").textContent = h || ""; $("hint").hidden = !h || !doc;
+  redraw();
+}
+for (const b of document.querySelectorAll("#tools .tool[data-tool]")) b.addEventListener("click", () => setTool(b.dataset.tool));
+$("markerTool").addEventListener("change", () => setTool($("markerTool").value ? `marker:${$("markerTool").value}` : "select"));
+$("propKind").addEventListener("change", () => setTool("prop"));
+
+canvas.addEventListener("wheel", (e) => {
+  if (!doc) return;
+  e.preventDefault();
+  const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  const k = Math.exp(-e.deltaY * 0.0015), s = Math.min(4, Math.max(0.08, view.s * k));
+  view.x = mx - (mx - view.x) * s / view.s; view.y = my - (my - view.y) * s / view.s; view.s = s;
+  redraw();
+}, { passive: false });
+
+canvas.addEventListener("pointerdown", (e) => {
+  if (!doc) return;
+  canvas.focus();
+  canvas.setPointerCapture(e.pointerId);
+  const w = toWorld(e), sp = [snapN(w[0]), snapN(w[1])];
+  if (e.button === 1 || e.button === 2 || e.altKey) { drag = { kind: "pan", sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y }; return; }
+  if (["room", "wall", "door"].includes(tool)) { drag = { kind: "draw", start: sp, now: sp }; return; }
+  if (tool === "poly_wall") {
+    pending = pending || { pts: [] };
+    if (e.detail >= 2 && pending.pts.length >= 3) return finishPoly();
+    pending.pts.push(sp); redraw(); return;
+  }
+  if (tool === "vent" || tool === "teleport") {
+    pending = pending || { pts: [] };
+    pending.pts.push(sp);
+    if (pending.pts.length === 2) {
+      snapshot();
+      const colour = tool === "vent" ? "#6cff5aff" : "#ff3fb4ff";
+      const list = M()[tool === "vent" ? "vents" : "teleports"];
+      list.push({ a: pending.pts[0], b: pending.pts[1], colour });
+      sel = { t: tool === "vent" ? "vents" : "teleports", i: list.length - 1 };
+      pending = null; setTool("select"); refresh();
+    } else redraw();
+    return;
+  }
+  if (tool === "prop") {
+    snapshot();
+    const v = $("propKind").value;
+    let p;
+    if (v.startsWith("14:")) { const d = v.slice(3), s = DECOR_SIZE[d] || [60, 46, 90]; p = { kind: 14, decor: d, size: [s[0], s[1]], height: s[2] }; }
+    else { const k = +v, s = KIND_SIZE[k]; p = { kind: k, decor: "cat_tree", size: [s[0], s[1]], height: s[2] }; }
+    const name = (catalog.kinds[p.kind] === "DECOR" ? p.decor : catalog.kinds[p.kind].toLowerCase()).replace(/(^|_)(\w)/g, (_, a, b) => b.toUpperCase());
+    Object.assign(p, { pos: sp, accent: "#ff3fb4ff", variation: Math.floor(Math.random() * 5), label: "", skin: "", squeeze: 0, name: uniqueName(name) });
+    M().props.push(p);
+    sel = { t: "props", i: M().props.length - 1 };
+    refresh(); return;   // stay on the prop tool to place more
+  }
+  if (tool === "gap") {
+    snapshot();
+    M().gaps.push({ pos: sp, size: [40, 60], look: 0, accent: "#6cff5aff" });
+    sel = { t: "gaps", i: M().gaps.length - 1 }; setTool("select"); refresh(); return;
+  }
+  if (tool.startsWith("marker:")) {
+    snapshot();
+    const key = tool.slice(7);
+    setMarker(key, key === "sin_bin" ? [sp[0] - M().sin_bin.size[0] / 2, sp[1] - M().sin_bin.size[1] / 2] : sp);
+    sel = { t: "marker", i: key }; setTool("select"); refresh(); return;
+  }
+  // Select tool: vertex / resize handles of the selection first.
+  const tol = 9 / view.s;
+  if (sel && sel.t !== "marker") {
+    const it = LISTS[sel.t].get()[sel.i];
+    const pts = pointsOf(sel.t, it);
+    const k = pts ? pts.findIndex((q) => near(w, q, tol)) : -1;
+    if (k >= 0) { snapshot(); drag = { kind: "vertex", it, pts, k }; return; }
+    const r = rectOf(sel.t, it);
+    if (!pts && r && near(w, [r[0] + r[2], r[1] + r[3]], tol * 1.3)) {
+      snapshot(); drag = { kind: "resize", it, t: sel.t, r0: r.slice(), start: w }; return;
+    }
+  }
+  if (sel && sel.t === "marker" && sel.i === "sin_bin") {
+    const r = rectOf("marker:sin_bin");
+    if (near(w, [r[0] + r[2], r[1] + r[3]], tol * 1.3)) { snapshot(); drag = { kind: "sinbin", start: w, s0: M().sin_bin.size.slice() }; return; }
+  }
+  const h = hit(w);
+  if (h) {
+    sel = h; snapshot(); undoStack.pop();   // only keep the snapshot if something actually moves
+    drag = { kind: "move", start: w, last: [0, 0], before: JSON.stringify(M()) };
+    refresh(); return;
+  }
+  sel = null; refresh();
+  drag = { kind: "pan", sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y };
+});
+
+canvas.addEventListener("pointermove", (e) => {
+  if (!doc) return;
+  const w = toWorld(e);
+  if (pending) { pending.hover = [snapN(w[0]), snapN(w[1])]; redraw(); }
+  if (!drag) return;
+  if (drag.kind === "pan") { view.x = drag.vx + e.clientX - drag.sx; view.y = drag.vy + e.clientY - drag.sy; redraw(); return; }
+  if (drag.kind === "draw") { drag.now = [snapN(w[0]), snapN(w[1])]; redraw(); return; }
+  if (drag.kind === "vertex") {
+    drag.pts[drag.k] = [snapN(w[0]), snapN(w[1])];
+    if (sel.t === "rooms") fixRoomRect(drag.it);
+    refresh(true); return;
+  }
+  if (drag.kind === "resize") {
+    const r = drag.r0, dw = w[0] - drag.start[0], dh = w[1] - drag.start[1];
+    if (drag.t === "props") { drag.it.size = [Math.max(4, snapN(r[2] + dw * 2)), Math.max(4, snapN(r[3] + dh))]; }
+    else if (drag.t === "gaps") { drag.it.size = [Math.max(4, snapN(r[2] + dw * 2)), Math.max(4, snapN(r[3] + dh * 2))]; }
+    else resizeItem(drag.t, drag.it, snapN(r[2] + dw), snapN(r[3] + dh));
+    refresh(true); return;
+  }
+  if (drag.kind === "sinbin") {
+    M().sin_bin.size = [Math.max(80, snapN(drag.s0[0] + w[0] - drag.start[0])), Math.max(80, snapN(drag.s0[1] + w[1] - drag.start[1]))];
+    refresh(true); return;
+  }
+  if (drag.kind === "move") {
+    const dx = snapN(w[0] - drag.start[0]) - drag.last[0], dy = snapN(w[1] - drag.start[1]) - drag.last[1];
+    if (!dx && !dy) return;
+    if (!drag.moved) { undoStack.push(drag.before); redoStack = []; setDirty(true); drag.moved = true; }
+    drag.last = [drag.last[0] + dx, drag.last[1] + dy];
+    if (sel.t === "marker") {
+      const p = markerPos(sel.i);
+      setMarker(sel.i, [r1(p[0] + dx), r1(p[1] + dy)]);
+    } else if ((sel.t === "vents" || sel.t === "teleports") && sel.end) {
+      const p = LISTS[sel.t].get()[sel.i][sel.end]; p[0] = r1(p[0] + dx); p[1] = r1(p[1] + dy);
+    } else moveItem(sel.t, LISTS[sel.t].get()[sel.i], dx, dy);
+    refresh(true);
+  }
+});
+
+canvas.addEventListener("pointerup", () => {
+  if (!drag) return;
+  if (drag.kind === "draw") {
+    const [a, b] = [drag.start, drag.now];
+    const r = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])];
+    drag = null;
+    if (r[2] < 4 || r[3] < 4) return redraw();
+    snapshot();
+    const bd = M().backdrop;
+    if (tool === "room") {
+      bd.rooms.push({ name: `Room ${bd.rooms.length + 1}`, rect: r, tex: "floor_shop", tint: "#ffffffff", neon: "#33ffe0ff", sign: "", paint: "" });
+      sel = { t: "rooms", i: bd.rooms.length - 1 };
+    } else if (tool === "wall") { bd.walls.push(r); sel = { t: "walls", i: bd.walls.length - 1 }; }
+    else { bd.doors.push(r); sel = { t: "doors", i: bd.doors.length - 1 }; }
+    setTool("select"); refresh(); return;
+  }
+  drag = null;
+  buildSelFields();
+  redraw();
+});
+canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+canvas.addEventListener("dblclick", () => { if (tool === "poly_wall" && pending && pending.pts.length >= 3) finishPoly(); });
+
+function finishPoly() {
+  // a double-click also adds a duplicate corner: drop it
+  const pts = pending.pts.filter((p, i, a) => i === 0 || p[0] !== a[i - 1][0] || p[1] !== a[i - 1][1]);
+  pending = null;
+  if (pts.length < 3) { setTool("select"); return; }
+  snapshot();
+  M().backdrop.poly_walls.push(pts.slice(0, 16));
+  sel = { t: "poly_walls", i: M().backdrop.poly_walls.length - 1 };
+  setTool("select"); refresh();
+}
+function uniqueName(base) {
+  const used = new Set(M().props.map((p) => p.name));
+  if (!used.has(base)) return base;
+  for (let n = 2; ; n++) if (!used.has(`${base}${n}`)) return `${base}${n}`;
+}
+
+function deleteSel() {
+  if (!sel) return;
+  if (sel.t === "marker") {
+    if (["hider_spawn", "catcher_spawn", "sin_bin", "rescue_pad"].includes(sel.i)) return say("Every map needs this; move it instead.", "bad");
+    snapshot();
+    if (sel.i.startsWith("ctf_")) delete M().ctf; else delete M().markers[sel.i];
+  } else { snapshot(); LISTS[sel.t].get().splice(sel.i, 1); }
+  sel = null; refresh();
+}
+function duplicateSel() {
+  if (!sel || sel.t === "marker") return;
+  snapshot();
+  const list = LISTS[sel.t].get(), copy = clone(list[sel.i]);
+  moveItem(sel.t, copy, 24, 24);
+  if (sel.t === "props") copy.name = uniqueName(copy.name.replace(/\d+$/, ""));
+  list.push(copy); sel = { t: sel.t, i: list.length - 1 }; refresh();
+}
+$("del").addEventListener("click", deleteSel);
+$("dup").addEventListener("click", duplicateSel);
+
+canvas.addEventListener("keydown", (e) => {
+  if (!doc) return;
+  if (e.key === "Escape") { pending = null; setTool("select"); return; }
+  if (e.key === "Enter" && pending && tool === "poly_wall" && pending.pts.length >= 3) return finishPoly();
+  if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); deleteSel(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "d") { e.preventDefault(); duplicateSel(); return; }
+  if (e.key === "f" || e.key === "F") { fitView(); return; }
+  if (e.key === "v" || e.key === "V") { setTool("select"); return; }
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (d && sel) {
+    e.preventDefault();
+    const n = e.shiftKey ? 10 : 1;
+    snapshot();
+    if (sel.t === "marker") { const p = markerPos(sel.i); setMarker(sel.i, [p[0] + d[0] * n, p[1] + d[1] * n]); }
+    else moveItem(sel.t, LISTS[sel.t].get()[sel.i], d[0] * n, d[1] * n);
+    refresh();
+  }
+});
+document.addEventListener("keydown", (e) => {
+  const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName);
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); $("save").click(); return; }
+  if (typing) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(!e.shiftKey); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); undo(false); }
+});
+$("fit").addEventListener("click", fitView);
+for (const c of document.querySelectorAll("[data-layer]")) c.addEventListener("change", () => { layers[c.dataset.layer] = c.checked; redraw(); });
+
+// ------------------------------------------------------------ fields --
+// A tiny form builder: each field edits one value of the selected thing.
+function field(parent, label, kind, value, set, opts = {}) {
+  const wrap = document.createElement("div"); wrap.className = "f";
+  const id = `f_${Math.random().toString(36).slice(2, 9)}`;
+  const l = document.createElement("label"); l.htmlFor = id; l.textContent = label; wrap.append(l);
+  let input;
+  const commit = (v) => { snapshot(); set(v); refresh(true); };
+  if (kind === "select") {
+    input = document.createElement("select");
+    for (const [v, t] of opts.options) input.add(new Option(t, v));
+    input.value = String(value);
+    input.addEventListener("change", () => commit(opts.number ? +input.value : input.value));
+  } else if (kind === "colour") {
+    const row = document.createElement("div"); row.className = "row";
+    input = document.createElement("input"); input.type = "color"; input.value = hexRGB(value);
+    const alpha = document.createElement("input"); alpha.type = "number"; alpha.min = 0; alpha.max = 100; alpha.title = "Opacity %";
+    alpha.value = Math.round(parseInt((value || "#ffffffff").slice(7, 9) || "ff", 16) / 2.55); alpha.style.maxWidth = "64px";
+    const both = () => commit(input.value + Math.round(Math.min(100, Math.max(0, +alpha.value)) * 2.55).toString(16).padStart(2, "0"));
+    input.addEventListener("change", both); alpha.addEventListener("change", both);
+    row.append(input, alpha); input.id = id; wrap.append(row); parent.append(wrap); return;
+  } else if (kind === "xy" || kind === "rect" || kind === "wh") {
+    const row = document.createElement("div"); row.className = "row";
+    const names = kind === "rect" ? ["x", "y", "w", "h"] : kind === "wh" ? ["w", "h"] : ["x", "y"];
+    const inputs = names.map((n, k) => {
+      const i = document.createElement("input"); i.type = "number"; i.value = value[k]; i.title = n; i.setAttribute("aria-label", `${label} ${n}`);
+      i.addEventListener("change", () => commit(inputs.map((x) => +x.value || 0)));
+      row.append(i); return i;
+    });
+    inputs[0].id = id; wrap.append(row); parent.append(wrap); return;
+  } else if (kind === "bool") {
+    input = document.createElement("input"); input.type = "checkbox"; input.checked = !!value;
+    input.addEventListener("change", () => commit(input.checked));
+  } else if (kind === "json") {
+    input = document.createElement("textarea"); input.value = JSON.stringify(value);
+    input.addEventListener("change", () => {
+      try { commit(JSON.parse(input.value)); } catch { say(`${label}: that isn't valid. Use the [[x, y], …] form.`, "bad"); }
+    });
+  } else {
+    input = document.createElement("input");
+    input.type = kind === "num" || kind === "int" ? "number" : "text";
+    if (kind === "int") input.step = "1";
+    if (kind === "num") input.step = "any";
+    if (opts.max) input.maxLength = opts.max;
+    input.value = value ?? "";
+    input.addEventListener("change", () => commit(kind === "num" || kind === "int" ? +input.value || 0 : input.value));
+  }
+  input.id = id; wrap.append(input); parent.append(wrap);
+}
+const opt = (list) => list.map((v) => [v, v || "(none)"]);
+
+function buildSelFields() {
+  const box = $("selFields");
+  box.textContent = "";
+  $("selPanel").hidden = !sel;
+  if (!sel) return;
+  if (sel.t === "marker") {
+    $("selTitle").textContent = MARKERS[sel.i][0];
+    $("dup").hidden = true;
+    const m = M();
+    if (sel.i === "sin_bin") {
+      field(box, "Position (top-left)", "xy", m.sin_bin.pos, (v) => (m.sin_bin.pos = v));
+      field(box, "Size", "wh", m.sin_bin.size, (v) => (m.sin_bin.size = v));
+    } else if (sel.i === "rescue_pad") {
+      field(box, "Position", "xy", m.rescue_pad.pos, (v) => (m.rescue_pad.pos = v));
+      field(box, "Radius", "num", m.rescue_pad.radius, (v) => (m.rescue_pad.radius = v));
+    } else field(box, "Position", "xy", markerPos(sel.i), (v) => setMarker(sel.i, v));
+    return;
+  }
+  $("dup").hidden = false;
+  const it = LISTS[sel.t].get()[sel.i];
+  $("selTitle").textContent = `${LISTS[sel.t].label} ${sel.i + 1}`;
+  const set = (k) => (v) => { it[k] = v; };
+  switch (sel.t) {
+    case "rooms":
+      field(box, "Name", "text", it.name, set("name"), { max: 40 });
+      field(box, "Sign on the floor", "text", it.sign, set("sign"), { max: 40 });
+      field(box, "Floor", "select", it.tex, set("tex"), { options: opt(catalog.textures) });
+      field(box, "Tint", "colour", it.tint, set("tint"));
+      field(box, "Neon trim", "colour", it.neon, set("neon"));
+      field(box, "Floor paint (comma list: " + catalog.paints.join(", ") + ")", "text", it.paint, set("paint"), { max: 60 });
+      if (!it.poly) field(box, "Rect", "rect", it.rect, set("rect"));
+      field(box, "Name label position", "xy", it.label || [it.rect[0] + it.rect[2] / 2, it.rect[1] + 30], set("label"));
+      addButton(box, it.poly ? "Make it a rectangle" : "Make it angled (drag the corners)", () => {
+        snapshot();
+        if (it.poly) delete it.poly;
+        else { const [x, y, w, h] = it.rect; it.poly = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]; }
+        refresh();
+      });
+      break;
+    case "walls": case "doors": field(box, "Rect", "rect", it, (v) => it.splice(0, 4, ...v)); break;
+    case "poly_walls": case "door_polys":
+      field(box, "Corners", "json", it, (v) => it.splice(0, it.length, ...v));
+      addButton(box, "Add a corner", () => { snapshot(); const a = it[it.length - 1], b = it[0]; it.push([r1((a[0] + b[0]) / 2), r1((a[1] + b[1]) / 2)]); refresh(); });
+      break;
+    case "posters":
+      field(box, "Text", "text", it.text, set("text"), { max: 60 });
+      field(box, "Colour", "colour", it.colour, set("colour"));
+      field(box, "Rect", "rect", it.rect, set("rect"));
+      break;
+    case "props":
+      field(box, "Name", "text", it.name, set("name"), { max: 40 });
+      field(box, "Kind", "select", it.kind, set("kind"), { number: true, options: catalog.kinds.map((k, i) => [i, k]) });
+      if (it.kind === 14) field(box, "Decor", "select", it.decor, set("decor"), { options: opt(catalog.decor) });
+      field(box, "Picture skin", "select", it.skin, set("skin"), { options: opt(["", ...catalog.skins]) });
+      field(box, "Position (front middle)", "xy", it.pos, set("pos"));
+      field(box, "Footprint", "wh", it.size, set("size"));
+      field(box, "Height", "num", it.height, set("height"));
+      field(box, "Neon colour", "colour", it.accent, set("accent"));
+      field(box, "Variation (0-99)", "int", it.variation, set("variation"));
+      field(box, "Name plate", "text", it.label, set("label"), { max: 24 });
+      field(box, "Squeeze slot under it (px, 0 = none)", "num", it.squeeze, set("squeeze"));
+      break;
+    case "gaps":
+      field(box, "Position (centre)", "xy", it.pos, set("pos"));
+      field(box, "Size", "wh", it.size, set("size"));
+      field(box, "Look", "select", it.look, set("look"), { number: true, options: catalog.looks.map((k, i) => [i, k]) });
+      field(box, "Colour", "colour", it.accent, set("accent"));
+      break;
+    case "vents": case "teleports":
+      field(box, "End A", "xy", it.a, set("a"));
+      field(box, "End B", "xy", it.b, set("b"));
+      field(box, "Colour", "colour", it.colour, set("colour"));
+      break;
+    case "belts":
+      field(box, "Position (top-left)", "xy", it.pos, set("pos"));
+      field(box, "Size", "wh", it.size, set("size"));
+      field(box, "Flow (px per second)", "xy", it.flow, set("flow"));
+      field(box, "Conveyor belt (not water)", "bool", it.conveyor, set("conveyor"));
+      break;
+    case "bots":
+      field(box, "Name", "text", it.name, set("name"), { max: 40 });
+      field(box, "Route", "json", it.route, set("route"));
+      field(box, "Speed", "num", it.speed, set("speed"));
+      field(box, "Colour", "colour", it.accent, set("accent"));
+      break;
+    case "shutters":
+      field(box, "Title", "text", it.title, set("title"), { max: 30 });
+      field(box, "Closes at (seconds into seeking)", "num", it.close_at, set("close_at"));
+      field(box, "Rect", "rect", it.rect, set("rect"));
+      field(box, "Colour", "colour", it.accent, set("accent"));
+      break;
+    case "decks":
+      field(box, "Title", "text", it.title, set("title"), { max: 30 });
+      field(box, "Rect", "rect", it.rect, set("rect"));
+      field(box, "Ramps", "json", it.ramps, set("ramps"));
+      for (const k of ["rail_top", "rail_right", "rail_bottom", "rail_left"]) field(box, k.replace("_", " "), "bool", it[k], set(k));
+      field(box, "Colour", "colour", it.accent, set("accent"));
+      break;
+    case "deliveries":
+      field(box, "Title", "text", it.title, set("title"), { max: 30 });
+      field(box, "Arrives at (seconds)", "num", it.at, set("at"));
+      field(box, "Prop kinds", "json", it.kinds, set("kinds"));
+      field(box, "Spots", "json", it.positions, set("positions"));
+      field(box, "Sizes", "json", it.sizes, set("sizes"));
+      break;
+    case "floods":
+      field(box, "Title", "text", it.title, set("title"), { max: 30 });
+      field(box, "Starts at (seconds)", "num", it.at, set("at"));
+      field(box, "Water source", "xy", it.source, set("source"));
+      field(box, "Puddle spots", "json", it.points, set("points"));
+      break;
+  }
+}
+function addButton(parent, text, onClick) {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.className = "tool";
+  b.addEventListener("click", onClick); parent.append(b);
+}
+
+function buildMapFields() {
+  const box = $("mapFields");
+  box.textContent = "";
+  $("deleteMap").disabled = !(doc && doc.saved);
+  if (!doc) return;
+  const m = M(), b = m.backdrop;
+  const s = (o, k) => (v) => { o[k] = v; if (k === "name") drawList(); };
+  field(box, "Name (in the game)", "text", m.name, s(m, "name"), { max: 24 });
+  const idf = document.createElement("p"); idf.className = "hint"; idf.textContent = `Id: ${doc.id}`; box.append(idf);
+  field(box, "Business name (Map tab title)", "text", m.business, s(m, "business"), { max: 60 });
+  field(box, "Description (Map tab)", "text", m.blurb, s(m, "blurb"), { max: 120 });
+  field(box, "Music (borrowed from)", "select", m.music, s(m, "music"), { options: catalog.music.map((x) => [x, x]) });
+  field(box, "Look", "select", b.theme, s(b, "theme"), { options: opt(catalog.themes) });
+  field(box, "Size", "wh", m.size, (v) => { m.size = [Math.min(6000, Math.max(640, v[0])), Math.min(6000, Math.max(640, v[1]))]; fitView(); });
+  field(box, "Store sign", "text", b.store_sign, s(b, "store_sign"), { max: 40 });
+  field(box, "Sign colour", "colour", b.sign_colour, s(b, "sign_colour"));
+  field(box, "Door text", "text", b.door_text, s(b, "door_text"), { max: 60 });
+  field(box, "Window x positions", "json", b.windows, s(b, "windows"));
+  const more = document.createElement("div"); more.className = "adders";
+  const adders = [
+    ["+ Poster", () => { b.posters.push({ rect: [100, 76, 120, 18], text: "SALE", colour: "#ffd23fff" }); return { t: "posters", i: b.posters.length - 1 }; }],
+    ["+ Current", () => { m.belts.push({ pos: [400, 400], size: [300, 70], flow: [-110, 0], conveyor: false }); return { t: "belts", i: m.belts.length - 1 }; }],
+    ["+ Bot", () => { m.bots.push({ name: "SweeperBot", route: [[600, 600], [1200, 600], [1200, 900], [600, 900]], speed: 115, accent: "#ffe14dff" }); return { t: "bots", i: m.bots.length - 1 }; }],
+    ["+ Shutter", () => { m.shutters.push({ rect: [1000, 700, 300, 24], close_at: 90, title: "LOCKDOWN", accent: "#ff3fb4ff" }); return { t: "shutters", i: m.shutters.length - 1 }; }],
+    ["+ Deck", () => { m.decks.push({ rect: [100, 1100, 400, 180], ramps: [[180, 1090, 80, 20]], rail_top: true, rail_right: true, rail_bottom: false, rail_left: false, title: "DECK", accent: "#ff8c1aff" }); return { t: "decks", i: m.decks.length - 1 }; }],
+    ["+ Flood", () => { m.floods.push({ at: 75, points: [[800, 700], [860, 740], [920, 700]], puddle_life: 45, spread_every: 0.35, source: [800, 640], title: "FLOOD" }); return { t: "floods", i: m.floods.length - 1 }; }],
+    ["+ Delivery", () => { m.deliveries.push({ at: 90, kinds: [11, 2], positions: [[600, 700], [700, 700]], sizes: [[72, 54], [120, 70]], title: "DELIVERY" }); return { t: "deliveries", i: m.deliveries.length - 1 }; }],
+  ];
+  for (const [text, add] of adders) addButton(more, text, () => {
+    const limit = { "+ Bot": [m.bots, 4], "+ Shutter": [m.shutters, 4], "+ Deck": [m.decks, 4], "+ Flood": [m.floods, 4], "+ Delivery": [m.deliveries, 4] }[text];
+    if (limit && limit[0].length >= limit[1]) return say(`A map can have at most ${limit[1]} of those.`, "bad");
+    snapshot(); sel = add(); refresh();
+  });
+  box.append(more);
+}
+
+// --------------------------------------------------------- save / publish --
+async function saveDraft() {
+  if (!doc) return false;
+  say("Saving…");
+  try {
+    const { map } = await api(`${API}/${encodeURIComponent(doc.id)}`, {
+      method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(M()),
+    });
+    doc.saved = true; doc.published = map.published;
+    setDirty(false);
+    await loadList();
+    buildMapFields(); refresh();
+    say(map.published ? "Draft saved. Players still have the published version until you press Publish." : "Draft saved.", "ok");
+    return true;
+  } catch (err) { say(`Not saved: ${err.message}`, "bad"); return false; }
+}
+$("save").addEventListener("click", saveDraft);
+$("publish").addEventListener("click", async () => {
+  if (!doc) return;
+  if (dirty && !(await saveDraft())) return;
+  if (!confirm(`Publish “${M().name}”? Games online now get it straight away; others get it next time they start.`)) return;
+  try {
+    const { map } = await api(`${API}/${encodeURIComponent(doc.id)}/publish`, { method: "POST" });
+    doc.published = true; await loadList(); refresh();
+    say(`Published “${map.name}” (version ${map.version}).`, "ok");
+  } catch (err) { say(err.message, "bad"); }
+});
+$("unpublish").addEventListener("click", async () => {
+  if (!doc || !confirm(`Take “${M().name}” away from players? The draft stays here.`)) return;
+  try {
+    await api(`${API}/${encodeURIComponent(doc.id)}/unpublish`, { method: "POST" });
+    doc.published = false; await loadList(); refresh(); say("Unpublished. Players lose it on their next start.", "ok");
+  } catch (err) { say(err.message, "bad"); }
+});
+$("deleteMap").addEventListener("click", async () => {
+  if (!doc || !doc.saved) return;
+  if (!confirm(`Delete “${M().name}” from the server, draft and published copy? This can't be undone.`)) return;
+  try {
+    await api(`${API}/${encodeURIComponent(doc.id)}`, { method: "DELETE" });
+    doc = null; sel = null; setDirty(false); await loadList(); buildMapFields(); refresh(); say("Map deleted.", "ok");
+  } catch (err) { say(err.message, "bad"); }
+});
+$("exportJson").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(M(), null, 2)], { type: "application/json" }));
+  a.download = `${doc.id}.json`; document.body.append(a); a.click(); a.remove();
+});
+$("importJson").addEventListener("change", async (e) => {
+  const file = e.target.files[0]; e.target.value = "";
+  if (!file) return;
+  if (!doc) return say("Open or start a map first; the file replaces its contents.", "bad");
+  try {
+    const m = JSON.parse(await file.text());
+    if (m.format !== 1 || !m.backdrop) throw new Error();
+    snapshot(); m.id = doc.id; doc.map = m; sel = null; buildMapFields(); fitView(); refresh();
+    say(`Imported ${file.name}. Press Save draft to keep it.`, "ok");
+  } catch { say("That file isn't a map file.", "bad"); }
+});
+
+// ---------------------------------------------------------------- state --
+function setDirty(on) { dirty = on; $("save").classList.toggle("dirty", on); }
+function refresh(keepFields = false) {
+  const has = !!doc;
+  $("save").disabled = !has;
+  $("publish").disabled = !has;
+  $("unpublish").disabled = !(has && doc.published);
+  $("exportJson").disabled = !has;
+  $("undo").disabled = !undoStack.length;
+  $("redo").disabled = !redoStack.length;
+  $("hint").hidden = !has || !$("hint").textContent;
+  if (!keepFields) buildSelFields();
+  redraw();
+}
+window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+window.__mapEditor = { get doc() { return doc; }, get sel() { return sel; }, view, toScreen: (p) => [p[0] * view.s + view.x, p[1] * view.s + view.y] };
+setTool("select");
+start();
+</script>
+</body>
+</html>
