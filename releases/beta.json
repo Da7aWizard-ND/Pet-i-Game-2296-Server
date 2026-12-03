@@ -1,16 +1,16 @@
 {
     "channel":  "beta",
-    "version":  "1.14.5",
+    "version":  "1.14.6",
     "min_version":  "1.12.0",
-    "url":  "/releases/iPetSetup-1.14.5.exe",
-    "sha256":  "a976fa810945d0e0e6c4cf6c1a84c9ccd4f656b29d88852f332de5c2a20849c1",
-    "size":  37557788,
-    "notes":  "1.14.5 beta: your profile, wallet, items and wardrobe are saved on the server when you sign in; a new Profile screen and Player Profile pop-ups; bolts are now checked by the server.",
+    "url":  "/releases/iPetSetup-1.14.6.exe",
+    "sha256":  "a569eaba34cc946737da1d5763d0760612fa52e5d241d6f326c4caa6a9243bf7",
+    "size":  37563003,
+    "notes":  "1.14.6 beta: smoother online play (20 updates a second), computer pets rescue and guard the Sin Bin more cleverly, and Capture the Kibble now lasts 4 minutes with closer bases on the Mega Store and Boot Camp.",
     "mandatory":  false,
-    "published":  "2026-12-03T18:23:20.433Z",
+    "published":  "2026-12-03T19:39:02.720Z",
     "android":  {
-                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.14.5-beta.apk",
-                    "sha256":  "652e9c4ecbddb6b31699b70bc1511464ea3110c05b772d1fa873bd611d44dec9",
-                    "size":  61146065
+                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.14.6-beta.apk",
+                    "sha256":  "c8d8cbcc00a1c8b4c6e44025cb6fd2d96498131ea85f441b94330c6b43421b3e",
+                    "size":  61150306
                 }
 }
