@@ -4,16 +4,24 @@
 // the Redeem box on their Profile page.
 //
 // The admin password is never in the game: the game sends what was typed and
-// the server compares its hash with ADMIN_HASH (or the ADMIN_CODE_HASH
-// environment variable, if set). To change the password, put the sha256 of
-// "ipet-admin:" + the new password in ADMIN_CODE_HASH.
+// the server compares its hash with the ADMIN_CODE_HASH environment variable
+// (the sha256 of "ipet-admin:" + your password). The built-in default hash is
+// only a way in while setting up: it stops working once ADMIN_ACCOUNT_IDS names
+// an admin account (admin accounts open the panel without any password).
 //
 // Wrong guesses are limited (8 per 10 minutes per connection and per address),
 // so a 12-digit code can't be found by trying them all.
 
 const crypto = require("crypto");
 
-const ADMIN_HASH = process.env.ADMIN_CODE_HASH || "011e657bd39861855579066768904194af5cae548e6afd68507c0cc3ea2e093c";
+const BUILTIN_ADMIN_HASH = "011e657bd39861855579066768904194af5cae548e6afd68507c0cc3ea2e093c";
+
+// The password hash in force right now, or "" (password route off).
+function adminHash(env = process.env) {
+  const own = String(env.ADMIN_CODE_HASH || "").trim().toLowerCase();
+  if (/^[a-f0-9]{64}$/.test(own)) return own;
+  return String(env.ADMIN_ACCOUNT_IDS || "").trim() ? "" : BUILTIN_ADMIN_HASH;
+}
 const EXPIRY = { "48h": 48 * 3600e3, "1w": 7 * 24 * 3600e3, "3m": 90 * 24 * 3600e3 };
 const MAX_FAILS = 8;
 const FAIL_WINDOW_MS = 10 * 60e3;
@@ -24,6 +32,11 @@ const KEEP_EXPIRED_MS = 30 * 24 * 3600e3;
 // and returns what it paid, or null (not signed in: the game adds the reward itself).
 function createCodes({ store, send, error, log, playerOf, creditAccount = null }) {
   const fails = new Map();    // "c:<id>" / "ip:<addr>" -> [times]
+  if (!/^[a-f0-9]{64}$/i.test(String(process.env.ADMIN_CODE_HASH || "").trim())) {
+    log(String(process.env.ADMIN_ACCOUNT_IDS || "").trim()
+      ? "codes: admin password off (no ADMIN_CODE_HASH); admin accounts open the panel"
+      : "codes: WARNING the built-in admin password is on until ADMIN_ACCOUNT_IDS or ADMIN_CODE_HASH is set");
+  }
 
   function blocked(c) {
     const now = Date.now();
@@ -91,7 +104,8 @@ function createCodes({ store, send, error, log, playerOf, creditAccount = null }
       const text = String(m.code || "").replace(/[\s-]/g, "").slice(0, 40);
       if (blocked(c)) return send(c, { t: "redeem", ok: false, why: "slow", text: "Too many tries. Wait a few minutes." });
       if (!/^\d{12}$/.test(text)) {
-        if (text.length >= 6 && crypto.timingSafeEqual(Buffer.from(hash(text)), Buffer.from(ADMIN_HASH))) {
+        const want = adminHash();
+        if (want && text.length >= 6 && crypto.timingSafeEqual(Buffer.from(hash(text)), Buffer.from(want))) {
           c.admin = true;
           log(`admin panel opened by ${c.tag}`);
           return send(c, { t: "admin", ok: true, codes: recent() });
@@ -149,4 +163,5 @@ function createCodes({ store, send, error, log, playerOf, creditAccount = null }
   return { handlers, hash };
 }
 
-module.exports = { createCodes, EXPIRY };
+module.exports = {
+  adminHash, createCodes, EXPIRY };

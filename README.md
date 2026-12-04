@@ -83,7 +83,12 @@ confirmed, so an address could be registered by someone else first).
    **Redeem a code** box shows **Open admin panel**.
 
 Suspending the account, signing out or removing the ID takes the rights away.
-The admin password keeps working alongside it.
+
+**The admin password.** Set `ADMIN_CODE_HASH` to the sha256 of
+`ipet-admin:<your password>` to keep a password of your own. Without it, the
+built-in default password only works until `ADMIN_ACCOUNT_IDS` is set (just long
+enough for step 2 above); after that the password route is off and your admin
+account is the way in. The server log says which applies at start-up.
 
 ## Sprite editor (admins only)
 
