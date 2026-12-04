@@ -63,11 +63,15 @@ summary{cursor:pointer;font-weight:600}
 .gate p{color:var(--soft)}
 [hidden]{display:none!important}
 .dirty::after{content:" •";color:var(--gold)}
+header nav{display:flex;gap:12px;font-size:13px;flex-wrap:wrap}
+header nav a{color:var(--soft);text-decoration:none}
+header nav a:hover{color:var(--cyan)}
 </style>
 </head>
 <body>
 <header>
   <h1>Sprite Editor</h1>
+  <nav aria-label="Admin tools"><a href="/admin/panel.html">Admin panel</a><a href="/admin/studio.html">Live Asset Studio</a><a href="/admin/maps.html">Map editor</a><a href="/admin/profiles.html">Profile viewer</a></nav>
   <span class="who" id="who"></span>
   <button id="logout" hidden>Sign out</button>
 </header>

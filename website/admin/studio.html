@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>Live Asset Studio · i-Pet Cyber Store 2096 admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Luckiest+Guy&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#170c2b;--bg2:#21123b;--panel:#2a1748;--line:#4b2d78;--ink:#f6f1ff;--soft:#c9b8ea;--pink:#ff3fb4;--cyan:#33ffe0;--gold:#ffd23f;--green:#6cff5a;--red:#ff6b81;--ink2:#120820}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Fredoka,"Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column}
+h1{font:400 26px/1 "Luckiest Guy",Fredoka,sans-serif;color:var(--pink);margin:0;letter-spacing:.02em;text-shadow:2px 3px 0 var(--ink2)}
+h2{font:600 13px/1.2 Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin:0 0 8px}
+button,.file{font:600 14px/1 Fredoka,sans-serif;min-height:34px;padding:8px 14px;border-radius:10px;border:2px solid var(--ink2);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:2px 3px 0 var(--ink2);display:inline-flex;align-items:center;gap:6px;position:relative}
+button:hover:not(:disabled),.file:hover{filter:brightness(1.15)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,.file:focus-within,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button.primary{background:var(--green);color:var(--ink2)}
+button.cyan{background:var(--cyan);color:var(--ink2)}
+button.danger{background:transparent;color:var(--red);border-color:var(--red);box-shadow:none}
+button.small{min-height:26px;padding:4px 8px;font-size:12px;box-shadow:none}
+button[aria-pressed="true"]{background:var(--cyan);color:var(--ink2)}
+.file input{position:absolute;width:1px;height:1px;opacity:0}
+input,select{font:14px Fredoka,sans-serif;background:var(--ink2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:100%}
+input[type=checkbox]{width:auto}
+input[type=range]{padding:0;accent-color:var(--cyan)}
+label{display:block;font-size:12px;color:var(--soft);margin:0 0 3px}
+label.inline{display:flex;gap:6px;align-items:center;margin:0;font-size:13px;color:var(--ink)}
+.field{margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:end}
+.row>*{flex:1}
+header{display:flex;align-items:center;gap:16px;padding:12px 18px;border-bottom:2px solid var(--line);background:var(--bg2);flex-wrap:wrap}
+header nav{display:flex;gap:12px;font-size:13px;flex-wrap:wrap}
+header nav a{color:var(--soft);text-decoration:none}
+header nav a:hover{color:var(--cyan)}
+header .who{margin-left:auto;color:var(--soft);font-size:13px}
+#status{padding:6px 18px;min-height:30px;font-size:14px;color:var(--soft);border-bottom:1px solid var(--line)}
+#status.ok{color:var(--green)}#status.bad{color:var(--red)}
+main{flex:1;display:grid;grid-template-columns:300px 1fr 340px;min-height:0}
+aside{padding:14px;overflow:auto;border-right:1px solid var(--line);background:var(--bg2)}
+aside.right{border-right:0;border-left:1px solid var(--line)}
+.center{display:flex;flex-direction:column;min-height:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)}
+.toolbar .sep{width:1px;height:26px;background:var(--line)}
+.toolbar select,.toolbar input[type=number]{width:auto}
+.toolbar input[type=range]{width:110px}
+.toolbar .val{font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums;min-width:3ch}
+.stage{flex:1;overflow:auto;padding:16px;position:relative;background:repeating-conic-gradient(#1d1033 0 25%, #241540 0 50%) 0 0/16px 16px}
+.stage.drop{box-shadow:inset 0 0 0 3px var(--cyan)}
+#view{display:block;image-rendering:pixelated;box-shadow:0 0 0 1px var(--line);margin:auto}
+#view.wand{cursor:crosshair}
+.empty{color:var(--soft);padding:40px;text-align:center;max-width:50ch;margin:auto}
+.tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{flex:1;box-shadow:none;font-size:12px;padding:6px 6px;min-height:30px;justify-content:center}
+.tabs button[aria-selected="true"]{background:var(--cyan);color:var(--ink2)}
+.cards{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:8px}
+.card{border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--panel)}
+.card[aria-current="true"]{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan)}
+.card .top{display:flex;gap:8px;align-items:center}
+.card img{width:52px;height:52px;object-fit:contain;border-radius:8px;flex:none;background:repeating-conic-gradient(#1d1033 0 25%, #241540 0 50%) 0 0/8px 8px}
+.card .t{font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .s{font-size:11px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .acts{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.pill{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--ink2);color:var(--gold);margin-left:4px;vertical-align:1px}
+.pill.live{color:var(--green)}.pill.ret{color:var(--red)}
+.hint{font-size:12px;color:var(--soft);margin:6px 0 0}
+.gate{max-width:420px;margin:60px auto;background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:24px}
+.gate p{color:var(--soft)}
+[hidden]{display:none!important}
+.dirty::after{content:" •";color:var(--gold)}
+#fitBox{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0 12px}
+#fit{display:block;width:100%;height:280px;border-radius:8px;background:radial-gradient(circle at 50% 70%,#3a2160,#170c2b 70%);touch-action:none;cursor:grab}
+#fit:active{cursor:grabbing}
+.overrides{list-style:none;margin:6px 0 0;padding:0;font-size:12px}
+.overrides li{display:flex;align-items:center;gap:6px;padding:2px 0}
+.overrides li span{flex:1;color:var(--soft)}
+.actions{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.actions button{justify-content:center}
+@media (max-width:1100px){main{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Live Asset Studio</h1>
+  <nav aria-label="Admin tools"><a href="/admin/panel.html">Admin panel</a><a href="/admin/maps.html">Map editor</a><a href="/admin/sprites.html">Sprite editor</a><a href="/admin/profiles.html">Profile viewer</a></nav>
+  <span class="who" id="who"></span>
+  <button id="logout" hidden>Sign out</button>
+</header>
+
+<section class="gate" id="gate" hidden>
+  <h2 id="gateTitle">Admin sign in</h2>
+  <p id="gateText">Sign in with an admin account.</p>
+  <form id="loginForm">
+    <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+    <button class="primary" type="submit">Sign in</button>
+  </form>
+</section>
+
+<div id="status" role="status" aria-live="polite" hidden></div>
+
+<main id="app" hidden>
+  <!-- Approval queue -->
+  <aside>
+    <h2>Approval queue <span id="rev" class="pill live" title="Catalog revision players have"></span></h2>
+    <div class="tabs" role="tablist" aria-label="Item status">
+      <button role="tab" data-tab="drafts" aria-selected="true">Drafts <span id="nDrafts"></span></button>
+      <button role="tab" data-tab="published" aria-selected="false">Live <span id="nPublished"></span></button>
+      <button role="tab" data-tab="retired" aria-selected="false">Retired <span id="nRetired"></span></button>
+    </div>
+    <p class="hint" id="tabHint" style="margin:0 0 8px"></p>
+    <ul class="cards" id="cards"></ul>
+    <button id="newItem" class="cyan">+ New item</button>
+  </aside>
+
+  <!-- Picture editor -->
+  <section class="center">
+    <div class="toolbar">
+      <label class="file" title="Open a PNG or WebP picture (or drop / paste one onto the picture area)">Open picture
+        <input id="pickImage" type="file" accept="image/png,image/webp,image/jpeg">
+      </label>
+      <button id="undo" class="small" disabled title="Undo (Ctrl+Z)">↶ Undo</button>
+      <button id="redo" class="small" disabled title="Redo (Ctrl+Y)">↷ Redo</button>
+      <span class="sep"></span>
+      <button id="wand" class="small" aria-pressed="false" title="Click the background to make it see-through">🪄 Magic wand</button>
+      <label for="tol" style="margin:0">Tolerance</label><input id="tol" type="range" min="0" max="100" value="18"><span class="val" id="tolVal">18</span>
+      <label class="inline"><input id="contig" type="checkbox" checked>Touching only</label>
+      <label class="inline" title="Also removes the second colour of a grey-and-white checkerboard"><input id="checker" type="checkbox" checked>Checkerboard</label>
+      <label class="inline" title="Fades the pale fringe left around the cut-out"><input id="soften" type="checkbox" checked>Soft edges</label>
+    </div>
+    <div class="toolbar">
+      <button id="trim" class="small" title="Crop away see-through padding">✂ Auto-trim</button>
+      <button id="fitSize" class="small" title="Shrink so the longest side fits (keeps the shape)">⤓ Fit to</button>
+      <input id="maxSide" type="number" min="16" max="1024" value="256" style="width:72px" aria-label="Longest side in pixels">
+      <button id="flip" class="small">⇋ Flip</button>
+      <button id="rotate" class="small">⟳ Rotate 90°</button>
+      <span class="sep"></span>
+      <label for="hue" style="margin:0">Hue</label><input id="hue" type="range" min="-180" max="180" value="0"><span class="val" id="hueVal">0°</span>
+      <label for="sat" style="margin:0">Saturation</label><input id="sat" type="range" min="0" max="200" value="100"><span class="val" id="satVal">100%</span>
+      <button id="applyColour" class="small" disabled>Apply colour</button>
+      <button id="resetColour" class="small" disabled>Reset</button>
+      <span class="sep"></span>
+      <label for="zoom" style="margin:0">Zoom</label>
+      <select id="zoom"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>6</option></select>
+      <span class="val" id="picInfo"></span>
+    </div>
+    <div class="stage" id="stage">
+      <div class="empty" id="empty">Pick an item in the queue, or press <b>New item</b> and open (or drop / paste) a PNG or WebP picture.<br><br>Use the <b>Magic wand</b> on a white or checkerboard background to make it see-through, then <b>Auto-trim</b> and <b>Fit to 256</b>.</div>
+      <canvas id="view" hidden aria-label="The item picture"></canvas>
+    </div>
+  </section>
+
+  <!-- Inspector -->
+  <aside class="right">
+    <h2 id="itemTitle">Item</h2>
+    <div class="field"><label for="itemName">Name (players see this)</label><input id="itemName" maxlength="40"></div>
+    <div class="row">
+      <div class="field"><label for="itemId">Id</label><input id="itemId" maxlength="40" pattern="[a-z0-9][a-z0-9_-]*" placeholder="custom_collar_cyber_heart"></div>
+      <div class="field"><label for="category">Category</label>
+        <select id="category">
+          <option value="wardrobe">Wardrobe</option><option value="prop">Prop</option>
+          <option value="floor_item">Floor Item</option><option value="special_item">Special Item</option>
+          <option value="reward">Reward</option><option value="badge">Badge</option>
+          <option value="pack_patch">Pack Patch</option><option value="poster">Shop Poster</option>
+        </select>
+      </div>
+    </div>
+    <div id="fields"></div>
+
+    <div id="fitBox" hidden>
+      <h2>Pet fit preview</h2>
+      <div class="row">
+        <div class="field"><label for="fitPet">Pet</label><select id="fitPet"></select></div>
+        <div class="field"><label for="fitMode">Drag changes</label>
+          <select id="fitMode"><option value="default">Every pet (default)</option><option value="pet">Only this pet</option></select></div>
+      </div>
+      <canvas id="fit" aria-label="Pet wearing the item. Drag the item to move it, scroll to resize."></canvas>
+      <div class="row" style="margin-top:8px">
+        <div class="field"><label for="fitX">X</label><input id="fitX" type="number" step="0.5" min="-200" max="200"></div>
+        <div class="field"><label for="fitY">Y</label><input id="fitY" type="number" step="0.5" min="-200" max="200"></div>
+        <div class="field"><label for="fitS">Size</label><input id="fitS" type="number" step="0.05" min="0.1" max="5"></div>
+      </div>
+      <p class="hint" id="fitHint">Drag the item on the pet; scroll (or use Size) to resize. X / Y are in hat units from the slot's point.</p>
+      <ul class="overrides" id="overrides"></ul>
+    </div>
+
+    <p class="hint" id="saveHint"></p>
+    <div class="actions">
+      <button id="saveDraft" class="primary" disabled>Save draft</button>
+      <button id="saveVariant" disabled title="Save this picture and settings as a separate new draft (for colour variants)">Save as new variant…</button>
+    </div>
+  </aside>
+</main>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const API = "/api/admin/catalog";
+const ID_RE = /^[a-z0-9][a-z0-9_-]{0,39}$/;
+const MAX_PNG = 250 * 1024;
+const MAX_SIDE = 1024;
+const CAT_LABEL = { wardrobe: "Wardrobe", prop: "Prop", floor_item: "Floor Item", special_item: "Special Item",
+  reward: "Reward", badge: "Badge", pack_patch: "Pack Patch", poster: "Shop Poster" };
+
+// Pet geometry from scripts/pet_art.gd (CROWN, FIT side pictures, sprite_h) and
+// wardrobe.gd NO_FIT. The game places live Wardrobe items with the same maths:
+//   unit   = CROWN.size * sprite_h / 60 * HAT_SCALE   (hat units -> game pixels)
+//   anchor = the slot's point (hat: crown, glasses: eye, collar: neck, back: back)
+//   centre = anchor + (fit.x, fit.y) * unit;  width = BASE_W[slot] * fit.scale * unit
+const PETS = {"puppy":{"crown":[0.45,-0.97],"size":1.0,"eye":[0.779,-0.831],"neck":[0.498,-0.553],"back":[-0.011,-0.626],"h":62.0},"kitten":{"crown":[0.25,-0.86],"size":0.95,"eye":[0.38,-0.694],"neck":[0.401,-0.505],"back":[-0.166,-0.501],"h":64.0},"bunny":{"crown":[0.15,-0.8],"size":0.85,"eye":[0.643,-0.608],"neck":[0.363,-0.461],"back":[-0.368,-0.482],"h":66.0},"hamster":{"crown":[0.4,-0.92],"size":1.0,"eye":[0.631,-0.778],"neck":[0.147,-0.573],"back":[-0.337,-0.677],"h":52.0},"mouse":{"crown":[0.35,-0.86],"size":0.9,"eye":[0.583,-0.656],"neck":[0.311,-0.45],"back":[-0.09,-0.547],"h":48.0},"rat":{"crown":[0.4,-0.85],"size":0.8,"eye":[0.594,-0.735],"neck":[0.331,-0.573],"back":[-0.01,-0.646],"h":44.0},"guinea_pig":{"crown":[0.3,-0.92],"size":0.95,"eye":[0.566,-0.74],"neck":[0.211,-0.504],"back":[-0.202,-0.764],"h":48.0},"chinchilla":{"crown":[0.45,-0.84],"size":0.9,"eye":[0.651,-0.699],"neck":[0.288,-0.527],"back":[-0.144,-0.56],"h":54.0},"ferret":{"crown":[0.62,-0.95],"size":0.75,"eye":[0.773,-0.786],"neck":[0.588,-0.558],"back":[0.317,-0.649],"h":40.0},"hedgehog":{"crown":[0.45,-0.84],"size":0.9,"eye":[0.585,-0.662],"neck":[0.26,-0.488],"back":[-0.186,-0.929],"h":48.0},"lizard":{"crown":[0.45,-0.92],"size":0.9,"eye":[0.61,-0.816],"neck":[0.459,-0.571],"back":[0.041,-0.553],"h":50.0},"frog":{"crown":[0.1,-0.92],"size":1.1,"eye":[0.121,-0.774],"neck":[-0.031,-0.565],"back":[-0.744,-0.425],"h":56.0},"turtle":{"crown":[0.6,-0.95],"size":0.9,"eye":[0.691,-0.755],"neck":[0.31,-0.524],"back":[-0.059,-0.881],"h":46.0},"snake":{"crown":[0.42,-0.95],"size":0.85,"eye":[0.581,-0.827],"neck":[0.431,-0.635],"back":[-0.083,-0.635],"h":52.0,"no":["back"]},"macaw":{"crown":[0.25,-0.93],"size":0.9,"eye":[0.542,-0.78],"neck":[0.431,-0.617],"back":[-0.149,-0.455],"h":66.0},"goldfish":{"crown":[0.0,-0.95],"size":1.15,"eye":[0.27,-0.699],"neck":[0.111,-0.562],"back":[-0.497,-0.918],"h":64.0,"no":["collar","back"]}};
+const SPRITE_PAD = 6, HAT_SCALE = 1.3;
+const BASE_W = { hat: 28, glasses: 16, collar: 15, back: 22 };
+const SLOT_POINT = { hat: "crown", glasses: "eye", collar: "neck", back: "back" };
+
+let items = [];
+let revision = 1;
+let tab = "drafts";
+let current = null;         // the item being edited: {id, category, name, config, isNew}
+let imageChanged = false;   // the picture differs from the saved one
+let dirty = false;
+let fit = { default: { x: 0, y: 0, scale: 1 }, pets: {} };
+
+// ------------------------------------------------------------- helpers --
+function say(text, kind = "") {
+  const s = $("status");
+  s.hidden = !text;
+  s.textContent = text || "";
+  s.className = kind;
+}
+async function api(path, options = {}) {
+  const res = await fetch(path, { credentials: "same-origin", ...options });
+  let body = null;
+  try { body = await res.json(); } catch {}
+  if (!res.ok) throw Object.assign(new Error((body && body.error) || `The server said ${res.status}.`), { status: res.status });
+  return body;
+}
+const post = (path, body) => api(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body || {}) });
+function el(tag, props = {}, kids = []) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "text") e.textContent = v;
+    else if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const k of [].concat(kids)) if (k) e.append(k);
+  return e;
+}
+function setDirty(on) {
+  dirty = on;
+  $("itemTitle").classList.toggle("dirty", on);
+  refreshButtons();
+}
+const pngUrl = (sha) => `${API}/png/${sha}.png`;
+
+// ------------------------------------------------------------- sign in --
+async function start() {
+  let me;
+  try {
+    const res = await fetch("/api/me", { credentials: "same-origin" });
+    me = res.ok ? await res.json() : { authenticated: false };
+  } catch {
+    me = { authenticated: false };
+  }
+  if (!me.authenticated) return showGate("Admin sign in", "Sign in with your admin account (the same email and password as the game).", true);
+  $("who").textContent = me.email;
+  $("logout").hidden = false;
+  if (!me.admin) return showGate("Not an admin account", "This account isn't an admin yet. An admin can make it one in the Admin panel (Users → Make admin); then reload this page.", false);
+  $("gate").hidden = true;
+  $("app").hidden = false;
+  buildPetList();
+  newItem();
+  await loadList();
+}
+function showGate(title, text, form) {
+  $("gateTitle").textContent = title;
+  $("gateText").textContent = text;
+  $("loginForm").hidden = !form;
+  $("gate").hidden = false;
+  $("app").hidden = true;
+}
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  say("Signing in…");
+  try {
+    await post("/api/login", { email: $("email").value, password: $("password").value });
+    $("password").value = "";
+    say("");
+    await start();
+  } catch (err) { say(err.message, "bad"); }
+});
+$("logout").addEventListener("click", async () => {
+  if (dirty && !confirm("You have unsaved changes. Sign out anyway?")) return;
+  try { await post("/api/logout"); } catch (err) { say("Sign out failed: " + err.message, "bad"); return; }
+  location.reload();
+});
+window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+// ------------------------------------------------------- approval queue --
+async function loadList() {
+  try {
+    const data = await api(API);
+    items = data.items;
+    revision = data.revision;
+    drawQueue();
+  } catch (err) { say(err.message, "bad"); }
+}
+function inTab(it, t) {
+  if (t === "drafts") return Boolean(it.draft);
+  if (t === "published") return it.status === "published";
+  return it.status === "retired";
+}
+function summary(it) {
+  const v = it.draft || it.live;
+  const c = v.config;
+  switch (it.category) {
+    case "wardrobe": return `${c.slot} · ${c.price_bolts ? `${c.price_bolts} bolts` : "free"}${c.reward.unlock_type === "code_only" ? " · code only" : ""}`;
+    case "prop": return [c.prop.solid && "solid", c.prop.hiding_spot && "hiding spot", c.prop.layer].filter(Boolean).join(" · ");
+    case "floor_item": case "special_item": return `${c.item.behavior_template.replace("_", " ")} · ${c.item.rarity} · ${c.item.duration}s`;
+    default: return `${c.reward.unlock_type.replace("_", " ")}${c.price_bolts ? ` · ${c.price_bolts} bolts` : ""}${c.reward.wrap_gold_medal ? " · gold medal" : ""}`;
+  }
+}
+function drawQueue() {
+  $("rev").textContent = `rev ${revision}`;
+  for (const [t, id] of [["drafts", "nDrafts"], ["published", "nPublished"], ["retired", "nRetired"]]) {
+    $(id).textContent = `(${items.filter((it) => inTab(it, t)).length})`;
+  }
+  document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+  $("tabHint").textContent = { drafts: "Waiting for approval. Players can't see these yet.",
+    published: "Live in the game now.", retired: "Gone from the shop; owners still keep and wear them." }[tab];
+  const ul = $("cards");
+  ul.replaceChildren();
+  const list = items.filter((it) => inTab(it, tab));
+  if (!list.length) ul.append(el("li", { class: "hint", text: "Nothing here yet." }));
+  for (const it of list) {
+    const v = tab === "drafts" ? it.draft : it.live;
+    const pills = [];
+    if (it.status === "draft") pills.push(el("span", { class: "pill", text: "new" }));
+    if (it.status !== "draft" && it.draft && tab === "drafts") pills.push(el("span", { class: "pill", text: "edit of live item" }));
+    if (it.status === "published" && tab !== "drafts") pills.push(el("span", { class: "pill live", text: `rev ${it.updated_rev}` }));
+    if (it.status === "retired") pills.push(el("span", { class: "pill ret", text: `retired rev ${it.updated_rev}` }));
+    if (tab !== "drafts" && it.draft) pills.push(el("span", { class: "pill", text: "edit pending" }));
+    const acts = [el("button", { class: "small", text: "Edit", onclick: () => openItem(it.id) })];
+    if (it.draft) acts.push(el("button", { class: "small primary", text: "Approve & push live", onclick: () => act(it, "approve") }));
+    if (!it.draft && it.status === "retired") acts.push(el("button", { class: "small primary", text: "Restore", onclick: () => act(it, "approve") }));
+    if (it.status === "published" && tab !== "drafts") acts.push(el("button", { class: "small danger", text: "Retire / roll back", onclick: () => act(it, "retire") }));
+    if (it.draft) acts.push(el("button", { class: "small danger", text: it.live ? "Discard edit" : "Discard", onclick: () => act(it, "discard") }));
+    ul.append(el("li", { class: "card", "aria-current": String(current && current.id === it.id && !current.isNew) }, [
+      el("div", { class: "top" }, [
+        el("img", { src: pngUrl(v.sha256), alt: "", loading: "lazy" }),
+        el("div", {}, [
+          el("div", { class: "t", text: v.name }, pills),
+          el("div", { class: "s", text: `${CAT_LABEL[it.category]} · ${it.id}` }),
+          el("div", { class: "s", text: summary(it) }),
+        ]),
+      ]),
+      el("div", { class: "acts" }, acts),
+    ]));
+  }
+}
+document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => { tab = b.dataset.tab; drawQueue(); }));
+
+async function act(it, action) {
+  const v = it.draft || it.live;
+  const ask = action === "approve" ? (it.draft ? `Push "${v.name}" live to every player now?` : `Bring "${v.name}" back to the shop?`)
+    : action === "retire" ? `Retire "${v.name}"? It leaves the shop; players who own it keep it.`
+    : it.live ? `Throw away the unapproved edit of "${it.live.name}"?` : `Delete the draft "${v.name}"? This can't be undone.`;
+  if (!confirm(ask)) return;
+  if (current && current.id === it.id && dirty && action !== "retire" && !confirm("You have unsaved changes to this item. Carry on anyway?")) return;
+  try {
+    const r = await post(`${API}/${encodeURIComponent(it.id)}/${action}`);
+    say(action === "approve" ? `"${v.name}" is live (revision ${r.revision}). Games online are being told now.`
+      : action === "retire" ? `"${v.name}" is retired (revision ${r.revision}).` : "Draft thrown away.", "ok");
+    if (current && current.id === it.id && action === "discard") { if (r.item) await openItem(it.id, true); else newItem(); }
+    await loadList();
+  } catch (err) { say(err.message, "bad"); }
+}
+
+// -------------------------------------------------------- picture editor --
+const work = document.createElement("canvas");     // the picture at full size
+const wctx = work.getContext("2d", { willReadFrequently: true });
+const view = $("view");
+const vctx = view.getContext("2d");
+let hasPicture = false;
+let history = [];
+let hIndex = -1;
+let colourBase = null;   // ImageData the hue / saturation sliders start from
+
+function showPicture() {
+  $("empty").hidden = hasPicture;
+  view.hidden = !hasPicture;
+  if (!hasPicture) return refreshButtons();
+  const z = +$("zoom").value;
+  view.width = work.width * z;
+  view.height = work.height * z;
+  vctx.imageSmoothingEnabled = false;
+  vctx.clearRect(0, 0, view.width, view.height);
+  vctx.drawImage(work, 0, 0, view.width, view.height);
+  $("picInfo").textContent = `${work.width} × ${work.height}`;
+  refreshButtons();
+  drawFit();
+}
+function pushHistory() {
+  history = history.slice(0, hIndex + 1);
+  history.push(wctx.getImageData(0, 0, work.width, work.height));
+  if (history.length > 40) history.shift();
+  hIndex = history.length - 1;
+}
+function restore(i) {
+  const d = history[i];
+  work.width = d.width;
+  work.height = d.height;
+  wctx.putImageData(d, 0, 0);
+  hIndex = i;
+  colourBase = null;
+  resetSliders();
+  imageChanged = true;
+  setDirty(true);
+  showPicture();
+}
+// Runs an edit on the picture and records it for undo.
+function edit(fn) {
+  if (!hasPicture) return;
+  commitColour();
+  fn();
+  pushHistory();
+  imageChanged = true;
+  setDirty(true);
+  showPicture();
+}
+function setPicture(source, w, h, { fresh = true } = {}) {
+  let sw = w, sh = h;
+  const k = Math.min(1, MAX_SIDE / Math.max(w, h));
+  sw = Math.max(1, Math.round(w * k));
+  sh = Math.max(1, Math.round(h * k));
+  work.width = sw;
+  work.height = sh;
+  wctx.clearRect(0, 0, sw, sh);
+  wctx.imageSmoothingQuality = "high";
+  wctx.drawImage(source, 0, 0, sw, sh);
+  hasPicture = true;
+  if (fresh) { history = []; hIndex = -1; }
+  colourBase = null;
+  resetSliders();
+  pushHistory();
+  showPicture();
+  if (k < 1) say(`The picture was shrunk to ${sw} × ${sh} (at most ${MAX_SIDE} px a side).`);
+}
+function loadFile(file) {
+  if (!file || !/^image\/(png|webp|jpeg)$/.test(file.type)) return say("Pick a PNG, WebP or JPEG picture.", "bad");
+  const url = URL.createObjectURL(file);
+  const im = new Image();
+  im.onload = () => {
+    URL.revokeObjectURL(url);
+    setPicture(im, im.naturalWidth, im.naturalHeight, { fresh: !hasPicture || confirm("Replace the picture? (Undo still works.)") ? true : false });
+    imageChanged = true;
+    if (!$("itemName").value) $("itemName").value = file.name.replace(/\.[a-z]+$/i, "").replace(/[_-]+/g, " ").slice(0, 40);
+    setDirty(true);
+    say(`Opened ${file.name}.`);
+  };
+  im.onerror = () => { URL.revokeObjectURL(url); say("That picture couldn't be read.", "bad"); };
+  im.src = url;
+}
+$("pickImage").addEventListener("change", (e) => { loadFile(e.target.files[0]); e.target.value = ""; });
+const stage = $("stage");
+stage.addEventListener("dragover", (e) => { e.preventDefault(); stage.classList.add("drop"); });
+stage.addEventListener("dragleave", () => stage.classList.remove("drop"));
+stage.addEventListener("drop", (e) => { e.preventDefault(); stage.classList.remove("drop"); loadFile(e.dataTransfer.files[0]); });
+window.addEventListener("paste", (e) => {
+  if ($("app").hidden || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+  const f = [...(e.clipboardData ? e.clipboardData.files : [])].find((x) => x.type.startsWith("image/"));
+  if (f) loadFile(f);
+});
+$("zoom").addEventListener("change", showPicture);
+$("undo").addEventListener("click", () => hIndex > 0 && restore(hIndex - 1));
+$("redo").addEventListener("click", () => hIndex < history.length - 1 && restore(hIndex + 1));
+window.addEventListener("keydown", (e) => {
+  if ($("app").hidden || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === "z" && !e.shiftKey) { e.preventDefault(); $("undo").click(); }
+  else if ((e.ctrlKey || e.metaKey) && (k === "y" || (k === "z" && e.shiftKey))) { e.preventDefault(); $("redo").click(); }
+  else if (k === "w" && !e.ctrlKey && !e.metaKey) $("wand").click();
+});
+
+// Magic wand: clear the clicked colour (and a checkerboard's second colour).
+$("wand").addEventListener("click", () => {
+  const on = $("wand").getAttribute("aria-pressed") !== "true";
+  $("wand").setAttribute("aria-pressed", String(on));
+  view.classList.toggle("wand", on);
+});
+$("tol").addEventListener("input", () => { $("tolVal").textContent = $("tol").value; });
+const near = (d, i, c, lim) => Math.max(Math.abs(d[i] - c[0]), Math.abs(d[i + 1] - c[1]), Math.abs(d[i + 2] - c[2])) <= lim;
+const dist = (d, i, c) => Math.max(Math.abs(d[i] - c[0]), Math.abs(d[i + 1] - c[1]), Math.abs(d[i + 2] - c[2]));
+// The other square colour of a grey / white checkerboard near (x, y), or null.
+function checkerPartner(d, w, h, x, y, c0, lim) {
+  const counts = new Map();
+  for (let yy = Math.max(0, y - 24); yy < Math.min(h, y + 24); yy++) {
+    for (let xx = Math.max(0, x - 24); xx < Math.min(w, x + 24); xx++) {
+      const i = (yy * w + xx) * 4;
+      if (d[i + 3] < 200 || near(d, i, c0, Math.max(lim, 6))) continue;
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      if (Math.max(r, g, b) - Math.min(r, g, b) > 24 || Math.max(r, g, b) < 90) continue;   // pale greys only
+      const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+      counts.set(key, (counts.get(key) || 0) + 1);
+    }
+  }
+  let best = 0, bestKey = -1;
+  for (const [k, n] of counts) if (n > best) { best = n; bestKey = k; }
+  if (best < 40) return null;
+  return [((bestKey >> 10) & 31) * 8 + 4, ((bestKey >> 5) & 31) * 8 + 4, (bestKey & 31) * 8 + 4];
+}
+function magicWand(x, y) {
+  const w = work.width, h = work.height;
+  const img = wctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  const i0 = (y * w + x) * 4;
+  if (d[i0 + 3] === 0) return say("That spot is already see-through.");
+  const lim = +$("tol").value * 2.55;
+  const c0 = [d[i0], d[i0 + 1], d[i0 + 2]];
+  const c1 = $("checker").checked ? checkerPartner(d, w, h, x, y, c0, lim) : null;
+  const plim = Math.max(lim, 14);           // checker squares are flat: a little slack
+  const match = (i) => d[i + 3] > 0 && (near(d, i, c0, lim) || (c1 && near(d, i, c1, plim)));
+  const gone = new Uint8Array(w * h);
+  if ($("contig").checked) {
+    const stack = [y * w + x];
+    gone[y * w + x] = 1;
+    while (stack.length) {
+      const p = stack.pop();
+      const px = p % w, py = (p - px) / w;
+      for (const q of [px > 0 ? p - 1 : -1, px < w - 1 ? p + 1 : -1, py > 0 ? p - w : -1, py < h - 1 ? p + w : -1]) {
+        if (q >= 0 && !gone[q] && match(q * 4)) { gone[q] = 1; stack.push(q); }
+      }
+    }
+  } else {
+    for (let p = 0; p < w * h; p++) if (match(p * 4)) gone[p] = 1;
+  }
+  let n = 0;
+  for (let p = 0; p < w * h; p++) if (gone[p]) { d[p * 4 + 3] = 0; n++; }
+  // Soft edges: pixels next to the cut that are still close to the background fade out.
+  if ($("soften").checked && lim > 0) {
+    const edge = Math.max(lim * 2.5, 40);
+    for (let p = 0; p < w * h; p++) {
+      if (gone[p] || d[p * 4 + 3] === 0) continue;
+      const px = p % w;
+      if (!((px > 0 && gone[p - 1]) || (px < w - 1 && gone[p + 1]) || (p >= w && gone[p - w]) || (p + w < w * h && gone[p + w]))) continue;
+      let dd = dist(d, p * 4, c0);
+      if (c1) dd = Math.min(dd, dist(d, p * 4, c1));
+      if (dd < edge) d[p * 4 + 3] = Math.round(d[p * 4 + 3] * Math.max(0.15, dd / edge));
+    }
+  }
+  wctx.putImageData(img, 0, 0);
+  say(n ? `Made ${n.toLocaleString()} pixels see-through${c1 ? " (both checkerboard colours)" : ""}.` : "Nothing matched; raise the tolerance.");
+}
+view.addEventListener("click", (e) => {
+  if ($("wand").getAttribute("aria-pressed") !== "true" || !hasPicture) return;
+  const r = view.getBoundingClientRect();
+  const x = Math.floor((e.clientX - r.left) / r.width * work.width);
+  const y = Math.floor((e.clientY - r.top) / r.height * work.height);
+  if (x < 0 || y < 0 || x >= work.width || y >= work.height) return;
+  edit(() => magicWand(x, y));
+});
+
+// Auto-trim: crop to the visible pixels (2 px margin).
+$("trim").addEventListener("click", () => edit(() => {
+  const w = work.width, h = work.height;
+  const d = wctx.getImageData(0, 0, w, h).data;
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (d[(y * w + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  if (x1 < 0) return say("The picture is completely see-through.", "bad");
+  x0 = Math.max(0, x0 - 2); y0 = Math.max(0, y0 - 2); x1 = Math.min(w - 1, x1 + 2); y1 = Math.min(h - 1, y1 + 2);
+  const part = wctx.getImageData(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+  work.width = part.width;
+  work.height = part.height;
+  wctx.putImageData(part, 0, 0);
+  say(`Trimmed to ${part.width} × ${part.height}.`);
+}));
+// Shrink so the longest side is at most N, in halving steps for a clean result.
+$("fitSize").addEventListener("click", () => {
+  const n = Math.max(16, Math.min(1024, Math.round(+$("maxSide").value || 256)));
+  if (Math.max(work.width, work.height) <= n) return say(`Already ${work.width} × ${work.height}: nothing to shrink.`);
+  edit(() => {
+    const k = n / Math.max(work.width, work.height);
+    const tw = Math.max(1, Math.round(work.width * k)), th = Math.max(1, Math.round(work.height * k));
+    let src = work, sw = work.width, sh = work.height;
+    while (sw / 2 > tw && sh / 2 > th) {
+      const c = document.createElement("canvas");
+      c.width = Math.round(sw / 2); c.height = Math.round(sh / 2);
+      const x = c.getContext("2d");
+      x.imageSmoothingQuality = "high";
+      x.drawImage(src, 0, 0, c.width, c.height);
+      src = c; sw = c.width; sh = c.height;
+    }
+    const tmp = document.createElement("canvas");
+    tmp.width = tw; tmp.height = th;
+    const tx = tmp.getContext("2d");
+    tx.imageSmoothingQuality = "high";
+    tx.drawImage(src, 0, 0, tw, th);
+    work.width = tw; work.height = th;
+    wctx.drawImage(tmp, 0, 0);
+    say(`Resized to ${tw} × ${th}.`);
+  });
+});
+function transform(w, h, fn) {
+  const tmp = document.createElement("canvas");
+  tmp.width = work.width; tmp.height = work.height;
+  tmp.getContext("2d").drawImage(work, 0, 0);
+  work.width = w; work.height = h;
+  wctx.save();
+  fn(wctx);
+  wctx.drawImage(tmp, 0, 0);
+  wctx.restore();
+}
+$("flip").addEventListener("click", () => edit(() => transform(work.width, work.height, (c) => { c.translate(work.width, 0); c.scale(-1, 1); })));
+$("rotate").addEventListener("click", () => edit(() => {
+  const w = work.width, h = work.height;
+  transform(h, w, (c) => { c.translate(h, 0); c.rotate(Math.PI / 2); });
+}));
+
+// Hue / saturation: previewed live, baked in by Apply (or any other edit).
+function rgbToHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+  if (mx === mn) return [0, 0, l];
+  const d = mx - mn, s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+  const h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h / 6, s, l];
+}
+function hslToRgb(h, s, l) {
+  if (s === 0) return [l * 255, l * 255, l * 255];
+  const f = (p, q, t) => {
+    if (t < 0) t += 1; if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+  return [f(p, q, h + 1 / 3) * 255, f(p, q, h) * 255, f(p, q, h - 1 / 3) * 255];
+}
+let colourQueued = false;
+function previewColour() {
+  $("hueVal").textContent = `${$("hue").value}°`;
+  $("satVal").textContent = `${$("sat").value}%`;
+  if (!hasPicture) return;
+  if (!colourBase) colourBase = wctx.getImageData(0, 0, work.width, work.height);
+  $("applyColour").disabled = $("resetColour").disabled = false;
+  if (colourQueued) return;
+  colourQueued = true;
+  requestAnimationFrame(() => {
+    colourQueued = false;
+    if (!colourBase) return;
+    const hue = +$("hue").value / 360, sat = +$("sat").value / 100;
+    const out = new ImageData(new Uint8ClampedArray(colourBase.data), colourBase.width, colourBase.height);
+    const d = out.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (!d[i + 3]) continue;
+      const [h, s, l] = rgbToHsl(d[i], d[i + 1], d[i + 2]);
+      const [r, g, b] = hslToRgb((h + hue + 1) % 1, Math.min(1, s * sat), l);
+      d[i] = r; d[i + 1] = g; d[i + 2] = b;
+    }
+    wctx.putImageData(out, 0, 0);
+    showPicture();
+  });
+}
+function resetSliders() {
+  $("hue").value = 0; $("sat").value = 100;
+  $("hueVal").textContent = "0°"; $("satVal").textContent = "100%";
+  $("applyColour").disabled = $("resetColour").disabled = true;
+}
+function commitColour() {
+  if (!colourBase) return;
+  colourBase = null;
+  resetSliders();
+}
+$("hue").addEventListener("input", previewColour);
+$("sat").addEventListener("input", previewColour);
+$("applyColour").addEventListener("click", () => {
+  if (!colourBase) return;
+  colourBase = null;
+  resetSliders();
+  pushHistory();
+  imageChanged = true;
+  setDirty(true);
+  say("Colour applied. Use “Save as new variant” to keep it as a separate item.", "ok");
+});
+$("resetColour").addEventListener("click", () => {
+  if (!colourBase) return;
+  wctx.putImageData(colourBase, 0, 0);
+  colourBase = null;
+  resetSliders();
+  showPicture();
+});
+
+// ------------------------------------------------------------- inspector --
+function field(box, label, input, hint) {
+  const id = input.id || `f_${Math.random().toString(36).slice(2, 8)}`;
+  input.id = id;
+  const wrap = el("div", { class: "field" });
+  if (input.type === "checkbox") wrap.append(el("label", { class: "inline", for: id }, [input, label]));
+  else wrap.append(el("label", { for: id, text: label }), input);
+  if (hint) wrap.append(el("p", { class: "hint", text: hint }));
+  box.append(wrap);
+  input.addEventListener("input", () => { setDirty(true); drawFit(); });
+  input.addEventListener("change", () => { setDirty(true); drawFit(); });
+  return input;
+}
+const select = (id, options, value) => {
+  const s = el("select", { id });
+  for (const [v, t] of options) s.add(new Option(t, v));
+  s.value = value;
+  return s;
+};
+const number = (id, value, min, max, step = 1) => { const i = el("input", { id, type: "number", min, max, step }); i.value = value; return i; };
+const check = (id, on) => { const i = el("input", { id, type: "checkbox" }); i.checked = Boolean(on); return i; };
+
+function renderFields(category, cfg = {}) {
+  const box = $("fields");
+  box.replaceChildren();
+  const rw = cfg.reward || {};
+  if (category === "wardrobe") {
+    field(box, "Slot", select("cSlot", [["hat", "Hat"], ["glasses", "Glasses"], ["collar", "Collar"], ["back", "Back"]], cfg.slot || "collar"),
+      current && !current.isNew && current.live ? "Live items can't change slot (players may be wearing them)." : "");
+    if (current && !current.isNew && current.live) $("cSlot").disabled = true;
+    field(box, "Price (bolts, 0 = not sold)", number("cPrice", cfg.price_bolts ?? 100, 0, 100000));
+    field(box, "How players get it", select("cUnlock", [["shop", "Shop (buy with bolts)"], ["code_only", "Gift codes only"]], rw.unlock_type || "shop"));
+    field(box, "Hangs from", select("cAnchor", [["", "The slot's own point"], ["eye", "Eyes"], ["neck", "Neck"], ["back", "Back"], ["crown", "Top of head"]], cfg.anchor || ""));
+    field(box, "Drawn behind the pet (capes, wings)", check("cBehind", cfg.behind));
+    $("cSlot").addEventListener("change", () => { const a = $("cAnchor"); if ($("cSlot").value === "hat") a.value = ""; drawFit(); });
+  } else if (category === "prop") {
+    const p = cfg.prop || {};
+    field(box, "Solid (pets bump into it)", check("cSolid", p.solid));
+    field(box, "Hiding spot", check("cHide", p.hiding_spot));
+    field(box, "Layer", select("cLayer", [["floor", "Floor (under pets)"], ["overhead", "Overhead (over pets)"]], p.layer || "floor"));
+    field(box, "Size on the map", number("cScale", p.scale ?? 1, 0.1, 5, 0.05), "After approval it appears in the Map editor's prop list as “Studio: name”.");
+  } else if (category === "floor_item" || category === "special_item") {
+    const it = cfg.item || {};
+    field(box, "Behaviour (uses an existing effect)", select("cBehave", [["speed_boost", "Speed boost"], ["trip", "Trip (slip)"],
+      ["stun", "Stun"], ["shield", "Shield"], ["magnet", "Magnet"]], it.behavior_template || "speed_boost"));
+    field(box, "Rarity", select("cRarity", [["common", "Common"], ["rare", "Rare"], ["ultra", "Ultra"]], it.rarity || "common"));
+    field(box, "Lasts (seconds)", number("cDur", it.duration ?? 5, 0.5, 60, 0.5));
+    field(box, "Spawn weight (0-100)", number("cWeight", it.spawn_weight ?? 10, 0, 100));
+  } else {
+    field(box, "Price (bolts, 0 = not sold)", number("cPrice", cfg.price_bolts ?? 0, 0, 100000));
+    field(box, "How players get it", select("cUnlock", [["shop", "Shop"], ["code_only", "Gift codes only"], ["badge_frame", "Badge frame"]],
+      rw.unlock_type || (category === "badge" ? "badge_frame" : "shop")));
+    field(box, "Wrap in a gold medal", check("cGold", rw.wrap_gold_medal));
+  }
+  $("fitBox").hidden = category !== "wardrobe";
+  if (current && !current.isNew && current.live) $("category").disabled = true;
+  drawFit();
+}
+function readConfig(category) {
+  const v = (id) => $(id).value;
+  const n = (id) => Number($(id).value);
+  if (category === "wardrobe") {
+    const out = { slot: v("cSlot"), price_bolts: n("cPrice"), fit: { default: { ...fit.default } },
+      anchor: v("cSlot") === "hat" && v("cAnchor") !== "crown" ? "" : v("cAnchor"), behind: $("cBehind").checked,
+      reward: { unlock_type: v("cUnlock"), wrap_gold_medal: false } };
+    if (Object.keys(fit.pets).length) out.fit.pets = structuredClone(fit.pets);
+    return out;
+  }
+  if (category === "prop") return { prop: { solid: $("cSolid").checked, hiding_spot: $("cHide").checked, layer: v("cLayer"), scale: n("cScale") } };
+  if (category === "floor_item" || category === "special_item") {
+    return { item: { behavior_template: v("cBehave"), rarity: v("cRarity"), duration: n("cDur"), spawn_weight: n("cWeight") } };
+  }
+  return { price_bolts: n("cPrice"), reward: { unlock_type: v("cUnlock"), wrap_gold_medal: $("cGold").checked } };
+}
+$("category").addEventListener("change", () => { renderFields($("category").value, {}); setDirty(true); });
+for (const id of ["itemName", "itemId"]) $(id).addEventListener("input", () => setDirty(true));
+
+function refreshButtons() {
+  $("undo").disabled = hIndex <= 0;
+  $("redo").disabled = hIndex >= history.length - 1;
+  for (const id of ["trim", "fitSize", "flip", "rotate", "wand"]) $(id).disabled = !hasPicture;
+  $("saveDraft").disabled = !hasPicture || !dirty;
+  $("saveVariant").disabled = !hasPicture || !current || current.isNew;
+  $("saveHint").textContent = current && !current.isNew && current.live
+    ? "Saving makes a pending edit. Players keep the live version until you approve it."
+    : "Saved drafts wait in the queue until you approve them.";
+}
+
+function newItem() {
+  if (dirty && !confirm("You have unsaved changes. Start a new item anyway?")) return false;
+  current = { isNew: true, id: "", live: null };
+  hasPicture = false; history = []; hIndex = -1; colourBase = null; imageChanged = false;
+  resetSliders();
+  $("itemId").disabled = false; $("category").disabled = false;
+  $("itemId").value = ""; $("itemName").value = "";
+  $("category").value = "wardrobe";
+  fit = { default: { x: 0, y: 0, scale: 1 }, pets: {} };
+  renderFields("wardrobe", {});
+  setDirty(false);
+  showPicture();
+  drawQueue();
+  return true;
+}
+$("newItem").addEventListener("click", newItem);
+
+async function openItem(id, force = false) {
+  if (!force && dirty && !confirm("You have unsaved changes. Open another item anyway?")) return;
+  const it = items.find((x) => x.id === id) || (await loadList(), items.find((x) => x.id === id));
+  if (!it) return;
+  const v = it.draft || it.live;
+  current = { isNew: false, id: it.id, live: it.live, status: it.status };
+  $("itemId").value = it.id; $("itemId").disabled = true;
+  $("itemName").value = v.name;
+  $("category").value = it.category;
+  $("category").disabled = false;
+  const f = v.config.fit || {};
+  fit = { default: { x: 0, y: 0, scale: 1, ...(f.default || {}) }, pets: structuredClone(f.pets || {}) };
+  renderFields(it.category, v.config);
+  const im = new Image();
+  im.onload = () => {
+    setPicture(im, im.naturalWidth, im.naturalHeight);
+    imageChanged = false;
+    setDirty(false);
+    say(`Editing “${v.name}”${it.draft && it.live ? " (pending edit)" : ""}.`);
+  };
+  im.onerror = () => say("Couldn't load the picture.", "bad");
+  im.src = pngUrl(v.sha256);
+  drawQueue();
+}
+
+// --------------------------------------------------------------- saving --
+function pictureDataUrl() {
+  const url = work.toDataURL("image/png");
+  const bytes = Math.floor((url.length - url.indexOf(",") - 1) * 3 / 4);
+  return { url, bytes };
+}
+async function save({ asVariant = false } = {}) {
+  if (!hasPicture) return say("Open a picture first.", "bad");
+  commitColour();
+  let id = $("itemId").value.trim();
+  let name = $("itemName").value.trim();
+  const category = $("category").value;
+  if (asVariant) {
+    const nid = prompt("Id for the new variant (a-z, 0-9, _ and -):", `${id}_v2`);
+    if (nid === null) return;
+    id = nid.trim();
+    const nname = prompt("Name for the new variant:", `${name} (variant)`.slice(0, 40));
+    if (nname === null) return;
+    name = nname.trim();
+    if (items.some((x) => x.id === id)) return say(`There's already an item called “${id}”.`, "bad");
+  }
+  if (!ID_RE.test(id)) return say("The id can only use a-z, 0-9, _ and - (starting with a letter or digit).", "bad");
+  if (!name) return say("Give the item a name.", "bad");
+  if (!asVariant && current.isNew && items.some((x) => x.id === id)) return say(`There's already an item called “${id}”. Pick another id.`, "bad");
+  const body = { id, category, name, config: readConfig(category) };
+  if (asVariant || current.isNew || imageChanged) {
+    const pic = pictureDataUrl();
+    if (pic.bytes > MAX_PNG) return say(`The picture is ${Math.round(pic.bytes / 1024)} KB; the limit is 250 KB. Try Auto-trim and Fit to 256.`, "bad");
+    body.image = pic.url;
+  }
+  say("Saving…");
+  try {
+    const r = await post(`${API}/draft`, body);
+    setDirty(false);
+    imageChanged = false;
+    await loadList();
+    tab = "drafts";
+    current = { isNew: false, id: r.item.id, live: r.item.live, status: r.item.status };
+    $("itemId").value = r.item.id; $("itemId").disabled = true;
+    $("itemName").value = name;
+    drawQueue();
+    refreshButtons();
+    say(`Saved “${name}” as a draft. Approve it in the queue to push it live.`, "ok");
+  } catch (err) { say(err.message, "bad"); }
+}
+$("saveDraft").addEventListener("click", () => save());
+$("saveVariant").addEventListener("click", () => save({ asVariant: true }));
+
+// ------------------------------------------------------ pet fit preview --
+const fitCv = $("fit");
+const fctx = fitCv.getContext("2d");
+const petImgs = {};
+function buildPetList() {
+  const s = $("fitPet");
+  if (s.options.length) return;
+  for (const p of Object.keys(PETS)) s.add(new Option(p.replace("_", " ").replace(/^./, (c) => c.toUpperCase()), p));
+  s.addEventListener("change", () => { drawFit(); syncFitInputs(); });
+  $("fitMode").addEventListener("change", () => { syncFitInputs(); });
+}
+function petImg(p) {
+  if (!petImgs[p]) {
+    const i = new Image();
+    i.onload = () => drawFit();
+    i.src = `studio_pets/${p}.png`;
+    petImgs[p] = i;
+  }
+  return petImgs[p].complete && petImgs[p].naturalWidth ? petImgs[p] : null;
+}
+const editingPet = () => $("fitMode").value === "pet";
+function fitFor(pet) { return fit.pets[pet] || fit.default; }
+function syncFitInputs() {
+  const pet = $("fitPet").value;
+  const f = editingPet() ? fitFor(pet) : fit.default;
+  $("fitX").value = f.x; $("fitY").value = f.y; $("fitS").value = f.scale;
+  const ul = $("overrides");
+  ul.replaceChildren();
+  for (const [p, o] of Object.entries(fit.pets)) {
+    ul.append(el("li", {}, [el("span", { text: `${p}: x ${o.x}, y ${o.y}, size ${o.scale}` }),
+      el("button", { class: "small danger", text: "Use default", onclick: () => { delete fit.pets[p]; setDirty(true); syncFitInputs(); drawFit(); } })]));
+  }
+}
+function setFit(changes) {
+  const pet = $("fitPet").value;
+  const r = (v, k) => Math.round(v * k) / k;
+  let f;
+  if (editingPet()) f = fit.pets[pet] = { ...fitFor(pet) };
+  else f = fit.default;
+  if (changes.x !== undefined) f.x = r(Math.max(-200, Math.min(200, changes.x)), 2);
+  if (changes.y !== undefined) f.y = r(Math.max(-200, Math.min(200, changes.y)), 2);
+  if (changes.scale !== undefined) f.scale = r(Math.max(0.1, Math.min(5, changes.scale)), 100);
+  setDirty(true);
+  syncFitInputs();
+  drawFit();
+}
+for (const [id, k] of [["fitX", "x"], ["fitY", "y"], ["fitS", "scale"]]) {
+  $(id).addEventListener("change", () => { const n = Number($(id).value); if (Number.isFinite(n)) setFit({ [k]: n }); });
+}
+let fitGeom = null;   // screen maths from the last drawFit, for dragging
+function drawFit() {
+  if ($("fitBox").hidden || !$("cSlot")) return;
+  const dpr = window.devicePixelRatio || 1;
+  const cw = fitCv.clientWidth || 300, ch = fitCv.clientHeight || 280;
+  if (fitCv.width !== Math.round(cw * dpr)) { fitCv.width = Math.round(cw * dpr); fitCv.height = Math.round(ch * dpr); }
+  fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  fctx.clearRect(0, 0, cw, ch);
+  const pet = $("fitPet").value || "puppy";
+  const P = PETS[pet];
+  const slot = $("cSlot").value;
+  const tex = petImg(pet);
+  if (!tex) return;
+  const k = 170 / 66;                                   // screen px per game px (the tallest pet fills the box)
+  const h = P.h * k;
+  const ox = cw / 2, oy = ch - 30;
+  // PetArt._pad_rect: the pet is h tall with its feet on y = 0.
+  const sc = h / (tex.naturalHeight - 2 * SPRITE_PAD);
+  const pw = tex.naturalWidth * sc, ph = tex.naturalHeight * sc;
+  const half = (tex.naturalWidth - 2 * SPRITE_PAD) * sc * 0.5;
+  const point = $("cAnchor").value || SLOT_POINT[slot];
+  const a = P[point] || P.crown;
+  const ax = ox + a[0] * half, ay = oy + a[1] * h;
+  const unit = P.size * P.h / 60 * HAT_SCALE * k;
+  const f = fitFor(pet);
+  const canWear = !(P.no || []).includes(slot);
+  let rect = null;
+  if (canWear && hasPicture) {
+    const w = BASE_W[slot] * f.scale * unit;
+    const ih = w * work.height / work.width;
+    rect = [ax + f.x * unit - w / 2, ay + f.y * unit - ih / 2, w, ih];
+  }
+  fctx.fillStyle = "rgba(0,0,0,.35)";
+  fctx.beginPath(); fctx.ellipse(ox, oy, pw * 0.32, 7, 0, 0, Math.PI * 2); fctx.fill();
+  fctx.imageSmoothingQuality = "high";
+  const behind = $("cBehind").checked;
+  if (rect && behind) fctx.drawImage(work, ...rect);
+  fctx.drawImage(tex, ox - pw / 2, oy - h - SPRITE_PAD * sc, pw, ph);
+  if (rect && !behind) fctx.drawImage(work, ...rect);
+  // the slot's point
+  fctx.strokeStyle = "#33ffe0"; fctx.lineWidth = 1.5;
+  fctx.beginPath(); fctx.moveTo(ax - 5, ay); fctx.lineTo(ax + 5, ay); fctx.moveTo(ax, ay - 5); fctx.lineTo(ax, ay + 5); fctx.stroke();
+  if (rect) { fctx.setLineDash([4, 3]); fctx.strokeStyle = "rgba(255,210,63,.7)"; fctx.strokeRect(...rect); fctx.setLineDash([]); }
+  fctx.fillStyle = "#c9b8ea"; fctx.font = "12px Fredoka, sans-serif";
+  const note = !canWear ? `A ${pet.replace("_", " ")} can't wear ${slot} items.` : !hasPicture ? "Open a picture to try it on."
+    : fit.pets[pet] ? `${pet.replace("_", " ")} has its own fit` : "default fit";
+  fctx.fillText(note, 8, 16);
+  fitGeom = { unit, canWear };
+}
+let fitDrag = null;
+fitCv.addEventListener("pointerdown", (e) => {
+  if (!fitGeom || !fitGeom.canWear || !hasPicture) return;
+  const f = fitFor($("fitPet").value);
+  fitDrag = { x: e.clientX, y: e.clientY, fx: f.x, fy: f.y };
+  fitCv.setPointerCapture(e.pointerId);
+});
+fitCv.addEventListener("pointermove", (e) => {
+  if (!fitDrag) return;
+  setFit({ x: fitDrag.fx + (e.clientX - fitDrag.x) / fitGeom.unit, y: fitDrag.fy + (e.clientY - fitDrag.y) / fitGeom.unit });
+});
+fitCv.addEventListener("pointerup", () => { fitDrag = null; });
+fitCv.addEventListener("pointercancel", () => { fitDrag = null; });
+fitCv.addEventListener("wheel", (e) => {
+  if (!fitGeom || !fitGeom.canWear || !hasPicture) return;
+  e.preventDefault();
+  setFit({ scale: fitFor($("fitPet").value).scale * (e.deltaY < 0 ? 1.05 : 1 / 1.05) });
+}, { passive: false });
+window.addEventListener("resize", drawFit);
+const _render = renderFields;
+renderFields = function (category, cfg) { _render(category, cfg); syncFitInputs(); };
+
+start();
+</script>
+</body>
+</html>

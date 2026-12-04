@@ -68,11 +68,15 @@ dialog::backdrop{background:rgba(10,4,20,.7)}
 [hidden]{display:none!important}
 .adders{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .dirty::after{content:" •";color:var(--gold)}
+header nav{display:flex;gap:12px;font-size:13px;flex-wrap:wrap}
+header nav a{color:var(--soft);text-decoration:none}
+header nav a:hover{color:var(--cyan)}
 </style>
 </head>
 <body>
 <header>
   <h1>Map Editor</h1>
+  <nav aria-label="Admin tools"><a href="/admin/panel.html">Admin panel</a><a href="/admin/studio.html">Live Asset Studio</a><a href="/admin/sprites.html">Sprite editor</a><a href="/admin/profiles.html">Profile viewer</a></nav>
   <span class="who" id="who"></span>
   <button id="logout" hidden>Sign out</button>
 </header>
@@ -227,6 +231,20 @@ function img(name) {
   }
   return images[name].complete && images[name].naturalWidth ? images[name] : null;
 }
+// Live Asset Studio props (approved in /admin/studio.html): id -> {sha256, width, height, …}
+let liveProps = {};
+function liveImg(id) {
+  const lp = liveProps[id];
+  if (!lp) return null;
+  const key = `live:${lp.sha256}`;
+  if (!images[key]) {
+    const i = new Image();
+    i.onload = () => redraw();
+    i.src = `/api/admin/catalog/png/${lp.sha256}.png`;
+    images[key] = i;
+  }
+  return images[key].complete && images[key].naturalWidth ? images[key] : null;
+}
 function hexRGB(c) { return (c || "#ffffffff").slice(0, 7); }
 function rgba(c, a) {
   const h = (c || "#ffffff").replace("#", "");
@@ -274,6 +292,7 @@ async function loadList() {
   try {
     const data = await api(API);
     maps = data.maps; templates = data.templates; catalog = data.catalog;
+    liveProps = Object.fromEntries((catalog.live_props || []).map((p) => [p.id, p]));
     const k = $("propKind");
     if (!k.options.length) {
       catalog.kinds.forEach((name, i) => {
@@ -281,6 +300,9 @@ async function loadList() {
         k.add(new Option(name.charAt(0) + name.slice(1).toLowerCase(), String(i)));
       });
       for (const d of catalog.decor) k.add(new Option(`Decor: ${d.replace(/_/g, " ")}`, `14:${d}`));
+      for (const lp of catalog.live_props || []) {
+        if (lp.status === "published") k.add(new Option(`Studio: ${lp.name}`, `live:${lp.id}`));
+      }
       const from = $("newFrom");
       for (const t of templates) from.add(new Option(`Copy of ${t.name}`, t.id));
     }
@@ -551,7 +573,7 @@ function draw() {
     m.props.forEach((p, i) => {
       const r = rectOf("props", p);
       const name = p.skin ? `skin_${p.skin}` : (p.kind === 14 ? `decor_${p.decor}` : KIND_FILE[p.kind]);
-      const im = name && img(name);
+      const im = p.live ? liveImg(p.live) : name && img(name);
       if (im) {
         const w = p.size[0], h = Math.min(w * im.naturalHeight / im.naturalWidth, p.size[1] + p.height * 1.6 + 40);
         ctx.drawImage(im, p.pos[0] - w / 2, p.pos[1] - h, w, h);
@@ -767,9 +789,14 @@ canvas.addEventListener("pointerdown", (e) => {
     snapshot();
     const v = $("propKind").value;
     let p;
-    if (v.startsWith("14:")) { const d = v.slice(3), s = DECOR_SIZE[d] || [60, 46, 90]; p = { kind: 14, decor: d, size: [s[0], s[1]], height: s[2] }; }
+    if (v.startsWith("live:")) {
+      // A Studio prop: a decor prop wearing the Studio picture, sized from it.
+      const lp = liveProps[v.slice(5)];
+      const w = Math.round(Math.min(220, Math.max(30, lp.width * 0.45)) * (lp.scale || 1));
+      p = { kind: 14, decor: "cat_tree", live: lp.id, size: [w, Math.max(20, Math.round(w * 0.5))], height: Math.round(w * lp.height / lp.width * 0.6) };
+    } else if (v.startsWith("14:")) { const d = v.slice(3), s = DECOR_SIZE[d] || [60, 46, 90]; p = { kind: 14, decor: d, size: [s[0], s[1]], height: s[2] }; }
     else { const k = +v, s = KIND_SIZE[k]; p = { kind: k, decor: "cat_tree", size: [s[0], s[1]], height: s[2] }; }
-    const name = (catalog.kinds[p.kind] === "DECOR" ? p.decor : catalog.kinds[p.kind].toLowerCase()).replace(/(^|_)(\w)/g, (_, a, b) => b.toUpperCase());
+    const name = (p.live || (catalog.kinds[p.kind] === "DECOR" ? p.decor : catalog.kinds[p.kind].toLowerCase())).replace(/(^|_)(\w)/g, (_, a, b) => b.toUpperCase());
     Object.assign(p, { pos: sp, accent: "#ff3fb4ff", variation: Math.floor(Math.random() * 5), label: "", skin: "", squeeze: 0, name: uniqueName(name) });
     M().props.push(p);
     sel = { t: "props", i: M().props.length - 1 };
@@ -1041,6 +1068,8 @@ function buildSelFields() {
       field(box, "Name", "text", it.name, set("name"), { max: 40 });
       field(box, "Kind", "select", it.kind, set("kind"), { number: true, options: catalog.kinds.map((k, i) => [i, k]) });
       if (it.kind === 14) field(box, "Decor", "select", it.decor, set("decor"), { options: opt(catalog.decor) });
+      if (it.kind === 14) field(box, "Studio picture (Live Asset Studio prop)", "select", it.live || "", set("live"),
+        { options: [["", "none"], ...Object.values(liveProps).map((lp) => [lp.id, `${lp.name}${lp.status === "retired" ? " (retired)" : ""}`])] });
       field(box, "Picture skin", "select", it.skin, set("skin"), { options: opt(["", ...catalog.skins]) });
       field(box, "Position (front middle)", "xy", it.pos, set("pos"));
       field(box, "Footprint", "wh", it.size, set("size"));
