@@ -1,0 +1,2191 @@
+{
+  "backdrop": {
+    "door_polys": [
+      [
+        [
+          648,
+          137.4
+        ],
+        [
+          713.9,
+          249.4
+        ],
+        [
+          678.8,
+          270.1
+        ],
+        [
+          612.8,
+          158.1
+        ]
+      ],
+      [
+        [
+          1947.2,
+          158.1
+        ],
+        [
+          1881.2,
+          270.1
+        ],
+        [
+          1846.1,
+          249.4
+        ],
+        [
+          1912,
+          137.4
+        ]
+      ],
+      [
+        [
+          695.3,
+          368.6
+        ],
+        [
+          613,
+          481.8
+        ],
+        [
+          580,
+          457.8
+        ],
+        [
+          662.3,
+          344.6
+        ]
+      ],
+      [
+        [
+          1897.7,
+          344.6
+        ],
+        [
+          1980,
+          457.8
+        ],
+        [
+          1947,
+          481.8
+        ],
+        [
+          1864.7,
+          368.6
+        ]
+      ],
+      [
+        [
+          513.1,
+          562.6
+        ],
+        [
+          384.7,
+          618.5
+        ],
+        [
+          368.5,
+          581
+        ],
+        [
+          496.8,
+          525.2
+        ]
+      ],
+      [
+        [
+          204.5,
+          580.4
+        ],
+        [
+          150.8,
+          553.8
+        ],
+        [
+          168.9,
+          517.2
+        ],
+        [
+          222.6,
+          543.9
+        ]
+      ],
+      [
+        [
+          2063.2,
+          525.2
+        ],
+        [
+          2191.5,
+          581
+        ],
+        [
+          2175.3,
+          618.5
+        ],
+        [
+          2046.9,
+          562.6
+        ]
+      ],
+      [
+        [
+          2337.4,
+          543.9
+        ],
+        [
+          2391.1,
+          517.2
+        ],
+        [
+          2409.2,
+          553.8
+        ],
+        [
+          2355.5,
+          580.4
+        ]
+      ],
+      [
+        [
+          608.4,
+          642.4
+        ],
+        [
+          641.4,
+          788.7
+        ],
+        [
+          601.6,
+          797.6
+        ],
+        [
+          568.6,
+          651.3
+        ]
+      ],
+      [
+        [
+          707,
+          1081.5
+        ],
+        [
+          741.9,
+          1237.6
+        ],
+        [
+          702.1,
+          1246.5
+        ],
+        [
+          667.2,
+          1090.4
+        ]
+      ],
+      [
+        [
+          1991.4,
+          651.3
+        ],
+        [
+          1958.4,
+          797.6
+        ],
+        [
+          1918.6,
+          788.7
+        ],
+        [
+          1951.6,
+          642.4
+        ]
+      ],
+      [
+        [
+          1892.8,
+          1090.4
+        ],
+        [
+          1857.9,
+          1246.5
+        ],
+        [
+          1818.1,
+          1237.6
+        ],
+        [
+          1853,
+          1081.5
+        ]
+      ],
+      [
+        [
+          860.6,
+          932.8
+        ],
+        [
+          1008.7,
+          956.3
+        ],
+        [
+          1002.4,
+          996.6
+        ],
+        [
+          854.2,
+          973.1
+        ]
+      ],
+      [
+        [
+          1705.8,
+          973.1
+        ],
+        [
+          1557.6,
+          996.6
+        ],
+        [
+          1551.3,
+          956.3
+        ],
+        [
+          1699.4,
+          932.8
+        ]
+      ]
+    ],
+    "door_text": "EMERGENCIES · RING BELL",
+    "doors": [
+      [
+        860,
+        280,
+        140,
+        40
+      ],
+      [
+        1210,
+        280,
+        140,
+        40
+      ],
+      [
+        1560,
+        280,
+        140,
+        40
+      ]
+    ],
+    "poly_walls": [
+      [
+        [
+          604.3,
+          79.6
+        ],
+        [
+          640.8,
+          141.6
+        ],
+        [
+          620.1,
+          153.8
+        ],
+        [
+          583.6,
+          91.7
+        ]
+      ],
+      [
+        [
+          706.7,
+          253.7
+        ],
+        [
+          736.4,
+          304.3
+        ],
+        [
+          715.7,
+          316.4
+        ],
+        [
+          686,
+          265.9
+        ]
+      ],
+      [
+        [
+          1976.4,
+          91.7
+        ],
+        [
+          1939.9,
+          153.8
+        ],
+        [
+          1919.2,
+          141.6
+        ],
+        [
+          1955.7,
+          79.6
+        ]
+      ],
+      [
+        [
+          1874,
+          265.9
+        ],
+        [
+          1844.3,
+          316.4
+        ],
+        [
+          1823.6,
+          304.3
+        ],
+        [
+          1853.3,
+          253.7
+        ]
+      ],
+      [
+        [
+          736.8,
+          297.4
+        ],
+        [
+          688.5,
+          363.7
+        ],
+        [
+          669.1,
+          349.6
+        ],
+        [
+          717.4,
+          283.2
+        ]
+      ],
+      [
+        [
+          606.2,
+          476.9
+        ],
+        [
+          562.6,
+          536.8
+        ],
+        [
+          543.2,
+          522.6
+        ],
+        [
+          586.8,
+          462.8
+        ]
+      ],
+      [
+        [
+          1842.6,
+          283.2
+        ],
+        [
+          1890.9,
+          349.6
+        ],
+        [
+          1871.5,
+          363.7
+        ],
+        [
+          1823.2,
+          297.4
+        ]
+      ],
+      [
+        [
+          1973.2,
+          462.8
+        ],
+        [
+          2016.8,
+          522.6
+        ],
+        [
+          1997.4,
+          536.8
+        ],
+        [
+          1953.8,
+          476.9
+        ]
+      ],
+      [
+        [
+          575.8,
+          526.2
+        ],
+        [
+          509.8,
+          554.9
+        ],
+        [
+          500.2,
+          532.9
+        ],
+        [
+          566.2,
+          504.2
+        ]
+      ],
+      [
+        [
+          381.4,
+          610.8
+        ],
+        [
+          323.8,
+          635.8
+        ],
+        [
+          314.2,
+          613.8
+        ],
+        [
+          371.8,
+          588.7
+        ]
+      ],
+      [
+        [
+          335.4,
+          636.1
+        ],
+        [
+          208.2,
+          572.9
+        ],
+        [
+          218.9,
+          551.4
+        ],
+        [
+          346.1,
+          614.6
+        ]
+      ],
+      [
+        [
+          154.5,
+          546.2
+        ],
+        [
+          11.9,
+          475.4
+        ],
+        [
+          22.6,
+          453.9
+        ],
+        [
+          165.2,
+          524.7
+        ]
+      ],
+      [
+        [
+          1993.8,
+          504.2
+        ],
+        [
+          2059.8,
+          532.9
+        ],
+        [
+          2050.2,
+          554.9
+        ],
+        [
+          1984.2,
+          526.2
+        ]
+      ],
+      [
+        [
+          2188.2,
+          588.7
+        ],
+        [
+          2245.8,
+          613.8
+        ],
+        [
+          2236.2,
+          635.8
+        ],
+        [
+          2178.6,
+          610.8
+        ]
+      ],
+      [
+        [
+          2213.9,
+          614.6
+        ],
+        [
+          2341.1,
+          551.4
+        ],
+        [
+          2351.8,
+          572.9
+        ],
+        [
+          2224.6,
+          636.1
+        ]
+      ],
+      [
+        [
+          2394.8,
+          524.7
+        ],
+        [
+          2537.4,
+          453.9
+        ],
+        [
+          2548.1,
+          475.4
+        ],
+        [
+          2405.5,
+          546.2
+        ]
+      ],
+      [
+        [
+          569.1,
+          505.7
+        ],
+        [
+          600.2,
+          644.2
+        ],
+        [
+          576.8,
+          649.5
+        ],
+        [
+          545.7,
+          510.9
+        ]
+      ],
+      [
+        [
+          633.2,
+          790.5
+        ],
+        [
+          664.3,
+          929.1
+        ],
+        [
+          640.9,
+          934.3
+        ],
+        [
+          609.8,
+          795.8
+        ]
+      ],
+      [
+        [
+          659.1,
+          905.7
+        ],
+        [
+          698.8,
+          1083.3
+        ],
+        [
+          675.4,
+          1088.5
+        ],
+        [
+          635.7,
+          910.9
+        ]
+      ],
+      [
+        [
+          733.7,
+          1239.4
+        ],
+        [
+          774.3,
+          1421.1
+        ],
+        [
+          750.9,
+          1426.3
+        ],
+        [
+          710.3,
+          1244.7
+        ]
+      ],
+      [
+        [
+          2014.3,
+          510.9
+        ],
+        [
+          1983.2,
+          649.5
+        ],
+        [
+          1959.8,
+          644.2
+        ],
+        [
+          1990.9,
+          505.7
+        ]
+      ],
+      [
+        [
+          1950.2,
+          795.8
+        ],
+        [
+          1919.1,
+          934.3
+        ],
+        [
+          1895.7,
+          929.1
+        ],
+        [
+          1926.8,
+          790.5
+        ]
+      ],
+      [
+        [
+          1924.3,
+          910.9
+        ],
+        [
+          1884.6,
+          1088.5
+        ],
+        [
+          1861.2,
+          1083.3
+        ],
+        [
+          1900.9,
+          905.7
+        ]
+      ],
+      [
+        [
+          1849.7,
+          1244.7
+        ],
+        [
+          1809.1,
+          1426.3
+        ],
+        [
+          1785.7,
+          1421.1
+        ],
+        [
+          1826.3,
+          1239.4
+        ]
+      ],
+      [
+        [
+          640,
+          906.3
+        ],
+        [
+          859.3,
+          941.1
+        ],
+        [
+          855.5,
+          964.8
+        ],
+        [
+          636.3,
+          930
+        ]
+      ],
+      [
+        [
+          1007.4,
+          964.6
+        ],
+        [
+          1293.7,
+          1010
+        ],
+        [
+          1290,
+          1033.7
+        ],
+        [
+          1003.7,
+          988.3
+        ]
+      ],
+      [
+        [
+          1923.7,
+          930
+        ],
+        [
+          1704.5,
+          964.8
+        ],
+        [
+          1700.7,
+          941.1
+        ],
+        [
+          1920,
+          906.3
+        ]
+      ],
+      [
+        [
+          1556.3,
+          988.3
+        ],
+        [
+          1270,
+          1033.7
+        ],
+        [
+          1266.3,
+          1010
+        ],
+        [
+          1552.6,
+          964.6
+        ]
+      ]
+    ],
+    "posters": [
+      {
+        "colour": "#33ffe0ff",
+        "rect": [
+          250,
+          30,
+          100,
+          54
+        ],
+        "text": "CHIP\nYOUR PET"
+      },
+      {
+        "colour": "#ff8c1aff",
+        "rect": [
+          2200,
+          30,
+          110,
+          54
+        ],
+        "text": "OIL\nCHECKS"
+      }
+    ],
+    "rooms": [
+      {
+        "label": [
+          300,
+          104
+        ],
+        "name": "SURGERY",
+        "neon": "#ff3355ff",
+        "paint": "lamp",
+        "poly": [
+          [
+            28,
+            96
+          ],
+          [
+            600,
+            96
+          ],
+          [
+            720,
+            300
+          ],
+          [
+            560,
+            520
+          ],
+          [
+            330,
+            620
+          ],
+          [
+            28,
+            470
+          ]
+        ],
+        "rect": [
+          28,
+          96,
+          692,
+          524
+        ],
+        "sign": "wall",
+        "tex": "floor_clinic",
+        "tint": "#ffffffff"
+      },
+      {
+        "label": [
+          190,
+          622
+        ],
+        "name": "RECOVERY WARD",
+        "neon": "#33ffe0ff",
+        "paint": "beds",
+        "poly": [
+          [
+            28,
+            470
+          ],
+          [
+            330,
+            620
+          ],
+          [
+            560,
+            520
+          ],
+          [
+            650,
+            920
+          ],
+          [
+            760,
+            1412
+          ],
+          [
+            28,
+            1412
+          ]
+        ],
+        "rect": [
+          28,
+          470,
+          732,
+          942
+        ],
+        "sign": "wall",
+        "tex": "floor_clinic",
+        "tint": "#c8e8ffff"
+      },
+      {
+        "label": [
+          1280,
+          104
+        ],
+        "name": "X-RAY CORRIDOR",
+        "neon": "#33ffe0ff",
+        "paint": "",
+        "poly": [
+          [
+            600,
+            96
+          ],
+          [
+            1960,
+            96
+          ],
+          [
+            1840,
+            300
+          ],
+          [
+            720,
+            300
+          ]
+        ],
+        "rect": [
+          600,
+          96,
+          1360,
+          204
+        ],
+        "sign": "wall",
+        "tex": "floor_vents",
+        "tint": "#b8d8ffff"
+      },
+      {
+        "label": [
+          1280,
+          316
+        ],
+        "name": "TRIAGE HALL",
+        "neon": "#6cff5aff",
+        "paint": "cross,guide",
+        "poly": [
+          [
+            720,
+            300
+          ],
+          [
+            1840,
+            300
+          ],
+          [
+            2000,
+            520
+          ],
+          [
+            1910,
+            920
+          ],
+          [
+            1280,
+            1020
+          ],
+          [
+            650,
+            920
+          ],
+          [
+            560,
+            520
+          ]
+        ],
+        "rect": [
+          560,
+          300,
+          1440,
+          720
+        ],
+        "sign": "wall",
+        "tex": "floor_marble",
+        "tint": "#c8ffeeff"
+      },
+      {
+        "label": [
+          1280,
+          1036
+        ],
+        "name": "WAITING ROOM",
+        "neon": "#ff3fb4ff",
+        "paint": "rows",
+        "poly": [
+          [
+            650,
+            920
+          ],
+          [
+            1280,
+            1020
+          ],
+          [
+            1910,
+            920
+          ],
+          [
+            1800,
+            1412
+          ],
+          [
+            760,
+            1412
+          ]
+        ],
+        "rect": [
+          650,
+          920,
+          1260,
+          492
+        ],
+        "sign": "wall",
+        "tex": "floor_entrance",
+        "tint": "#ffffffff"
+      },
+      {
+        "label": [
+          2260,
+          104
+        ],
+        "name": "PHARMACY",
+        "neon": "#6cff5aff",
+        "paint": "",
+        "poly": [
+          [
+            2532,
+            96
+          ],
+          [
+            1960,
+            96
+          ],
+          [
+            1840,
+            300
+          ],
+          [
+            2000,
+            520
+          ],
+          [
+            2230,
+            620
+          ],
+          [
+            2532,
+            470
+          ]
+        ],
+        "rect": [
+          1840,
+          96,
+          692,
+          524
+        ],
+        "sign": "wall",
+        "tex": "floor_shop",
+        "tint": "#c0ffd8ff"
+      },
+      {
+        "label": [
+          2370,
+          622
+        ],
+        "name": "KENNELS",
+        "neon": "#ff8c1aff",
+        "paint": "guide",
+        "poly": [
+          [
+            2532,
+            470
+          ],
+          [
+            2230,
+            620
+          ],
+          [
+            2000,
+            520
+          ],
+          [
+            1910,
+            920
+          ],
+          [
+            1800,
+            1412
+          ],
+          [
+            2532,
+            1412
+          ]
+        ],
+        "rect": [
+          1800,
+          470,
+          732,
+          942
+        ],
+        "sign": "wall",
+        "tex": "floor_wood",
+        "tint": "#ffe0c8ff"
+      }
+    ],
+    "sign_colour": "#33ffe0ff",
+    "store_sign": "i-PET ROBO-VET",
+    "theme": "vet",
+    "walls": [
+      [
+        720,
+        288,
+        140,
+        24
+      ],
+      [
+        1000,
+        288,
+        40,
+        24
+      ],
+      [
+        1100,
+        288,
+        110,
+        24
+      ],
+      [
+        1350,
+        288,
+        110,
+        24
+      ],
+      [
+        1520,
+        288,
+        40,
+        24
+      ],
+      [
+        1700,
+        288,
+        140,
+        24
+      ]
+    ],
+    "windows": [
+      60,
+      2330
+    ]
+  },
+  "belts": [],
+  "blurb": "Angled clinic wings round a big triage hall.",
+  "bots": [
+    {
+      "accent": "#33ffe0ff",
+      "name": "NurseBot",
+      "route": [
+        [
+          860,
+          720
+        ],
+        [
+          1700,
+          720
+        ],
+        [
+          1640,
+          880
+        ],
+        [
+          920,
+          880
+        ]
+      ],
+      "speed": 115
+    }
+  ],
+  "business": "Paws & Bolts Robo-Vet",
+  "ctf": {
+    "blue": [
+      2260,
+      1250
+    ],
+    "red": [
+      400,
+      1000
+    ]
+  },
+  "decks": [],
+  "deliveries": [],
+  "floods": [],
+  "format": 1,
+  "gaps": [
+    {
+      "accent": "#33ffe0ff",
+      "look": 0,
+      "pos": [
+        1070,
+        300
+      ],
+      "size": [
+        60,
+        24
+      ]
+    },
+    {
+      "accent": "#33ffe0ff",
+      "look": 1,
+      "pos": [
+        1490,
+        300
+      ],
+      "size": [
+        60,
+        24
+      ]
+    }
+  ],
+  "id": "vet",
+  "markers": {
+    "catcher_spawn": [
+      1280,
+      190
+    ],
+    "hider_spawn": [
+      1280,
+      1300
+    ]
+  },
+  "music": "vet",
+  "name": "Robo-Vet",
+  "props": [
+    {
+      "accent": "#ff3355ff",
+      "decor": "cat_tree",
+      "height": 34,
+      "kind": 3,
+      "label": "",
+      "name": "OpTable",
+      "pos": [
+        230,
+        300
+      ],
+      "size": [
+        170,
+        90
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 2
+    },
+    {
+      "accent": "#ff3355ff",
+      "decor": "cat_tree",
+      "height": 34,
+      "kind": 3,
+      "label": "",
+      "name": "OpTable2",
+      "pos": [
+        470,
+        320
+      ],
+      "size": [
+        170,
+        90
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 3
+    },
+    {
+      "accent": "#33ffe0ff",
+      "decor": "cat_tree",
+      "height": 50,
+      "kind": 6,
+      "label": "",
+      "name": "Monitor",
+      "pos": [
+        100,
+        170
+      ],
+      "size": [
+        80,
+        60
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 4
+    },
+    {
+      "accent": "#33ffe0ff",
+      "decor": "cat_tree",
+      "height": 50,
+      "kind": 6,
+      "label": "",
+      "name": "Monitor2",
+      "pos": [
+        520,
+        170
+      ],
+      "size": [
+        80,
+        60
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 0
+    },
+    {
+      "accent": "#33ffe0ff",
+      "decor": "cat_tree",
+      "height": 10,
+      "kind": 5,
+      "label": "",
+      "name": "SterileTube",
+      "pos": [
+        380,
+        470
+      ],
+      "size": [
+        220,
+        56
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 1
+    },
+    {
+      "accent": "#ff3355ff",
+      "decor": "cat_tree",
+      "height": 50,
+      "kind": 11,
+      "label": "",
+      "name": "SurgeryCarrier",
+      "pos": [
+        110,
+        470
+      ],
+      "size": [
+        72,
+        54
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 2
+    },
+    {
+      "accent": "#33ffe0ff",
+      "decor": "cat_tree",
+      "height": 20,
+      "kind": 4,
+      "label": "",
+      "name": "WardBed",
+      "pos": [
+        150,
+        760
+      ],
+      "size": [
+        110,
+        74
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 3
+    },
+    {
+      "accent": "#33ffe0ff",
+      "decor": "cat_tree",
+      "height": 20,
+      "kind": 4,
+      "label": "",
+      "name": "WardBed2",
+      "pos": [
+        420,
+        760
+      ],
+      "size": [
+        110,
+        74
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 4
+    },
+    {
+      "accent": "#ff3fb4ff",
+      "decor": "cat_tree",
+      "height": 20,
+      "kind": 4,
+      "label": "",
+      "name": "WardBed3",
+      "pos": [
+        150,
+        1220
+      ],
+      "size": [
+        110,
+        74
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 0
+    },
+    {
+      "accent": "#ff3fb4ff",
+      "decor": "cat_tree",
+      "height": 20,
+      "kind": 4,
+      "label": "",
+      "name": "WardBed4",
+      "pos": [
+        420,
+        1220
+      ],
+      "size": [
+        110,
+        74
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 1
+    },
+    {
+      "accent": "#33ffe0ff",
+      "decor": "cat_tree",
+      "height": 86,
+      "kind": 13,
+      "label": "",
+      "name": "WardPod",
+      "pos": [
+        380,
+        1380
+      ],
+      "size": [
+        66,
+        54
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 2
+    },
+    {
+      "accent": "#ff3fb4ff",
+      "decor": "cat_tree",
+      "height": 20,
+      "kind": 7,
+      "label": "",
+      "name": "BlanketPile",
+      "pos": [
+        230,
+        1390
+      ],
+      "size": [
+        110,
+        70
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 3
+    },
+    {
+      "accent": "#33ffe0ff",
+      "decor": "cat_tree",
+      "height": 10,
+      "kind": 5,
+      "label": "",
+      "name": "WardTube",
+      "pos": [
+        560,
+        1110
+      ],
+      "size": [
+        56,
+        200
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 4
+    },
+    {
+      "accent": "#33ffe0ff",
+      "decor": "cat_tree",
+      "height": 70,
+      "kind": 0,
+      "label": "",
+      "name": "FilmShelf",
+      "pos": [
+        990,
+        145
+      ],
+      "size": [
+        200,
+        50
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 0
+    },
+    {
+      "accent": "#33ffe0ff",
+      "decor": "cat_tree",
+      "height": 70,
+      "kind": 0,
+      "label": "",
+      "name": "FilmShelf2",
+      "pos": [
+        1570,
+        145
+      ],
+      "size": [
+        200,
+        50
+      ],
+      "skin": "",
+      "squeeze": 56,
+      "variation": 1
+    },
+    {
+      "accent": "#33ffe0ff",
+      "decor": "cat_tree",
+      "height": 86,
+      "kind": 13,
+      "label": "",
+      "name": "LeadPod",
+      "pos": [
+        770,
+        200
+      ],
+      "size": [
+        66,
+        54
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 4
+    },
+    {
+      "accent": "#33ffe0ff",
+      "decor": "cat_tree",
+      "height": 50,
+      "kind": 11,
+      "label": "",
+      "name": "LabCarrier",
+      "pos": [
+        1790,
+        200
+      ],
+      "size": [
+        72,
+        54
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 0
+    },
+    {
+      "accent": "#6cff5aff",
+      "decor": "cat_tree",
+      "height": 50,
+      "kind": 1,
+      "label": "",
+      "name": "TriageDesk",
+      "pos": [
+        870,
+        450
+      ],
+      "size": [
+        160,
+        60
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 1
+    },
+    {
+      "accent": "#6cff5aff",
+      "decor": "cat_tree",
+      "height": 72,
+      "kind": 12,
+      "label": "",
+      "name": "TriageDryer",
+      "pos": [
+        1690,
+        450
+      ],
+      "size": [
+        84,
+        60
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 2
+    },
+    {
+      "accent": "#6cff5aff",
+      "decor": "cat_tree",
+      "height": 34,
+      "kind": 3,
+      "label": "",
+      "name": "TriageTable",
+      "pos": [
+        960,
+        800
+      ],
+      "size": [
+        150,
+        90
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 3
+    },
+    {
+      "accent": "#6cff5aff",
+      "decor": "cat_tree",
+      "height": 20,
+      "kind": 4,
+      "label": "",
+      "name": "TriageBed",
+      "pos": [
+        1600,
+        800
+      ],
+      "size": [
+        110,
+        74
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 4
+    },
+    {
+      "accent": "#ff3fb4ff",
+      "decor": "cat_tree",
+      "height": 30,
+      "kind": 10,
+      "label": "",
+      "name": "TriagePlant",
+      "pos": [
+        770,
+        350
+      ],
+      "size": [
+        60,
+        50
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 3
+    },
+    {
+      "accent": "#ff3fb4ff",
+      "decor": "cat_tree",
+      "height": 30,
+      "kind": 10,
+      "label": "",
+      "name": "TriagePlant2",
+      "pos": [
+        1790,
+        350
+      ],
+      "size": [
+        60,
+        50
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 2
+    },
+    {
+      "accent": "#ff3fb4ff",
+      "decor": "cat_tree",
+      "height": 50,
+      "kind": 1,
+      "label": "",
+      "name": "Reception",
+      "pos": [
+        1280,
+        1175
+      ],
+      "size": [
+        300,
+        60
+      ],
+      "skin": "",
+      "squeeze": 56,
+      "variation": 3
+    },
+    {
+      "accent": "#ff3fb4ff",
+      "decor": "cat_tree",
+      "height": 50,
+      "kind": 11,
+      "label": "",
+      "name": "WaitCarrier",
+      "pos": [
+        1010,
+        1230
+      ],
+      "size": [
+        72,
+        54
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 1
+    },
+    {
+      "accent": "#ff3fb4ff",
+      "decor": "cat_tree",
+      "height": 50,
+      "kind": 11,
+      "label": "",
+      "name": "WaitCarrier2",
+      "pos": [
+        1550,
+        1230
+      ],
+      "size": [
+        72,
+        54
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 2
+    },
+    {
+      "accent": "#ff3fb4ff",
+      "decor": "cat_tree",
+      "height": 34,
+      "kind": 3,
+      "label": "",
+      "name": "WaitTable",
+      "pos": [
+        1010,
+        1385
+      ],
+      "size": [
+        150,
+        90
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 3
+    },
+    {
+      "accent": "#ff3fb4ff",
+      "decor": "cat_tree",
+      "height": 34,
+      "kind": 3,
+      "label": "",
+      "name": "WaitTable2",
+      "pos": [
+        1550,
+        1385
+      ],
+      "size": [
+        150,
+        90
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 4
+    },
+    {
+      "accent": "#ff3fb4ff",
+      "decor": "rug",
+      "height": 0,
+      "kind": 14,
+      "label": "",
+      "name": "WaitRug",
+      "pos": [
+        1280,
+        1330
+      ],
+      "size": [
+        200,
+        140
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 0
+    },
+    {
+      "accent": "#6cff5aff",
+      "decor": "cat_tree",
+      "height": 70,
+      "kind": 0,
+      "label": "",
+      "name": "MedShelf",
+      "pos": [
+        2060,
+        190
+      ],
+      "size": [
+        180,
+        50
+      ],
+      "skin": "",
+      "squeeze": 56,
+      "variation": 1
+    },
+    {
+      "accent": "#6cff5aff",
+      "decor": "cat_tree",
+      "height": 70,
+      "kind": 0,
+      "label": "",
+      "name": "MedShelf2",
+      "pos": [
+        2420,
+        190
+      ],
+      "size": [
+        180,
+        50
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 4
+    },
+    {
+      "accent": "#6cff5aff",
+      "decor": "cat_tree",
+      "height": 70,
+      "kind": 0,
+      "label": "",
+      "name": "MedShelf3",
+      "pos": [
+        2420,
+        340
+      ],
+      "size": [
+        180,
+        50
+      ],
+      "skin": "",
+      "squeeze": 56,
+      "variation": 0
+    },
+    {
+      "accent": "#6cff5aff",
+      "decor": "cat_tree",
+      "height": 44,
+      "kind": 2,
+      "label": "",
+      "name": "MedBoxes",
+      "pos": [
+        2240,
+        500
+      ],
+      "size": [
+        120,
+        70
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 3
+    },
+    {
+      "accent": "#6cff5aff",
+      "decor": "cat_tree",
+      "height": 50,
+      "kind": 11,
+      "label": "",
+      "name": "PharmCarrier",
+      "pos": [
+        2490,
+        250
+      ],
+      "size": [
+        72,
+        54
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 4
+    },
+    {
+      "accent": "#ff8c1aff",
+      "decor": "cat_tree",
+      "height": 50,
+      "kind": 11,
+      "label": "",
+      "name": "Kennel",
+      "pos": [
+        2100,
+        690
+      ],
+      "size": [
+        72,
+        54
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 0
+    },
+    {
+      "accent": "#ff8c1aff",
+      "decor": "cat_tree",
+      "height": 50,
+      "kind": 11,
+      "label": "",
+      "name": "Kennel2",
+      "pos": [
+        2460,
+        640
+      ],
+      "size": [
+        72,
+        54
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 1
+    },
+    {
+      "accent": "#ff8c1aff",
+      "decor": "cat_tree",
+      "height": 20,
+      "kind": 4,
+      "label": "",
+      "name": "KennelBed",
+      "pos": [
+        2140,
+        990
+      ],
+      "size": [
+        110,
+        74
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 2
+    },
+    {
+      "accent": "#ff8c1aff",
+      "decor": "cat_tree",
+      "height": 20,
+      "kind": 4,
+      "label": "",
+      "name": "KennelBed2",
+      "pos": [
+        2420,
+        990
+      ],
+      "size": [
+        110,
+        74
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 3
+    },
+    {
+      "accent": "#ff8c1aff",
+      "decor": "cat_tree",
+      "height": 10,
+      "kind": 5,
+      "label": "",
+      "name": "PlayTube",
+      "pos": [
+        2260,
+        850
+      ],
+      "size": [
+        300,
+        56
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 4
+    },
+    {
+      "accent": "#33ffe0ff",
+      "decor": "cat_tree",
+      "height": 72,
+      "kind": 12,
+      "label": "",
+      "name": "BathDryer",
+      "pos": [
+        2480,
+        1180
+      ],
+      "size": [
+        84,
+        60
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 0
+    },
+    {
+      "accent": "#ffe14dff",
+      "decor": "cat_tree",
+      "height": 20,
+      "kind": 7,
+      "label": "",
+      "name": "StrawPile",
+      "pos": [
+        2290,
+        1385
+      ],
+      "size": [
+        110,
+        70
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 1
+    },
+    {
+      "accent": "#33ffe0ff",
+      "decor": "cat_tree",
+      "height": 86,
+      "kind": 13,
+      "label": "",
+      "name": "KennelPod",
+      "pos": [
+        2010,
+        1370
+      ],
+      "size": [
+        66,
+        54
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 2
+    },
+    {
+      "accent": "#ff3fb4ff",
+      "decor": "cat_tree",
+      "height": 90,
+      "kind": 14,
+      "label": "",
+      "name": "KennelTree",
+      "pos": [
+        2480,
+        1385
+      ],
+      "size": [
+        60,
+        46
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 3
+    }
+  ],
+  "rescue_pad": {
+    "pos": [
+      1280,
+      790
+    ],
+    "radius": 34
+  },
+  "shutters": [
+    {
+      "accent": "#ff3355ff",
+      "close_at": 90,
+      "rect": [
+        1210,
+        288,
+        140,
+        24
+      ],
+      "title": "CORRIDOR LOCKDOWN"
+    }
+  ],
+  "sin_bin": {
+    "pos": [
+      1180,
+      520
+    ],
+    "size": [
+      200,
+      140
+    ]
+  },
+  "size": [
+    2560,
+    1440
+  ],
+  "teleports": [
+    {
+      "a": [
+        200,
+        420
+      ],
+      "b": [
+        2320,
+        1110
+      ],
+      "colour": "#ff3fb4ff"
+    },
+    {
+      "a": [
+        2360,
+        440
+      ],
+      "b": [
+        250,
+        880
+      ],
+      "colour": "#ffe14dff"
+    },
+    {
+      "a": [
+        900,
+        225
+      ],
+      "b": [
+        1660,
+        1100
+      ],
+      "colour": "#33ffe0ff"
+    }
+  ],
+  "vents": [
+    {
+      "a": [
+        300,
+        175
+      ],
+      "b": [
+        110,
+        1320
+      ],
+      "colour": "#33ffe0ff"
+    },
+    {
+      "a": [
+        2260,
+        250
+      ],
+      "b": [
+        2400,
+        1290
+      ],
+      "colour": "#6cff5aff"
+    },
+    {
+      "a": [
+        580,
+        1355
+      ],
+      "b": [
+        870,
+        1300
+      ],
+      "colour": "#ff3fb4ff"
+    },
+    {
+      "a": [
+        1990,
+        1250
+      ],
+      "b": [
+        1700,
+        1300
+      ],
+      "colour": "#ff8c1aff"
+    },
+    {
+      "a": [
+        800,
+        620
+      ],
+      "b": [
+        430,
+        405
+      ],
+      "colour": "#ff3355ff"
+    },
+    {
+      "a": [
+        1760,
+        620
+      ],
+      "b": [
+        2120,
+        450
+      ],
+      "colour": "#6cff5aff"
+    }
+  ]
+}

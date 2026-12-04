@@ -1,0 +1,20 @@
+{
+  "name": "peti-2296-lobby",
+  "version": "1.1.0",
+  "description": "Lobby, chat, relay, Paw Points, Packs and linked player accounts for i-Pet Cyber Store 2096",
+  "main": "lobby_server.js",
+  "private": true,
+  "scripts": {
+    "build": "node --check lobby_server.js && node --check accounts.js && node --check codes.js && node --check email_gateway.js && node --check filter.js && node --check social.js && node --check store.js && node --check updates.js && node --check sprites.js && node --check maps.js && node --check profile.js && node --check profile_views.js && node --check economy.js",
+    "test": "node --test",
+    "start": "node lobby_server.js",
+    "dev": "node lobby_server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "mysql2": "^3.11.0",
+    "ws": "^8.23.0"
+  }
+}

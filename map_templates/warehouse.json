@@ -1,0 +1,1664 @@
+{
+  "backdrop": {
+    "door_polys": [
+      [
+        [
+          623.1,
+          222
+        ],
+        [
+          579.5,
+          365.5
+        ],
+        [
+          540.4,
+          353.6
+        ],
+        [
+          584,
+          210.1
+        ]
+      ],
+      [
+        [
+          489,
+          663.1
+        ],
+        [
+          451.3,
+          787.5
+        ],
+        [
+          412.2,
+          775.6
+        ],
+        [
+          450,
+          651.2
+        ]
+      ],
+      [
+        [
+          1091.4,
+          365.8
+        ],
+        [
+          1047.7,
+          509.3
+        ],
+        [
+          1008.7,
+          497.5
+        ],
+        [
+          1052.3,
+          354
+        ]
+      ],
+      [
+        [
+          957.3,
+          806.9
+        ],
+        [
+          919.6,
+          931.3
+        ],
+        [
+          880.5,
+          919.5
+        ],
+        [
+          918.3,
+          795.1
+        ]
+      ],
+      [
+        [
+          1647.1,
+          222
+        ],
+        [
+          1603.5,
+          365.5
+        ],
+        [
+          1564.4,
+          353.6
+        ],
+        [
+          1608,
+          210.1
+        ]
+      ],
+      [
+        [
+          1513,
+          663.1
+        ],
+        [
+          1475.3,
+          787.5
+        ],
+        [
+          1436.2,
+          775.6
+        ],
+        [
+          1474,
+          651.2
+        ]
+      ],
+      [
+        [
+          2115.4,
+          365.8
+        ],
+        [
+          2071.7,
+          509.3
+        ],
+        [
+          2032.7,
+          497.5
+        ],
+        [
+          2076.3,
+          354
+        ]
+      ],
+      [
+        [
+          1981.3,
+          806.9
+        ],
+        [
+          1943.6,
+          931.3
+        ],
+        [
+          1904.5,
+          919.5
+        ],
+        [
+          1942.3,
+          795.1
+        ]
+      ],
+      [
+        [
+          2356.1,
+          256.3
+        ],
+        [
+          2379.7,
+          363.7
+        ],
+        [
+          2339.9,
+          372.5
+        ],
+        [
+          2316.3,
+          265.1
+        ]
+      ],
+      [
+        [
+          2406,
+          439.6
+        ],
+        [
+          2506,
+          439.6
+        ],
+        [
+          2506,
+          480.4
+        ],
+        [
+          2406,
+          480.4
+        ]
+      ]
+    ],
+    "door_text": "LOADING BAY · NO ENTRY",
+    "doors": [
+      [
+        110,
+        1036,
+        160,
+        40
+      ],
+      [
+        528,
+        1036,
+        160,
+        40
+      ],
+      [
+        1040,
+        1036,
+        160,
+        40
+      ],
+      [
+        1552,
+        1036,
+        160,
+        40
+      ],
+      [
+        2130,
+        1036,
+        160,
+        40
+      ]
+    ],
+    "poly_walls": [
+      [
+        [
+          655,
+          88
+        ],
+        [
+          615,
+          219.5
+        ],
+        [
+          592.1,
+          212.5
+        ],
+        [
+          632,
+          81
+        ]
+      ],
+      [
+        [
+          571.4,
+          363
+        ],
+        [
+          481,
+          660.6
+        ],
+        [
+          458,
+          653.7
+        ],
+        [
+          548.4,
+          356.1
+        ]
+      ],
+      [
+        [
+          443.2,
+          785
+        ],
+        [
+          360,
+          1059
+        ],
+        [
+          337,
+          1052
+        ],
+        [
+          420.3,
+          778
+        ]
+      ],
+      [
+        [
+          1167,
+          88
+        ],
+        [
+          1083.3,
+          363.4
+        ],
+        [
+          1060.4,
+          356.4
+        ],
+        [
+          1144,
+          81
+        ]
+      ],
+      [
+        [
+          1039.7,
+          506.9
+        ],
+        [
+          949.3,
+          804.5
+        ],
+        [
+          926.3,
+          797.5
+        ],
+        [
+          1016.7,
+          499.9
+        ]
+      ],
+      [
+        [
+          911.5,
+          928.9
+        ],
+        [
+          872,
+          1059
+        ],
+        [
+          849,
+          1052
+        ],
+        [
+          888.6,
+          921.9
+        ]
+      ],
+      [
+        [
+          1679,
+          88
+        ],
+        [
+          1639,
+          219.5
+        ],
+        [
+          1616.1,
+          212.5
+        ],
+        [
+          1656,
+          81
+        ]
+      ],
+      [
+        [
+          1595.4,
+          363
+        ],
+        [
+          1505,
+          660.6
+        ],
+        [
+          1482,
+          653.7
+        ],
+        [
+          1572.4,
+          356.1
+        ]
+      ],
+      [
+        [
+          1467.2,
+          785
+        ],
+        [
+          1384,
+          1059
+        ],
+        [
+          1361,
+          1052
+        ],
+        [
+          1444.3,
+          778
+        ]
+      ],
+      [
+        [
+          2191,
+          88
+        ],
+        [
+          2107.3,
+          363.4
+        ],
+        [
+          2084.4,
+          356.4
+        ],
+        [
+          2168,
+          81
+        ]
+      ],
+      [
+        [
+          2063.7,
+          506.9
+        ],
+        [
+          1973.3,
+          804.5
+        ],
+        [
+          1950.3,
+          797.5
+        ],
+        [
+          2040.7,
+          499.9
+        ]
+      ],
+      [
+        [
+          1935.5,
+          928.9
+        ],
+        [
+          1896,
+          1059
+        ],
+        [
+          1873,
+          1052
+        ],
+        [
+          1912.6,
+          921.9
+        ]
+      ],
+      [
+        [
+          2309.1,
+          81.7
+        ],
+        [
+          2347.9,
+          258.1
+        ],
+        [
+          2324.5,
+          263.3
+        ],
+        [
+          2285.7,
+          86.9
+        ]
+      ],
+      [
+        [
+          2371.5,
+          365.5
+        ],
+        [
+          2394.3,
+          469.1
+        ],
+        [
+          2370.9,
+          474.3
+        ],
+        [
+          2348.1,
+          370.7
+        ]
+      ],
+      [
+        [
+          2368,
+          448
+        ],
+        [
+          2406,
+          448
+        ],
+        [
+          2406,
+          472
+        ],
+        [
+          2368,
+          472
+        ]
+      ],
+      [
+        [
+          2506,
+          448
+        ],
+        [
+          2544,
+          448
+        ],
+        [
+          2544,
+          472
+        ],
+        [
+          2506,
+          472
+        ]
+      ]
+    ],
+    "posters": [
+      {
+        "colour": "#ffe14dff",
+        "rect": [
+          250,
+          30,
+          100,
+          54
+        ],
+        "text": "LIFT\nWITH CARE"
+      },
+      {
+        "colour": "#ff8c1aff",
+        "rect": [
+          2200,
+          30,
+          110,
+          54
+        ],
+        "text": "HARD HAT\nAREA"
+      }
+    ],
+    "rooms": [
+      {
+        "label": [
+          250,
+          110
+        ],
+        "name": "COLD STORE",
+        "neon": "#33ffe0ff",
+        "paint": "",
+        "poly": [
+          [
+            28,
+            96
+          ],
+          [
+            640,
+            96
+          ],
+          [
+            352,
+            1056
+          ],
+          [
+            28,
+            1056
+          ]
+        ],
+        "rect": [
+          28,
+          96,
+          612,
+          960
+        ],
+        "sign": "wall",
+        "tex": "floor_vents",
+        "tint": "#b8d8ffff"
+      },
+      {
+        "label": [
+          896,
+          110
+        ],
+        "name": "RACKING A",
+        "neon": "#ff8c1aff",
+        "paint": "",
+        "poly": [
+          [
+            640,
+            96
+          ],
+          [
+            1152,
+            96
+          ],
+          [
+            864,
+            1056
+          ],
+          [
+            352,
+            1056
+          ]
+        ],
+        "rect": [
+          352,
+          96,
+          800,
+          960
+        ],
+        "sign": "wall",
+        "tex": "floor_plumbing",
+        "tint": "#ffffffff"
+      },
+      {
+        "label": [
+          1408,
+          110
+        ],
+        "name": "SORTING HALL",
+        "neon": "#ffe14dff",
+        "paint": "",
+        "poly": [
+          [
+            1152,
+            96
+          ],
+          [
+            1664,
+            96
+          ],
+          [
+            1376,
+            1056
+          ],
+          [
+            864,
+            1056
+          ]
+        ],
+        "rect": [
+          864,
+          96,
+          800,
+          960
+        ],
+        "sign": "wall",
+        "tex": "floor_plumbing",
+        "tint": "#e0e0ffff"
+      },
+      {
+        "label": [
+          1920,
+          110
+        ],
+        "name": "RACKING B",
+        "neon": "#ff8c1aff",
+        "paint": "",
+        "poly": [
+          [
+            1664,
+            96
+          ],
+          [
+            2176,
+            96
+          ],
+          [
+            1888,
+            1056
+          ],
+          [
+            1376,
+            1056
+          ]
+        ],
+        "rect": [
+          1376,
+          96,
+          800,
+          960
+        ],
+        "sign": "wall",
+        "tex": "floor_plumbing",
+        "tint": "#ffffffff"
+      },
+      {
+        "label": [
+          2200,
+          480
+        ],
+        "name": "PACKING",
+        "neon": "#ff3fb4ff",
+        "paint": "",
+        "poly": [
+          [
+            2176,
+            96
+          ],
+          [
+            2300,
+            96
+          ],
+          [
+            2380,
+            460
+          ],
+          [
+            2532,
+            460
+          ],
+          [
+            2532,
+            1056
+          ],
+          [
+            1888,
+            1056
+          ]
+        ],
+        "rect": [
+          1888,
+          96,
+          644,
+          960
+        ],
+        "sign": "wall",
+        "tex": "floor_wood",
+        "tint": "#d8c8b8ff"
+      },
+      {
+        "label": [
+          2440,
+          110
+        ],
+        "name": "STAFF ROOM",
+        "neon": "#ff3fb4ff",
+        "paint": "",
+        "poly": [
+          [
+            2300,
+            96
+          ],
+          [
+            2532,
+            96
+          ],
+          [
+            2532,
+            460
+          ],
+          [
+            2380,
+            460
+          ]
+        ],
+        "rect": [
+          2300,
+          96,
+          232,
+          364
+        ],
+        "sign": "wall",
+        "tex": "floor_wood",
+        "tint": "#ffffffff"
+      },
+      {
+        "label": [
+          1280,
+          1072
+        ],
+        "name": "LOADING DOCK",
+        "neon": "#ffe14dff",
+        "paint": "hazard",
+        "poly": [
+          [
+            28,
+            1056
+          ],
+          [
+            2532,
+            1056
+          ],
+          [
+            2532,
+            1412
+          ],
+          [
+            28,
+            1412
+          ]
+        ],
+        "rect": [
+          28,
+          1056,
+          2504,
+          356
+        ],
+        "sign": "wall",
+        "tex": "floor_vents",
+        "tint": "#fff0c0ff"
+      }
+    ],
+    "sign_colour": "#ff8c1aff",
+    "store_sign": "i-PET WAREHOUSE",
+    "theme": "warehouse",
+    "walls": [
+      [
+        28,
+        1044,
+        82,
+        24
+      ],
+      [
+        270,
+        1044,
+        258,
+        24
+      ],
+      [
+        688,
+        1044,
+        72,
+        24
+      ],
+      [
+        820,
+        1044,
+        220,
+        24
+      ],
+      [
+        1200,
+        1044,
+        90,
+        24
+      ],
+      [
+        1350,
+        1044,
+        202,
+        24
+      ],
+      [
+        1712,
+        1044,
+        418,
+        24
+      ],
+      [
+        2290,
+        1044,
+        242,
+        24
+      ]
+    ],
+    "windows": [
+      60,
+      1700
+    ]
+  },
+  "belts": [
+    {
+      "conveyor": true,
+      "flow": [
+        130,
+        0
+      ],
+      "pos": [
+        2050,
+        700
+      ],
+      "size": [
+        420,
+        56
+      ]
+    }
+  ],
+  "blurb": "Tall racks, loading bays and long sight lines.",
+  "bots": [
+    {
+      "accent": "#ff8c1aff",
+      "name": "ForkliftBot",
+      "route": [
+        [
+          520,
+          1290
+        ],
+        [
+          2000,
+          1290
+        ]
+      ],
+      "speed": 115
+    }
+  ],
+  "business": "Kibble Logistics Co.",
+  "ctf": {
+    "blue": [
+      2000,
+      1220
+    ],
+    "red": [
+      560,
+      1220
+    ]
+  },
+  "decks": [],
+  "deliveries": [
+    {
+      "at": 90,
+      "kinds": [
+        11,
+        2,
+        2,
+        11
+      ],
+      "positions": [
+        [
+          700,
+          1180
+        ],
+        [
+          820,
+          1190
+        ],
+        [
+          1800,
+          1190
+        ],
+        [
+          1920,
+          1180
+        ]
+      ],
+      "sizes": [
+        [
+          72,
+          54
+        ],
+        [
+          120,
+          70
+        ],
+        [
+          120,
+          70
+        ],
+        [
+          72,
+          54
+        ]
+      ],
+      "title": "TRUCK UNLOADING"
+    }
+  ],
+  "floods": [],
+  "format": 1,
+  "gaps": [
+    {
+      "accent": "#ff8c1aff",
+      "look": 1,
+      "pos": [
+        790,
+        1056
+      ],
+      "size": [
+        60,
+        24
+      ]
+    },
+    {
+      "accent": "#ffe14dff",
+      "look": 1,
+      "pos": [
+        1320,
+        1056
+      ],
+      "size": [
+        60,
+        24
+      ]
+    }
+  ],
+  "id": "warehouse",
+  "markers": {
+    "catcher_spawn": [
+      320,
+      1230
+    ],
+    "hider_spawn": [
+      2240,
+      1230
+    ]
+  },
+  "music": "warehouse",
+  "name": "Warehouse",
+  "props": [
+    {
+      "accent": "#33ffe0ff",
+      "decor": "cat_tree",
+      "height": 80,
+      "kind": 6,
+      "label": "",
+      "name": "Freezer",
+      "pos": [
+        130,
+        300
+      ],
+      "size": [
+        120,
+        60
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 2
+    },
+    {
+      "accent": "#33ffe0ff",
+      "decor": "cat_tree",
+      "height": 80,
+      "kind": 6,
+      "label": "",
+      "name": "Freezer2",
+      "pos": [
+        380,
+        300
+      ],
+      "size": [
+        120,
+        60
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 3
+    },
+    {
+      "accent": "#33ffe0ff",
+      "decor": "cat_tree",
+      "height": 10,
+      "kind": 5,
+      "label": "",
+      "name": "ColdTube",
+      "pos": [
+        260,
+        440
+      ],
+      "size": [
+        240,
+        56
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 4
+    },
+    {
+      "accent": "#33ffe0ff",
+      "decor": "cat_tree",
+      "height": 50,
+      "kind": 11,
+      "label": "",
+      "name": "ColdCarrier",
+      "pos": [
+        380,
+        820
+      ],
+      "size": [
+        72,
+        54
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 0
+    },
+    {
+      "accent": "#ffffffff",
+      "decor": "cat_tree",
+      "height": 20,
+      "kind": 7,
+      "label": "",
+      "name": "FoamPile",
+      "pos": [
+        140,
+        830
+      ],
+      "size": [
+        110,
+        70
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 1
+    },
+    {
+      "accent": "#33ffe0ff",
+      "decor": "cat_tree",
+      "height": 86,
+      "kind": 13,
+      "label": "",
+      "name": "ColdPod",
+      "pos": [
+        70,
+        420
+      ],
+      "size": [
+        66,
+        54
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 2
+    },
+    {
+      "accent": "#ff8c1aff",
+      "decor": "cat_tree",
+      "height": 70,
+      "kind": 0,
+      "label": "",
+      "name": "RackA",
+      "pos": [
+        840,
+        280
+      ],
+      "size": [
+        220,
+        50
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 3
+    },
+    {
+      "accent": "#ff8c1aff",
+      "decor": "cat_tree",
+      "height": 70,
+      "kind": 0,
+      "label": "",
+      "name": "RackA2",
+      "pos": [
+        768,
+        520
+      ],
+      "size": [
+        220,
+        50
+      ],
+      "skin": "",
+      "squeeze": 56,
+      "variation": 4
+    },
+    {
+      "accent": "#ff8c1aff",
+      "decor": "cat_tree",
+      "height": 70,
+      "kind": 0,
+      "label": "",
+      "name": "RackA3",
+      "pos": [
+        696,
+        760
+      ],
+      "size": [
+        220,
+        50
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 2
+    },
+    {
+      "accent": "#ff8c1aff",
+      "decor": "cat_tree",
+      "height": 44,
+      "kind": 2,
+      "label": "",
+      "name": "RackBoxes",
+      "pos": [
+        645,
+        930
+      ],
+      "size": [
+        120,
+        70
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 3
+    },
+    {
+      "accent": "#ffe14dff",
+      "decor": "cat_tree",
+      "height": 34,
+      "kind": 3,
+      "label": "",
+      "name": "SortTable",
+      "pos": [
+        1250,
+        220
+      ],
+      "size": [
+        150,
+        90
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 4
+    },
+    {
+      "accent": "#ffe14dff",
+      "decor": "cat_tree",
+      "height": 44,
+      "kind": 2,
+      "label": "",
+      "name": "SortBoxes",
+      "pos": [
+        1080,
+        860
+      ],
+      "size": [
+        120,
+        70
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 0
+    },
+    {
+      "accent": "#ffe14dff",
+      "decor": "cat_tree",
+      "height": 50,
+      "kind": 11,
+      "label": "",
+      "name": "SortCarrier",
+      "pos": [
+        1440,
+        560
+      ],
+      "size": [
+        72,
+        54
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 1
+    },
+    {
+      "accent": "#ffe14dff",
+      "decor": "cat_tree",
+      "height": 20,
+      "kind": 7,
+      "label": "",
+      "name": "ParcelPile",
+      "pos": [
+        1180,
+        980
+      ],
+      "size": [
+        110,
+        70
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 2
+    },
+    {
+      "accent": "#ff8c1aff",
+      "decor": "cat_tree",
+      "height": 70,
+      "kind": 0,
+      "label": "",
+      "name": "RackB",
+      "pos": [
+        1864,
+        280
+      ],
+      "size": [
+        220,
+        50
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 3
+    },
+    {
+      "accent": "#ff8c1aff",
+      "decor": "cat_tree",
+      "height": 70,
+      "kind": 0,
+      "label": "",
+      "name": "RackB2",
+      "pos": [
+        1792,
+        520
+      ],
+      "size": [
+        220,
+        50
+      ],
+      "skin": "",
+      "squeeze": 56,
+      "variation": 4
+    },
+    {
+      "accent": "#ff8c1aff",
+      "decor": "cat_tree",
+      "height": 70,
+      "kind": 0,
+      "label": "",
+      "name": "RackB3",
+      "pos": [
+        1720,
+        760
+      ],
+      "size": [
+        220,
+        50
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 2
+    },
+    {
+      "accent": "#ff8c1aff",
+      "decor": "cat_tree",
+      "height": 50,
+      "kind": 11,
+      "label": "",
+      "name": "RackBCarrier",
+      "pos": [
+        1666,
+        940
+      ],
+      "size": [
+        72,
+        54
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 3
+    },
+    {
+      "accent": "#ff3fb4ff",
+      "decor": "cat_tree",
+      "height": 34,
+      "kind": 3,
+      "label": "",
+      "name": "PackTable",
+      "pos": [
+        2180,
+        600
+      ],
+      "size": [
+        160,
+        90
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 4
+    },
+    {
+      "accent": "#ff3fb4ff",
+      "decor": "cat_tree",
+      "height": 34,
+      "kind": 3,
+      "label": "",
+      "name": "PackTable2",
+      "pos": [
+        2420,
+        600
+      ],
+      "size": [
+        160,
+        90
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 0
+    },
+    {
+      "accent": "#ff3fb4ff",
+      "decor": "cat_tree",
+      "height": 44,
+      "kind": 2,
+      "label": "",
+      "name": "PackBoxes",
+      "pos": [
+        2130,
+        880
+      ],
+      "size": [
+        120,
+        70
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 1
+    },
+    {
+      "accent": "#ff3fb4ff",
+      "decor": "cat_tree",
+      "height": 44,
+      "kind": 2,
+      "label": "",
+      "name": "PackBoxes2",
+      "pos": [
+        2420,
+        880
+      ],
+      "size": [
+        120,
+        70
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 2
+    },
+    {
+      "accent": "#ff3fb4ff",
+      "decor": "cat_tree",
+      "height": 20,
+      "kind": 4,
+      "label": "",
+      "name": "Couch",
+      "pos": [
+        2460,
+        400
+      ],
+      "size": [
+        110,
+        74
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 3
+    },
+    {
+      "accent": "#ffe14dff",
+      "decor": "cat_tree",
+      "height": 34,
+      "kind": 3,
+      "label": "",
+      "name": "DockTable",
+      "pos": [
+        1000,
+        1385
+      ],
+      "size": [
+        150,
+        90
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 4
+    },
+    {
+      "accent": "#ffffffff",
+      "decor": "cat_tree",
+      "height": 20,
+      "kind": 7,
+      "label": "",
+      "name": "DockFoam",
+      "pos": [
+        1560,
+        1385
+      ],
+      "size": [
+        110,
+        70
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 0
+    },
+    {
+      "accent": "#ffe14dff",
+      "decor": "cat_tree",
+      "height": 50,
+      "kind": 11,
+      "label": "",
+      "name": "DockCarrier",
+      "pos": [
+        70,
+        1300
+      ],
+      "size": [
+        72,
+        54
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 1
+    },
+    {
+      "accent": "#ffe14dff",
+      "decor": "cat_tree",
+      "height": 10,
+      "kind": 5,
+      "label": "",
+      "name": "DockTube",
+      "pos": [
+        1280,
+        1385
+      ],
+      "size": [
+        220,
+        56
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 2
+    },
+    {
+      "accent": "#ff3fb4ff",
+      "decor": "mop_bucket",
+      "height": 50,
+      "kind": 14,
+      "label": "",
+      "name": "DockBucket",
+      "pos": [
+        2480,
+        1120
+      ],
+      "size": [
+        46,
+        36
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 3
+    },
+    {
+      "accent": "#ffe14dff",
+      "decor": "cat_tree",
+      "height": 44,
+      "kind": 2,
+      "label": "",
+      "name": "DockBoxes",
+      "pos": [
+        2460,
+        1370
+      ],
+      "size": [
+        120,
+        70
+      ],
+      "skin": "",
+      "squeeze": 0,
+      "variation": 4
+    }
+  ],
+  "rescue_pad": {
+    "pos": [
+      1250,
+      690
+    ],
+    "radius": 34
+  },
+  "shutters": [],
+  "sin_bin": {
+    "pos": [
+      1180,
+      380
+    ],
+    "size": [
+      200,
+      140
+    ]
+  },
+  "size": [
+    2560,
+    1440
+  ],
+  "teleports": [
+    {
+      "a": [
+        150,
+        160
+      ],
+      "b": [
+        1560,
+        640
+      ],
+      "colour": "#33ffe0ff"
+    },
+    {
+      "a": [
+        740,
+        640
+      ],
+      "b": [
+        2290,
+        1000
+      ],
+      "colour": "#ff3fb4ff"
+    },
+    {
+      "a": [
+        1000,
+        1300
+      ],
+      "b": [
+        1780,
+        900
+      ],
+      "colour": "#ffe14dff"
+    }
+  ],
+  "vents": [
+    {
+      "a": [
+        120,
+        640
+      ],
+      "b": [
+        620,
+        640
+      ],
+      "colour": "#33ffe0ff"
+    },
+    {
+      "a": [
+        800,
+        150
+      ],
+      "b": [
+        1450,
+        290
+      ],
+      "colour": "#ff8c1aff"
+    },
+    {
+      "a": [
+        1320,
+        880
+      ],
+      "b": [
+        1560,
+        880
+      ],
+      "colour": "#ffe14dff"
+    },
+    {
+      "a": [
+        1700,
+        160
+      ],
+      "b": [
+        2210,
+        300
+      ],
+      "colour": "#ff3fb4ff"
+    },
+    {
+      "a": [
+        2000,
+        960
+      ],
+      "b": [
+        2440,
+        290
+      ],
+      "colour": "#ff3fb4ff"
+    },
+    {
+      "a": [
+        200,
+        980
+      ],
+      "b": [
+        600,
+        1200
+      ],
+      "colour": "#33ffe0ff"
+    }
+  ]
+}
