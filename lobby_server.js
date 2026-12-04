@@ -396,6 +396,17 @@ function canPlayLiveMaps(c) {
   return Array.isArray(c.caps) && c.caps.includes("maps1");
 }
 
+// Can this game play the room's map? Live maps need "maps1"; a live map that
+// uses Live Asset Studio props also needs "assets1" (older games would build
+// different walls and hiding spots).
+function canPlayRoomMap(room, c) {
+  const live = liveMapOf(room);
+  if (!live) return true;
+  if (!canPlayLiveMaps(c)) return false;
+  const usesLiveProps = Array.isArray(live.map.props) && live.map.props.some((p) => p && p.live);
+  return !usesLiveProps || canUseLiveAssets(c);
+}
+
 // Live Asset Studio items (catalog.js) for games that can show them ("assets1").
 function canUseLiveAssets(c) {
   return Array.isArray(c.caps) && c.caps.includes("assets1");
@@ -511,7 +522,7 @@ function joinRoom(client, room) {
   if (room.started) return error(client, "started", "That game has already started. Try again when it's back in the lobby.");
   if (room.banned.has(client.ip)) return error(client, "banned", "You can't join that game.");
   if (!social.canJoinPackRoom(client, room)) return error(client, "pack_only", "That game is only for its Pack's members.");
-  if (liveMapOf(room) && !canPlayLiveMaps(client)) {
+  if (!canPlayRoomMap(room, client)) {
     return error(client, "map_update", "That game is on a new live map. Update i-Pet Cyber Store 2096 to join it.");
   }
   if (client.room) leaveRoom(client);
@@ -559,7 +570,7 @@ const handlers = {
     if (!code) return error(c, "busy", "Couldn't make a room code. Try again.");
     const room = { code, host: c.id, players: [], started: false, settings: { ...DEFAULT_SETTINGS }, history: [], banned: new Set(), created: Date.now() };
     applySettings(room, m.settings || {});
-    if (liveMapOf(room) && !canPlayLiveMaps(c)) room.settings.level = DEFAULT_SETTINGS.level;
+    if (!canPlayRoomMap(room, c)) room.settings.level = DEFAULT_SETTINGS.level;
     if (m.settings && m.settings.pack_only) {
       room.pack = social.packRoomFor(c);
       if (!room.pack) return error(c, "no_pack", "Join a Pack first to make a Pack-only game.");
@@ -635,7 +646,7 @@ const handlers = {
     applySettings(room, m.settings || {});
     if (room.pack) room.settings.specials = false;
     if (room.settings.level !== previousLevel && liveMapOf(room)) {
-      const old = room.players.map((id) => clients.get(id)).filter((p) => p && !canPlayLiveMaps(p));
+      const old = room.players.map((id) => clients.get(id)).filter((p) => p && !canPlayRoomMap(room, p));
       if (old.length) {
         room.settings.level = previousLevel;
         error(c, "map_update", `${old.map((p) => p.tag).join(", ")} must update the game to play live maps.`);
