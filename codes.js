@@ -63,7 +63,7 @@ function createCodes({ store, send, error, log, playerOf, creditAccount = null }
     let item = typeof r.item === "string" ? r.item : "";
     if (!/^(random:(common|rare|legendary)|[a-z]{2,12})?$/.test(item)) item = "";
     let hat = typeof r.hat === "string" ? r.hat : "";
-    if (!/^[a-z]{0,12}$/.test(hat)) hat = "";
+    if (!/^([a-z0-9][a-z0-9_-]{0,39})?$/.test(hat)) hat = "";   // built-in or Live Asset Studio id
     const note = typeof r.note === "string" ? r.note.replace(/[^\w .,!?'-]/g, "").slice(0, 40) : "";
     const vend = Math.max(0, Math.min(10, Math.floor(Number(r.vend) || 0)));   // one-use vending passes
     return { bolts, item, hat, note, vend };

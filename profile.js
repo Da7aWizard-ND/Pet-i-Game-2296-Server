@@ -38,6 +38,18 @@ const WARDROBE = Object.freeze({
   backpack: "back", cape: "back", wings: "back", jetpack: "back",
 });
 const WARDROBE_IDS = Object.freeze(Object.keys(WARDROBE));
+
+// Live Wardrobe items from the Live Asset Studio (catalog.js sets this at start-up):
+// id -> {slot, price, buyable} for published and retired items, else null.
+let liveWardrobe = null;
+function setLiveWardrobe(fn) { liveWardrobe = typeof fn === "function" ? fn : null; }
+function liveWardrobeItem(id) { return liveWardrobe && typeof id === "string" ? liveWardrobe(id) : null; }
+function wardrobeSlot(id) {
+  if (typeof id !== "string") return "";
+  if (has(WARDROBE, id)) return WARDROBE[id];
+  const live = liveWardrobeItem(id);
+  return live ? live.slot : "";
+}
 const SLOTS = Object.freeze(["hat", "glasses", "collar", "back"]);
 
 // Version-1 keys that have no section of their own: kept whole in `extra`.
@@ -160,7 +172,7 @@ function cleanWardrobe(v, report) {
   if (Array.isArray(v.owned_wardrobe)) {
     const owned = [];
     for (const id of v.owned_wardrobe) {
-      if (typeof id === "string" && has(WARDROBE, id)) { if (!owned.includes(id)) owned.push(id); }
+      if (wardrobeSlot(id)) { if (!owned.includes(id)) owned.push(id); }
       else report.dropped.push(`owned_wardrobe.${String(id).slice(0, 32)}`);
     }
     out.owned_wardrobe = owned;
@@ -170,7 +182,7 @@ function cleanWardrobe(v, report) {
     for (const slot of SLOTS) {
       const id = v.equipped_outfit[slot];
       if (id === undefined || id === null) continue;
-      if (id === "" || (typeof id === "string" && WARDROBE[id] === slot)) fit[slot] = id;
+      if (id === "" || wardrobeSlot(id) === slot) fit[slot] = id;
       else report.dropped.push(`equipped_outfit.${slot}`);
     }
     out.equipped_outfit = fit;
@@ -361,5 +373,6 @@ function normalizeStored(p) {
 
 module.exports = {
   PROFILE_VERSION, SPECIAL_IDS, WARDROBE, WARDROBE_IDS, SLOTS, MAX_ITEM, MAX_BOLTS,
+  setLiveWardrobe, liveWardrobeItem, wardrobeSlot,
   emptyProfile, cleanIncoming, mergeProfile, isEmptyProfile, hasProgress, fromLegacy, toLegacy, normalizeStored,
 };

@@ -39,6 +39,7 @@ const LIMITS = {
 const TEXT_PATTERN = /^[^\u0000-\u001f\u007f<>]*$/;
 const MULTILINE_PATTERN = /^[^\u0000-\u0009\u000b-\u001f\u007f<>]*$/;   // also allows line breaks
 const NODE_NAME = /^[A-Za-z0-9_-]{1,40}$/;
+const LIVE_ID = /^[a-z0-9][a-z0-9_-]{0,39}$/;   // a Live Asset Studio prop (catalog.js)
 
 class MapError extends Error {}
 const bad = (where, what) => { throw new MapError(`${where}: ${what}`); };
@@ -181,6 +182,7 @@ function cleanMap(input, idFromUrl) {
   out.props = c.list(input.props, "props", "props").map((p, i) => {
     const where = `prop ${i + 1}`;
     c.obj(p, where);
+    if (p.live !== undefined && p.live !== "" && (typeof p.live !== "string" || !LIVE_ID.test(p.live))) bad(`${where} live prop`, "is not a prop id");
     if (p.name !== undefined && !NODE_NAME.test(p.name)) bad(`${where} name`, "uses letters, digits, _ and - (1-40)");
     const kind = c.int(p.kind, `${where} kind`, 0, CATALOG.kinds.length - 1);
     return {
@@ -191,6 +193,7 @@ function cleanMap(input, idFromUrl) {
       skin: c.oneOf(p.skin, `${where} skin`, CATALOG.skins, { blank: true }),
       squeeze: c.num(p.squeeze ?? 0, `${where} squeeze`, 0, 400),
       name: p.name || `Prop${i + 1}`,
+      ...(p.live ? { live: p.live } : {}),   // only when set, so older maps keep the same version
     };
   });
   out.gaps = c.list(input.gaps, "squeeze gaps", "gaps").map((g, i) => {
@@ -267,7 +270,14 @@ function loadTemplates(dir = TEMPLATE_DIR) {
   return out;
 }
 
-function createMaps({ store, log = () => {}, templateDir = TEMPLATE_DIR }) {
+function createMaps({ store, log = () => {}, templateDir = TEMPLATE_DIR, liveProps = () => [] }) {
+  // Every live prop a map uses must be an approved (published or retired) Studio prop.
+  function missingLiveProp(map) {
+    const known = new Set(liveProps().map((p) => p.id));
+    const missing = (map.props || []).find((p) => p.live && !known.has(p.live));
+    return missing ? `Prop "${missing.name}" uses live prop "${missing.live}", which isn't approved in the Studio.` : "";
+  }
+
   const templates = loadTemplates(templateDir);
 
   function summary(rec) {
@@ -280,7 +290,7 @@ function createMaps({ store, log = () => {}, templateDir = TEMPLATE_DIR }) {
   }
 
   return {
-    catalog: () => ({ ...CATALOG, builtin: BUILTIN, limits: LIMITS }),
+    catalog: () => ({ ...CATALOG, builtin: BUILTIN, limits: LIMITS, live_props: liveProps() }),
     templates: () => [...templates.values()].map((m) => ({ id: m.id, name: m.name })),
     template: (id) => templates.get(id) || null,
     list: () => [...store.maps.values()].map(summary).sort((a, b) => a.name.localeCompare(b.name)),
@@ -304,6 +314,8 @@ function createMaps({ store, log = () => {}, templateDir = TEMPLATE_DIR }) {
         if (e instanceof MapError) return { ok: false, message: e.message };
         throw e;
       }
+      const missing = missingLiveProp(draft);
+      if (missing) return { ok: false, message: missing };
       const old = store.maps.get(id);
       if (!old && store.maps.size >= MAX_MAPS) return { ok: false, message: `There can be at most ${MAX_MAPS} maps.` };
       const rec = { ...(old || { id, created: Date.now(), published: null, version: "" }), draft,
@@ -323,6 +335,8 @@ function createMaps({ store, log = () => {}, templateDir = TEMPLATE_DIR }) {
     async publish(id, who, on = true) {
       const old = store.maps.get(id);
       if (!old) return { ok: false, message: "That map doesn't exist." };
+      const missing = on ? missingLiveProp(old.draft) : "";
+      if (missing) return { ok: false, status: 400, message: missing };
       const rec = on
         ? { ...old, published: old.draft, version: versionOf(old.draft), publishedAt: Date.now() }
         : { ...old, published: null, version: "", publishedAt: 0 };

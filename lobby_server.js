@@ -30,6 +30,8 @@ const { createUpdates } = require("./updates");
 const { createSprites, ID_PATTERN: SPRITE_ID_PATTERN } = require("./sprites");
 const { createMaps, ID_PATTERN: MAP_ID_PATTERN, BUILTIN: BUILTIN_LEVELS } = require("./maps");
 const { createProfileViews, PID_PATTERN } = require("./profile_views");
+const { createCatalog, ID_PATTERN: CATALOG_ID_PATTERN } = require("./catalog");
+const { setLiveWardrobe } = require("./profile");
 
 const PROTOCOL = 2;              // bump when the message format changes (old games get "please update")
 const PORT = parseInt(process.env.PORT || "8080", 10);
@@ -66,6 +68,7 @@ const ACCOUNT_COOKIE = "peti_session";
 const ACCOUNT_BODY_LIMIT = 8 * 1024;
 const SPRITE_BODY_LIMIT = 3 * 1024 * 1024 + 64 * 1024;   // a 2 MB PNG as base64 plus the frame list
 const MAP_BODY_LIMIT = 768 * 1024;                          // a big map file
+const CATALOG_BODY_LIMIT = 400 * 1024;                      // a 250 KB PNG as base64 plus the settings
 const ACCOUNT_SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
 
 // Match settings the host may change, with what's allowed.
@@ -351,6 +354,7 @@ let accounts = null;
 let sprites = null;
 let maps = null;
 let profileViews = null;
+let catalog = null;
 
 // ------------------------------------------------------------------ helpers --
 
@@ -390,6 +394,11 @@ function liveMapOf(room) {
 
 function canPlayLiveMaps(c) {
   return Array.isArray(c.caps) && c.caps.includes("maps1");
+}
+
+// Live Asset Studio items (catalog.js) for games that can show them ("assets1").
+function canUseLiveAssets(c) {
+  return Array.isArray(c.caps) && c.caps.includes("assets1");
 }
 
 function mapKey(room) {
@@ -528,7 +537,7 @@ const handlers = {
     c.tag = uniqueTag(base, m.num);
     c.species = Number.isInteger(m.species) ? m.species : 0;
     c.version = String(m.version || "").slice(0, 20);
-    c.hat = typeof m.hat === "string" ? m.hat.replace(/[^a-z]/g, "").slice(0, 20) : "";
+    c.hat = typeof m.hat === "string" ? m.hat.replace(/[^a-z0-9_-]/g, "").slice(0, 40) : "";   // live items have _ and digits
     c.caps = Array.isArray(m.caps) ? m.caps.filter((x) => typeof x === "string").slice(0, 10).map((x) => x.slice(0, 20)) : [];
     c.haveMap = false;
     c.hello = true;
@@ -540,7 +549,8 @@ const handlers = {
       account: account ? { email: account.email, admin: Boolean(account.admin) } : null, account_profile: account ? account.profile : null,
       account_profile_revision: account ? account.profileRevision : 0,
       profile_api: 3,          // 2: profile_get / profile_save; 3: + the server wallet (economy.js)
-      maps: maps && canPlayLiveMaps(c) ? maps.published() : [] });
+      maps: maps && canPlayLiveMaps(c) ? maps.published() : [],
+      ...(catalog && canUseLiveAssets(c) ? { catalog_rev: catalog.revision() } : {}) });
   },
 
   create(c, m) {
@@ -954,7 +964,7 @@ async function handleMapApi(req, res, pathname) {
     if (!sameOriginRequest(req)) return originMismatch(res, req);
     const result = await maps.publish(id, who, parts[1] === "publish");
     if (result.ok && parts[1] === "publish") broadcastMaps();
-    return result.ok ? jsonResponse(res, 200, { map: result.map }) : accountApiError(res, 404, result.message);
+    return result.ok ? jsonResponse(res, 200, { map: result.map }) : accountApiError(res, result.status || 404, result.message);
   }
   if (req.method === "GET") {
     const map = maps.get(id);
@@ -997,6 +1007,96 @@ function handlePublicMaps(req, res, requestPath) {
   return jsonResponse(res, 200, live);
 }
 
+// ------------------------------------------------------ Live Asset Studio --
+// /api/admin/catalog                       GET all items (draft, published, retired) + revision
+// /api/admin/catalog/draft                 POST save a draft {id, category, name, config, image?}
+// /api/admin/catalog/<id>/approve          POST draft -> published (catalog_rev + 1, games told)
+// /api/admin/catalog/<id>/retire           POST published -> retired (catalog_rev + 1, games told)
+// /api/admin/catalog/<id>/discard          POST throw away a pending draft
+// /api/admin/catalog/png/<sha256>.png      GET any picture, drafts too
+// Only a signed-in admin account (ADMIN_ACCOUNT_IDS) may use them.
+// Public, for the game: /api/catalog/delta?since=<rev>, /api/catalog/item/<id>,
+// /api/catalog/png/<sha256>.png (published and retired pictures only, cached forever).
+
+function sendPng(res, req, png, immutable) {
+  res.writeHead(200, {
+    "content-type": "image/png", "content-length": png.length, "x-content-type-options": "nosniff",
+    "cache-control": immutable ? "public, max-age=31536000, immutable" : "no-store",
+  });
+  res.end(req.method === "HEAD" ? undefined : png);
+}
+
+async function handleCatalogAdminApi(req, res, pathname) {
+  if (!accounts || !catalog) return accountApiError(res, 503, "The Live Asset Studio is unavailable.");
+  const session = accounts.accountForSession(cookieValue(req, ACCOUNT_COOKIE), requestIsSecure(req));
+  if (!session) return accountApiError(res, 401, "Sign in with an admin account.");
+  if (!session.admin) return accountApiError(res, 403, "This account is not an admin account.");
+  const parts = pathname.slice("/api/admin/catalog".length).split("/").filter(Boolean);
+  const who = session.email;
+
+  if (parts.length === 0) {
+    if (req.method !== "GET") return accountApiError(res, 405, "Use GET.");
+    return jsonResponse(res, 200, catalog.list());
+  }
+  if (parts[0] === "png" && parts.length === 2) {
+    if (req.method !== "GET" && req.method !== "HEAD") return accountApiError(res, 405, "Use GET.");
+    const png = catalog.png(parts[1].replace(/\.png$/, ""), { admin: true });
+    return png ? sendPng(res, req, png, false) : accountApiError(res, 404, "No picture with that id.");
+  }
+  if (req.method !== "POST") return accountApiError(res, 405, "Use POST.");
+  if (!sameOriginRequest(req)) return originMismatch(res, req);
+  let result;
+  if (parts[0] === "draft" && parts.length === 1) {
+    let body;
+    try {
+      body = await readJsonBody(req, CATALOG_BODY_LIMIT);
+    } catch (e) {
+      return accountApiError(res, e.statusCode || 400,
+        e.statusCode === 413 ? "The picture is too big (250 KB at most)." : "Send a valid JSON request.");
+    }
+    result = await catalog.saveDraft(body, who);
+    return result.ok ? jsonResponse(res, 200, { item: result.item }) : accountApiError(res, result.status, result.message);
+  }
+  const action = parts[1];
+  if (parts.length !== 2 || !CATALOG_ID_PATTERN.test(parts[0]) || !["approve", "retire", "discard"].includes(action)) {
+    return accountApiError(res, 404, "Not found.");
+  }
+  result = await catalog[action](parts[0], who);
+  if (!result.ok) return accountApiError(res, result.status, result.message);
+  if (action !== "discard") broadcastCatalog();
+  return jsonResponse(res, 200, { item: result.item, revision: catalog.revision() });
+}
+
+// Tells connected games the catalog changed; they fetch the delta themselves.
+function broadcastCatalog() {
+  const msg = { t: "catalog_bump", revision: catalog.revision() };
+  for (const c of clients.values()) {
+    if (c.hello && canUseLiveAssets(c)) send(c, msg);
+  }
+}
+
+function handlePublicCatalog(req, res, requestPath, query) {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    res.writeHead(405, { allow: "GET, HEAD" });
+    res.end();
+    return;
+  }
+  if (!catalog) return jsonResponse(res, 503, { error: "The catalog is unavailable." });
+  if (requestPath === "/api/catalog/delta") {
+    const since = /^\d{1,9}$/.test(query.get("since") || "") ? Number(query.get("since")) : 0;
+    return jsonResponse(res, 200, catalog.delta(since));
+  }
+  let match = /^\/api\/catalog\/item\/([a-z0-9][a-z0-9_-]{0,39})$/.exec(requestPath);
+  if (match) {
+    const item = catalog.item(match[1]);
+    return item ? jsonResponse(res, 200, { item }) : jsonResponse(res, 404, { error: "No item with that id." });
+  }
+  match = /^\/api\/catalog\/png\/([a-f0-9]{64})\.png$/.exec(requestPath);
+  const png = match ? catalog.png(match[1]) : null;
+  if (!png) return jsonResponse(res, 404, { error: "Not found." });
+  return sendPng(res, req, png, true);
+}
+
 // ------------------------------------------------------------------ server --
 
 const server = http.createServer((req, res) => {
@@ -1028,6 +1128,18 @@ const server = http.createServer((req, res) => {
       if (!res.headersSent) accountApiError(res, 500, "The request could not be completed. Please try again.");
       else res.destroy();
     });
+    return;
+  }
+  if (requestPath && (requestPath === "/api/admin/catalog" || requestPath.startsWith("/api/admin/catalog/"))) {
+    handleCatalogAdminApi(req, res, requestPath).catch((e) => {
+      log("catalog admin HTTP handler error:", e && e.message ? e.message : "unknown_error");
+      if (!res.headersSent) accountApiError(res, 500, "The request could not be completed. Please try again.");
+      else res.destroy();
+    });
+    return;
+  }
+  if (requestPath && requestPath.startsWith("/api/catalog/")) {
+    handlePublicCatalog(req, res, requestPath, new URL(req.url, "http://localhost").searchParams);
     return;
   }
   if (requestPath && (requestPath === "/api/admin/sprites" || requestPath.startsWith("/api/admin/sprites/"))) {
@@ -1177,6 +1289,9 @@ setInterval(() => {
 
 async function main() {
   await store.open();
+  // Live Asset Studio items; profiles and the wallet ask it about live Wardrobe items.
+  catalog = createCatalog({ store, log });
+  setLiveWardrobe(catalog.wardrobe);
   // Pack gifts and rewards pay through the account wallet (accounts is made below).
   social = createSocial({ store, clients, send, error, log, cleanText, cleanTag, wallet: {
     pay: (c, bolts, toTag) => (accounts ? accounts.wallet.pay(c, bolts, toTag) : null),
@@ -1203,7 +1318,7 @@ async function main() {
   });
   Object.assign(handlers, accounts.handlers);
   sprites = createSprites({ store, log });
-  maps = createMaps({ store, log });
+  maps = createMaps({ store, log, liveProps: () => catalog.props() });
   profileViews = createProfileViews({
     store, social,
     adminIds: new Set(String(process.env.ADMIN_ACCOUNT_IDS || "").split(/[\s,]+/).map((x) => x.toLowerCase()).filter(Boolean)),

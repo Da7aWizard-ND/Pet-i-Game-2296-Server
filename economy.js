@@ -176,8 +176,9 @@ function createEconomy({ config = null, log = () => {}, now = () => Date.now(), 
     const vend = Math.max(0, Math.min(10, Math.trunc(Number(r.vend) || 0)));
     let hat = "";
     let hatBolts = 0;
-    if (typeof r.hat === "string" && WARDROBE_PRICES[r.hat]) {
-      if (prof.wardrobe.owned_wardrobe.includes(r.hat)) hatBolts = WARDROBE_PRICES[r.hat];
+    const live = typeof r.hat === "string" && !WARDROBE_PRICES[r.hat] ? P.liveWardrobeItem(r.hat) : null;
+    if (typeof r.hat === "string" && (WARDROBE_PRICES[r.hat] || live)) {
+      if (prof.wardrobe.owned_wardrobe.includes(r.hat)) hatBolts = WARDROBE_PRICES[r.hat] || (live ? live.price : 0);
       else { hat = r.hat; prof.wardrobe.owned_wardrobe.push(hat); }
     }
     bolts += hatBolts;
@@ -188,8 +189,13 @@ function createEconomy({ config = null, log = () => {}, now = () => Date.now(), 
   // --------------------------------------------------------- purchases --
 
   function wardrobeBuy(account, id) {
-    const price = WARDROBE_PRICES[id];
-    if (typeof id !== "string" || !price) return { ok: false, why: "bad" };
+    if (typeof id !== "string") return { ok: false, why: "bad" };
+    let price = WARDROBE_PRICES[id];
+    if (!price) {
+      const live = P.liveWardrobeItem(id);       // Live Asset Studio item
+      if (!live || !live.buyable) return { ok: false, why: "bad" };
+      price = live.price;
+    }
     const prof = profileOf(account);
     if (prof.wardrobe.owned_wardrobe.includes(id)) return { ok: false, why: "owned", ...wallet(account) };
     const r = apply(account, -price, `wardrobe:${id}`);
