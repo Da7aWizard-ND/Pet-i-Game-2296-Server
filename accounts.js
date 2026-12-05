@@ -152,6 +152,9 @@ function createAccounts({
   const sessionIndex = new Map();
   const limits = new Map();
   const ADMIN_USER_PAGE_SIZE = 25;
+  const ADMIN_LOG_MAX = 50;          // admin edits kept per account (account.adminLog)
+  const ADMIN_LOG_CHANGES = 120;     // changed fields kept per edit
+  const ADMIN_NOTE_MAX = 120;
   for (const [key, account] of store.accounts) {
     for (const session of account.sessions || []) sessionIndex.set(session.hash, key);
     // Saved before profile version 2: convert once (the old fields are kept in `extra`).
@@ -1008,8 +1011,11 @@ function createAccounts({
     const previousUpdatedAt = found.account.profileUpdatedAt;
     const previousRevision = found.account.profileRevision;
     // Fields the admin page doesn't show (name, nickname) stay as they are.
+    const previousAdminLog = found.account.adminLog;
+    const profileBefore = structuredClone(P.normalizeStored(found.account.profile));
     const walletBefore = economy.wallet(found.account);
     found.account.profile = P.mergeProfile(found.account.profile, P.fromLegacy(profile));
+    auditAdmin(found.account, c, profileChanges(profileBefore, found.account.profile), "JSON edit");
     const walletAfter = economy.wallet(found.account);
     economy.record(found.account, "admin_edit", walletAfter.bolts - walletBefore.bolts, walletAfter.vending_passes - walletBefore.vending_passes);
     found.account.profile.progress.updated_at = Date.now();
@@ -1022,25 +1028,199 @@ function createAccounts({
       else found.account.profileUpdatedAt = previousUpdatedAt;
       if (previousRevision === undefined) delete found.account.profileRevision;
       else found.account.profileRevision = previousRevision;
+      if (previousAdminLog === undefined) delete found.account.adminLog;
+      else found.account.adminLog = previousAdminLog;
       store.touchAccount(found.account);
       return error(c, "admin_user_storage", "The profile could not be saved. Please try again.");
     }
+    pushAdminProfile(found.key, found.account);
+    log(`admin ${c.tag} updated profile for player ${found.account.pid}`);
+    send(c, { t: "admin_users", action: "updated", user: adminUserView(found.account, true) });
+  }
+
+  // ---------------------------------------------- admin profile editor --
+  // website/admin/profiles.html edits one player's identity, wallet, special
+  // items, Wardrobe and badges here. Every change is checked like a game save,
+  // bolts and passes go through the wallet ledger ("admin_edit"), and each edit
+  // is written to the account's admin log (who, when, what changed, note).
+
+  // Tell every game signed in to this account that the server profile changed.
+  function pushAdminProfile(key, account) {
     for (const client of clients.values()) {
-      if (client.account !== found.key) continue;
+      if (client.account !== key) continue;
       if (speaksProfile2(client)) {
         send(client, {
-          t: "profile", reason: "admin", profile: found.account.profile,
-          profile_revision: found.account.profileRevision, is_new: false,
+          t: "profile", reason: "admin", profile: account.profile,
+          profile_revision: account.profileRevision, is_new: false,
         });
       } else {
         send(client, {
           t: "account", event: "profile_admin_updated",
-          profile: legacyProfile(found.account), profile_revision: found.account.profileRevision,
+          profile: legacyProfile(account), profile_revision: account.profileRevision,
         });
       }
     }
-    log(`admin ${c.tag} updated profile for player ${found.account.pid}`);
-    send(c, { t: "admin_users", action: "updated", user: adminUserView(found.account, true) });
+  }
+
+  // What an edit changed, as [{field, from, to}] (at most ADMIN_LOG_CHANGES).
+  function profileChanges(before, after) {
+    const out = [];
+    const add = (field, from, to) => { if (from !== to) out.push({ field, from, to }); };
+    for (const k of ["display_name", "selected_pet", "pet_nickname"]) add(`identity.${k}`, before.identity[k], after.identity[k]);
+    for (const k of ["bolts", "vending_passes", "bonus_challenge_expiry"]) add(`wallet.${k}`, before.wallet[k], after.wallet[k]);
+    for (const id of P.SPECIAL_IDS) add(`items.${id}`, before.items.special_items[id] || 0, after.items.special_items[id] || 0);
+    add("items.equipped", before.items.equipped_special, after.items.equipped_special);
+    const ownedBefore = new Set(before.wardrobe.owned_wardrobe), ownedAfter = new Set(after.wardrobe.owned_wardrobe);
+    for (const id of new Set([...ownedBefore, ...ownedAfter])) add(`wardrobe.${id}`, ownedBefore.has(id), ownedAfter.has(id));
+    for (const slot of P.SLOTS) add(`outfit.${slot}`, before.wardrobe.equipped_outfit[slot], after.wardrobe.equipped_outfit[slot]);
+    const bb = before.progress.badges, ab = after.progress.badges;
+    for (const id of new Set([...Object.keys(bb), ...Object.keys(ab)])) add(`badge.${id}`, bb[id] ?? null, ab[id] ?? null);
+    if (JSON.stringify(before.progress.lifetime_stats) !== JSON.stringify(after.progress.lifetime_stats)) add("lifetime_stats", "old", "edited");
+    if (JSON.stringify(before.extra) !== JSON.stringify(after.extra)) add("extra", "old", "edited");
+    return out.slice(0, ADMIN_LOG_CHANGES);
+  }
+
+  function auditAdmin(account, c, changes, note = "") {
+    if (!changes.length) return;
+    const entry = {
+      at: Date.now(), by: String(c.tag || "admin").slice(0, 120), by_pid: String(c.pid || ""),
+      note: String(note || "").slice(0, ADMIN_NOTE_MAX), changes,
+    };
+    account.adminLog = (Array.isArray(account.adminLog) ? account.adminLog : []).concat([entry]).slice(-ADMIN_LOG_MAX);
+  }
+
+  function accountByPid(pid) {
+    for (const [key, account] of store.accounts) if (account.pid === pid) return { key, account };
+    return null;
+  }
+
+  const isPlainObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+  const wholeIn = (v, min, max) => Number.isSafeInteger(v) && v >= min && v <= max;
+
+  // m: {pid, revision, note?, changes: {identity?, wallet?, special_items?, equipped_special?,
+  //     owned_wardrobe?, equipped_outfit?, badges?}}. Lists and maps are sent whole,
+  //     except special_items, which only needs the counts that change.
+  async function adminProfileEdit(c, m) {
+    if (!requireAdmin(c)) return;
+    const pid = typeof m.pid === "string" ? m.pid.toLowerCase() : "";
+    if (!/^[a-f0-9]{24}$/.test(pid)) return error(c, "admin_profile_input", "Choose a player first.");
+    const found = accountByPid(pid);
+    if (!found) return error(c, "admin_profile_missing", "This player has no account, so there's no server profile to edit.");
+    const { key, account } = found;
+    const revision = getProfileRevision(account);
+    if (m.revision !== revision) {
+      return error(c, "admin_profile_stale", "This profile changed since you opened it (the player may have just played). Reload it and make your changes again.");
+    }
+    const ch = m.changes;
+    if (!isPlainObject(ch)) return error(c, "admin_profile_input", "Nothing to change.");
+    const current = P.normalizeStored(account.profile);
+    const partial = { version: P.PROFILE_VERSION };
+    const bad = (text) => error(c, "admin_profile_input", text);
+
+    if (ch.identity !== undefined) {
+      if (!isPlainObject(ch.identity)) return bad("The pet details are invalid.");
+      const id = {};
+      if (ch.identity.display_name !== undefined) {
+        if (typeof ch.identity.display_name !== "string" || ch.identity.display_name.length > 24) return bad("Display names are 24 characters at most.");
+        id.display_name = ch.identity.display_name;
+      }
+      if (ch.identity.pet_nickname !== undefined) {
+        if (typeof ch.identity.pet_nickname !== "string" || ch.identity.pet_nickname.length > 16) return bad("Pet nicknames are 16 characters at most.");
+        id.pet_nickname = ch.identity.pet_nickname;
+      }
+      if (ch.identity.selected_pet !== undefined) {
+        if (!wholeIn(ch.identity.selected_pet, 0, 15)) return bad("Choose one of the 16 pets.");
+        id.selected_pet = ch.identity.selected_pet;
+      }
+      partial.identity = id;
+    }
+    if (ch.wallet !== undefined) {
+      if (!isPlainObject(ch.wallet)) return bad("The wallet is invalid.");
+      const w = {};
+      if (ch.wallet.bolts !== undefined) {
+        if (!wholeIn(ch.wallet.bolts, 0, P.MAX_BOLTS)) return bad(`Bolts must be a whole number from 0 to ${P.MAX_BOLTS.toLocaleString("en")}.`);
+        w.bolts = ch.wallet.bolts;
+      }
+      if (ch.wallet.vending_passes !== undefined) {
+        if (!wholeIn(ch.wallet.vending_passes, 0, 99)) return bad("Vending passes must be a whole number from 0 to 99.");
+        w.vending_passes = ch.wallet.vending_passes;
+      }
+      partial.wallet = w;
+    }
+    if (ch.special_items !== undefined || ch.equipped_special !== undefined) {
+      const items = {};
+      if (ch.special_items !== undefined) {
+        if (!isPlainObject(ch.special_items)) return bad("The special items are invalid.");
+        const counts = { ...current.items.special_items };
+        for (const [id, n] of Object.entries(ch.special_items)) {
+          if (!P.SPECIAL_IDS.includes(id)) return bad(`"${String(id).slice(0, 32)}" isn't a special item.`);
+          if (!wholeIn(n, 0, P.MAX_ITEM)) return bad(`Special items go from 0 to ${P.MAX_ITEM} of each.`);
+          counts[id] = n;
+        }
+        items.special_items = counts;
+      }
+      if (ch.equipped_special !== undefined) {
+        if (ch.equipped_special !== "" && !P.SPECIAL_IDS.includes(ch.equipped_special)) return bad("That equipped item isn't a special item.");
+        items.equipped_special = ch.equipped_special;
+      }
+      partial.items = items;
+    }
+    if (ch.owned_wardrobe !== undefined || ch.equipped_outfit !== undefined) {
+      const ward = {};
+      if (ch.owned_wardrobe !== undefined) {
+        if (!Array.isArray(ch.owned_wardrobe) || ch.owned_wardrobe.length > 400) return bad("The Wardrobe list is invalid.");
+        const unknown = ch.owned_wardrobe.find((id) => !P.wardrobeSlot(id));
+        if (unknown !== undefined) return bad(`"${String(unknown).slice(0, 32)}" isn't a Wardrobe item.`);
+        ward.owned_wardrobe = ch.owned_wardrobe;
+      }
+      if (ch.equipped_outfit !== undefined) {
+        if (!isPlainObject(ch.equipped_outfit)) return bad("The outfit is invalid.");
+        for (const [slot, id] of Object.entries(ch.equipped_outfit)) {
+          if (!P.SLOTS.includes(slot) || (id !== "" && P.wardrobeSlot(id) !== slot)) return bad(`That ${String(slot).slice(0, 16)} doesn't fit that slot.`);
+        }
+        ward.equipped_outfit = ch.equipped_outfit;
+      }
+      partial.wardrobe = ward;
+    }
+    if (ch.badges !== undefined) {
+      if (!isPlainObject(ch.badges) || Object.keys(ch.badges).length > 200) return bad("The badges are invalid.");
+      for (const [id, date] of Object.entries(ch.badges)) {
+        if (!/^[a-z0-9_-]{1,32}$/.test(id)) return bad(`"${String(id).slice(0, 32)}" isn't a badge id.`);
+        if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return bad("Badge dates look like 2026-12-05.");
+      }
+      partial.progress = { badges: ch.badges };
+    }
+    const report = { dropped: [] };
+    const clean = P.cleanIncoming(partial, report);
+    if (!clean || report.dropped.length) return bad("Some of those changes aren't valid.");
+
+    const note = typeof m.note === "string" ? m.note.replace(/[\u0000-\u001f\u007f<>]/g, "").trim().slice(0, ADMIN_NOTE_MAX) : "";
+    const snap = walletSnapshot(account);
+    const previous = { updatedAt: account.profileUpdatedAt, revision: account.profileRevision, adminLog: account.adminLog };
+    const walletBefore = economy.wallet(account);
+    const after = P.mergeProfile(account.profile, clean);
+    const changes = profileChanges(current, after);
+    if (!changes.length) return send(c, { t: "admin_profile", action: "unchanged", pid, revision });
+    account.profile = after;
+    const walletAfter = economy.wallet(account);
+    economy.record(account, "admin_edit", walletAfter.bolts - walletBefore.bolts, walletAfter.vending_passes - walletBefore.vending_passes);
+    auditAdmin(account, c, changes, note);
+    account.profile.progress.updated_at = Date.now();
+    account.profileUpdatedAt = Date.now();
+    account.profileRevision = revision + 1;
+    store.touchAccount(account);
+    if (!await store.flush()) {
+      restoreWallet(account, snap);
+      for (const [k, v] of [["profileUpdatedAt", previous.updatedAt], ["profileRevision", previous.revision], ["adminLog", previous.adminLog]]) {
+        if (v === undefined) delete account[k]; else account[k] = v;
+      }
+      store.touchAccount(account);
+      return error(c, "admin_profile_storage", "The profile could not be saved. Nothing was changed. Please try again.");
+    }
+    pushAdminProfile(key, account);
+    pushWallet(key, account, "admin");
+    log(`admin ${c.tag} edited profile ${pid}: ${changes.map((x) => x.field).join(", ").slice(0, 300)}${note ? ` (note: ${note})` : ""}`);
+    send(c, { t: "admin_profile", action: "updated", pid, revision: account.profileRevision, changes });
   }
 
   async function adminUserSuspend(c, m) {
@@ -1225,6 +1405,7 @@ function createAccounts({
     admin_user_suspend: adminUserSuspend,
     admin_user_set_admin: adminUserSetAdmin,
     admin_user_delete: adminUserDelete,
+    admin_profile_edit: adminProfileEdit,
   };
 
   return {

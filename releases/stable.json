@@ -1,0 +1,16 @@
+{
+  "channel": "stable",
+  "version": "1.15.0",
+  "min_version": "1.12.0",
+  "url": "/releases/iPetSetup-1.15.0.exe",
+  "sha256": "402d0175ea867d26919c36618b71a26de9a39f224beb1ecc5c9522674d77478e",
+  "size": 37532600,
+  "notes": "1.15.0 beta: new Wardrobe items can now arrive in the shop between game updates (a note tells you when), other players' new items appear on their pets as soon as they download, updates now only come from the official server, and the game files are leaner.",
+  "mandatory": false,
+  "published": "2026-12-04T14:40:51.781Z",
+  "android": {
+    "url": "/releases/i-Pet-Cyber-Store-2096-1.15.0-beta.apk",
+    "sha256": "34f5b43b2a6a55553202240299d0ab2ff5097a464c5a19a6be7dbb4726f9f46e",
+    "size": 61095882
+  }
+}

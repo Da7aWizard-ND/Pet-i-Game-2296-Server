@@ -71,6 +71,22 @@ summary{cursor:pointer;font-weight:600}
 pre{font:12px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--soft);margin:8px 0 0}
 .gate{max-width:420px;margin:60px auto;background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:24px}
 .gate p{color:var(--soft)}
+.edit input[type=number]{width:72px;text-align:right;font-variant-numeric:tabular-nums}
+.edit select{font:14px Fredoka,sans-serif;background:var(--ink2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:100%}
+.edit .row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;font-size:13px;margin-bottom:4px}
+.edit .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:2px 10px;font-size:13px;margin:0 0 8px}
+.edit .checks label{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:13px;margin:0;cursor:pointer}
+.edit .checks input{width:auto}
+.edit .badge-row{display:grid;grid-template-columns:1fr 150px;align-items:center;gap:6px 10px;font-size:13px;margin-bottom:4px}
+.edit .badge-row label{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:13px;margin:0;cursor:pointer}
+.edit .badge-row input[type=checkbox]{width:auto}
+.edit .diff{font-size:12px;color:var(--gold);min-height:16px}
+.savebar{position:sticky;bottom:0;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;background:var(--bg);border-top:2px solid var(--line);padding:12px 0 4px;margin-top:14px}
+.savebar .field{flex:1;min-width:220px;margin:0}
+.audit{font-size:13px;margin:0;padding:0;list-style:none}
+.audit li{border-bottom:1px solid rgba(75,45,120,.45);padding:6px 0}
+.audit small{color:var(--soft)}
+button.warn{background:var(--gold);color:var(--ink2)}
 [hidden]{display:none!important}
 @media (max-width:760px){main{grid-template-columns:1fr}aside{max-height:45vh;border-right:0;border-bottom:1px solid var(--line)}}
 </style>
@@ -111,7 +127,7 @@ pre{font:12px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-
   </aside>
 
   <section class="detail" id="detail">
-    <div class="empty" id="empty">Search for a player on the left, then pick one to see their wallet, pet, special items, wardrobe and stats.<br><br>This page only reads profiles; it can't change them.</div>
+    <div class="empty" id="empty">Search for a player on the left, then pick one to see their wallet, pet, special items, wardrobe and stats.<br><br>Players with an account can be edited: press <b>Edit profile</b> to change their pet, wallet, special items, Wardrobe and badges. Every change is checked by the server and written to the player's admin log.</div>
     <div id="view" hidden></div>
   </section>
 </main>
@@ -132,7 +148,7 @@ const BADGES = {first:"First Night",regular:"Night Shift Regular",rescuer:"Rescu
   tidy:"Clean Machine",dreams:"Sweet Dreams",bestfriend:"Best Friends",champion:"Hard Champion"};
 const SLOTS = ["hat", "glasses", "collar", "back"];
 
-let page = 0, pages = 1, current = "", searchTimer = 0;
+let page = 0, pages = 1, current = "", searchTimer = 0, shown = null;
 
 function say(text, kind = "") {
   const s = $("status");
@@ -278,7 +294,7 @@ async function open(pid) {
     draw(d);
     history.replaceState(null, "", `?id=${pid}`);
     say("");
-    loadList();
+    await loadList();
   } catch (err) {
     say(err.message, "bad");
   }
@@ -301,6 +317,11 @@ function draw(d) {
   const refresh = el("button", { class: "small", type: "button", text: "↻ Reload" });
   refresh.addEventListener("click", () => open(d.pid));
   top.append(refresh);
+  if (a && p) {
+    const editBtn = el("button", { class: "small warn", type: "button", text: "✎ Edit profile" });
+    editBtn.addEventListener("click", () => drawEdit(d));
+    top.append(editBtn);
+  }
   v.append(top);
 
   const grid = el("div", { class: "grid" });
@@ -398,8 +419,198 @@ function draw(d) {
     grid.append(card("Account", el("p", { style: "margin:0;color:var(--soft)", text: "This player hasn't made an account, so there's no saved wallet, items or wardrobe on the server. Their progress lives on their device." })));
   }
 
+  if (a) {
+    const log = Array.isArray(d.admin_log) ? d.admin_log : [];
+    const list = el("ul", { class: "audit" });
+    for (const e of log) {
+      list.append(el("li", {},
+        el("div", {}, el("b", { text: when(e.at) }), el("small", { text: ` · ${String(e.by || "").replace(/^web:/, "")}${e.note ? " · “" + e.note + "”" : ""}` })),
+        el("small", { text: (e.changes || []).map(describeChange).join(" · ") })));
+    }
+    if (!log.length) list.append(el("li", { style: "color:var(--soft)", text: "No admin changes yet." }));
+    const auditCard = card(`Admin changes · last ${log.length}`, list);
+    auditCard.style.gridColumn = "1 / -1";
+    grid.append(auditCard);
+  }
+
   const raw = el("details", {}, el("summary", { text: "Raw data" }), el("pre", { text: JSON.stringify({ profile: p, online: o, public: pub }, null, 2) }));
   v.append(raw);
+}
+
+// -------------------------------------------------------------- editor --
+// Saves through /api/admin/panel {action: "admin_profile_edit"} (server/accounts.js),
+// which checks every value, logs bolts/passes in the ledger and writes the admin log.
+function describeChange(c) {
+  const f = String(c.field || "");
+  const [kind, id] = [f.split(".")[0], f.split(".").slice(1).join(".")];
+  const show = (x) => x === null || x === "" || x === undefined ? "none" : String(x);
+  if (kind === "wallet" && id === "bolts") return `Bolts ${num(c.from)} → ${num(c.to)}`;
+  if (kind === "wallet" && id === "vending_passes") return `Passes ${c.from} → ${c.to}`;
+  if (kind === "items" && id === "equipped") return `Equipped ${show(ITEMS[c.from] || c.from)} → ${show(ITEMS[c.to] || c.to)}`;
+  if (kind === "items") return `${ITEMS[id] || titleCase(id)} ${c.from} → ${c.to}`;
+  if (kind === "wardrobe") return `${c.to ? "+" : "−"} ${titleCase(id)}`;
+  if (kind === "outfit") return `Wearing ${id}: ${show(c.from && titleCase(c.from))} → ${show(c.to && titleCase(c.to))}`;
+  if (kind === "badge") return `${c.to ? "+" : "−"} ${BADGES[id] || titleCase(id)} badge`;
+  if (f === "identity.selected_pet") return `Pet ${pet(c.from)} → ${pet(c.to)}`;
+  if (kind === "identity") return `${titleCase(id)} “${show(c.from)}” → “${show(c.to)}”`;
+  return `${titleCase(f)} ${show(c.to)}`;
+}
+
+function numberInput(value, max, label) {
+  return el("input", { type: "number", min: "0", max: String(max), step: "1", value: String(value), "aria-label": label, inputmode: "numeric" });
+}
+function select(options, value, label) {
+  const s = el("select", { "aria-label": label });
+  for (const [v, t] of options) {
+    const o = el("option", { value: v, text: t });
+    if (v === value) o.selected = true;
+    s.append(o);
+  }
+  return s;
+}
+const today = () => new Date().toISOString().slice(0, 10);
+
+function drawEdit(d) {
+  const v = $("view");
+  v.textContent = "";
+  const a = d.account, p = d.profile;
+  const name = (d.online && d.online.tag) || a.username || "Player";
+  const top = el("div", { class: "top" }, el("h3", { text: `Editing ${name}` }), el("span", { class: "id", text: d.pid }));
+  v.append(top);
+  const grid = el("div", { class: "grid edit" });
+  v.append(grid);
+
+  // Pet
+  const petSel = select(PETS.map((n, i) => [String(i), n]), String(p.identity.selected_pet), "Pet");
+  const nick = el("input", { type: "text", maxlength: "16", value: p.identity.pet_nickname, "aria-label": "Pet nickname" });
+  const disp = el("input", { type: "text", maxlength: "24", value: p.identity.display_name, "aria-label": "Display name" });
+  grid.append(card("Pet",
+    el("div", { class: "field" }, el("label", { text: "Pet" }), petSel),
+    el("div", { class: "field" }, el("label", { text: "Pet nickname (16 max)" }), nick),
+    el("div", { class: "field" }, el("label", { text: "Display name (24 max)" }), disp)));
+
+  // Wallet
+  const bolts = numberInput(p.wallet.bolts, 1000000000, "Bolts");
+  bolts.style.width = "140px";
+  const passes = numberInput(p.wallet.vending_passes, 99, "Vending passes");
+  const diff = el("div", { class: "diff" });
+  const showDiff = () => {
+    const db = Math.trunc(Number(bolts.value) || 0) - p.wallet.bolts, dp = Math.trunc(Number(passes.value) || 0) - p.wallet.vending_passes;
+    diff.textContent = (db || dp) ? `Change: ${db > 0 ? "+" : ""}${num(db)} bolts${dp ? `, ${dp > 0 ? "+" : ""}${dp} passes` : ""} (goes in the ledger as “Admin edit”)` : "";
+  };
+  bolts.addEventListener("input", showDiff); passes.addEventListener("input", showDiff);
+  grid.append(card("Wallet",
+    el("div", { class: "row" }, el("span", { text: "Bolts" }), bolts),
+    el("div", { class: "row" }, el("span", { text: "Vending passes (0–99)" }), passes), diff));
+
+  // Special items
+  const itemInputs = {};
+  const itemList = el("div");
+  for (const id of Object.keys(ITEMS)) {
+    itemInputs[id] = numberInput(p.items.special_items[id] || 0, 5, ITEMS[id]);
+    itemList.append(el("div", { class: "row" }, el("span", { text: ITEMS[id] }), itemInputs[id]));
+  }
+  const eqSel = select([["", "Nothing"], ...Object.entries(ITEMS)], p.items.equipped_special, "Equipped special item");
+  const allItems = (n) => { for (const i of Object.values(itemInputs)) i.value = String(n); };
+  const fill = el("button", { class: "small", type: "button", text: "All 5" }); fill.addEventListener("click", () => allItems(5));
+  const clear = el("button", { class: "small", type: "button", text: "All 0" }); clear.addEventListener("click", () => allItems(0));
+  grid.append(card("Special items (0–5 each)",
+    el("div", { class: "field" }, el("label", { text: "Equipped (needs at least 1)" }), eqSel),
+    el("div", { class: "tags", style: "margin-bottom:8px" }, fill, clear), itemList));
+
+  // Wardrobe
+  const owned = new Set(p.wardrobe.owned_wardrobe);
+  const fit = p.wardrobe.equipped_outfit;
+  const wardBoxes = {};
+  const wardCard = el("div");
+  const known = Object.keys(WARDROBE_SLOT);
+  const studio = p.wardrobe.owned_wardrobe.filter((id) => !WARDROBE_SLOT[id]);
+  const wornSel = {};
+  for (const slot of SLOTS) {
+    const ids = known.filter((id) => WARDROBE_SLOT[id] === slot);
+    const box = el("div", { class: "checks" });
+    for (const id of ids) {
+      const cb = el("input", { type: "checkbox" });
+      cb.checked = owned.has(id);
+      wardBoxes[id] = cb;
+      box.append(el("label", {}, cb, document.createTextNode(titleCase(id))));
+    }
+    wornSel[slot] = select([["", "Nothing"], ...ids.concat(studio).map((id) => [id, titleCase(id)])], fit[slot] || "", `Worn ${slot}`);
+    wardCard.append(el("h2", { text: titleCase(slot), style: "margin-top:6px" }), box,
+      el("div", { class: "row" }, el("span", { text: `Worn ${slot} (must be owned)` }), wornSel[slot]));
+  }
+  if (studio.length) {
+    const box = el("div", { class: "checks" });
+    for (const id of studio) {
+      const cb = el("input", { type: "checkbox" });
+      cb.checked = true;
+      wardBoxes[id] = cb;
+      box.append(el("label", {}, cb, document.createTextNode(titleCase(id))));
+    }
+    wardCard.append(el("h2", { text: "Live Studio items", style: "margin-top:6px" }), box);
+  }
+  const wc = card("Wardrobe", wardCard);
+  wc.style.gridColumn = "1 / -1";
+  grid.append(wc);
+
+  // Badges
+  const badgeRows = {};
+  const badgeBox = el("div");
+  const ids = Object.keys(BADGES).concat(Object.keys(p.progress.badges).filter((id) => !BADGES[id]));
+  for (const id of ids) {
+    const has = Object.prototype.hasOwnProperty.call(p.progress.badges, id);
+    const cb = el("input", { type: "checkbox" });
+    cb.checked = has;
+    const date = el("input", { type: "date", value: has && /^\d{4}-\d{2}-\d{2}$/.test(p.progress.badges[id]) ? p.progress.badges[id] : today(), "aria-label": `${BADGES[id] || id} date` });
+    date.disabled = !has;
+    cb.addEventListener("change", () => { date.disabled = !cb.checked; });
+    badgeRows[id] = { cb, date, old: has ? p.progress.badges[id] : null };
+    badgeBox.append(el("div", { class: "badge-row" }, el("label", {}, cb, document.createTextNode(BADGES[id] || titleCase(id))), date));
+  }
+  grid.append(card("Badges (date earned)", badgeBox));
+
+  // Save bar
+  const note = el("input", { type: "text", maxlength: "120", placeholder: "e.g. refund for a lost match", "aria-label": "Reason" });
+  const save = el("button", { class: "primary", type: "button", text: "Save changes" });
+  const cancel = el("button", { type: "button", text: "Cancel" });
+  cancel.addEventListener("click", () => { say(""); draw(d); });
+  v.append(el("div", { class: "savebar" }, el("div", { class: "field" }, el("label", { text: "Reason (saved in the admin log)" }), note), cancel, save));
+
+  save.addEventListener("click", async () => {
+    const whole = (input) => Number(input.value);
+    const special = {};
+    for (const [id, input] of Object.entries(itemInputs)) special[id] = whole(input);
+    const ownedNow = Object.entries(wardBoxes).filter(([, cb]) => cb.checked).map(([id]) => id);
+    const outfit = {};
+    for (const slot of SLOTS) outfit[slot] = ownedNow.includes(wornSel[slot].value) ? wornSel[slot].value : "";
+    const badges = {};
+    for (const [id, r] of Object.entries(badgeRows)) if (r.cb.checked) badges[id] = r.date.value || today();
+    const changes = {
+      identity: { selected_pet: Number(petSel.value), pet_nickname: nick.value.trim(), display_name: disp.value.trim() },
+      wallet: { bolts: whole(bolts), vending_passes: whole(passes) },
+      special_items: special,
+      equipped_special: eqSel.value && special[eqSel.value] > 0 ? eqSel.value : "",
+      owned_wardrobe: ownedNow, equipped_outfit: outfit, badges,
+    };
+    save.disabled = true;
+    say("Saving…");
+    try {
+      const res = await fetch("/api/admin/panel", {
+        method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "admin_profile_edit", pid: d.pid, revision: a.profile_revision, note: note.value.trim(), changes }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.status === 401 || res.status === 403) return start();
+      if (!res.ok) throw new Error(body.error || `The server said ${res.status}.`);
+      const done = (body.messages || []).find((m) => m.t === "admin_profile") || {};
+      const n = Array.isArray(done.changes) ? done.changes.length : 0;
+      await open(d.pid);
+      say(done.action === "unchanged" ? "Nothing changed." : `Saved ${n} change${n === 1 ? "" : "s"}. The player's game gets them straight away if they're online.`, "ok");
+    } catch (err) {
+      say(err.message, "bad");
+      save.disabled = false;
+    }
+  });
 }
 
 // Ledger reasons (server/economy.js) in plain words; anything else is shown as it is.

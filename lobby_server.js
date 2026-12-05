@@ -856,7 +856,8 @@ async function handleSpriteApi(req, res, pathname) {
 // ----------------------------------------------------- admin profile viewer --
 // /api/admin/profiles?q=<text>&page=<n>   GET search players (tag, username, email, id)
 // /api/admin/profiles/<pid>               GET everything about one player
-// Only a signed-in admin account (ADMIN_ACCOUNT_IDS) may use them. Read-only.
+// Only a signed-in admin account (ADMIN_ACCOUNT_IDS) may use them. Read-only:
+// the Profile Viewer saves edits through /api/admin/panel {action: "admin_profile_edit"}.
 
 async function handleProfilesApi(req, res, pathname, query) {
   if (!accounts || !profileViews) return accountApiError(res, 503, "The profile viewer is unavailable.");
@@ -888,6 +889,7 @@ const PANEL_ACTIONS = new Set([
   "admin_list", "admin_make", "admin_cfg",
   "admin_user_list", "admin_user_get", "admin_user_update",
   "admin_user_suspend", "admin_user_set_admin", "admin_user_delete",
+  "admin_profile_edit",
 ]);
 const PANEL_BODY_LIMIT = 256 * 1024;
 

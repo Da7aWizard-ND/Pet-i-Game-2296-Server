@@ -127,6 +127,8 @@ function createProfileViews({ store, social, adminIds = new Set() }) {
       profile: account ? P.normalizeStored(account.profile) : null,
       // The last 20 wallet changes (economy.js), newest first.
       ledger: account && Array.isArray(account.ledger) ? account.ledger.slice().reverse() : [],
+      // Admin edits (accounts.js adminProfileEdit / admin_user_update), newest first.
+      admin_log: account && Array.isArray(account.adminLog) ? account.adminLog.slice().reverse() : [],
       unverified_today: account && account.unverified && account.unverified.day === new Date().toISOString().slice(0, 10)
         ? Number(account.unverified.bolts) || 0 : 0,
       online: info ? {
