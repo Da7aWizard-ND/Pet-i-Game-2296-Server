@@ -1,16 +1,16 @@
 {
     "channel":  "beta",
-    "version":  "1.15.0",
+    "version":  "1.15.1",
     "min_version":  "1.12.0",
-    "url":  "/releases/iPetSetup-1.15.0.exe",
-    "sha256":  "402d0175ea867d26919c36618b71a26de9a39f224beb1ecc5c9522674d77478e",
-    "size":  37532600,
-    "notes":  "1.15.0 beta: new Wardrobe items can now arrive in the shop between game updates (a note tells you when), other players\u0027 new items appear on their pets as soon as they download, updates now only come from the official server, and the game files are leaner.",
+    "url":  "/releases/iPetSetup-1.15.1.exe",
+    "sha256":  "bae15b86fbb510d54afa52971443ba4d35b9ba0005d976de4e065ba143897cd0",
+    "size":  43065431,
+    "notes":  "1.15.1 beta: the game now runs on a newer version of its engine (Godot 4.7.2) for smoother, more up-to-date play on PC and Android.",
     "mandatory":  false,
-    "published":  "2026-12-04T14:40:51.781Z",
+    "published":  "2026-12-05T11:15:35.341Z",
     "android":  {
-                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.15.0-beta.apk",
-                    "sha256":  "34f5b43b2a6a55553202240299d0ab2ff5097a464c5a19a6be7dbb4726f9f46e",
-                    "size":  61095882
+                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.15.1-beta.apk",
+                    "sha256":  "ab559b615dd6f945df21db4bd5d0404628eb7f201ec1fbc4400cb9483a7c436d",
+                    "size":  68014669
                 }
 }
