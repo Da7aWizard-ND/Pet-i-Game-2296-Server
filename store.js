@@ -7,8 +7,8 @@
 // Where it's written:
 //   * MySQL, when these environment variables are set. GoDaddy Node.js Hosting
 //     sets DB_HOST, DB_PORT, DB_NAME, DB_USER and DB_PASSWORD by itself for its
-//     managed MySQL (because mysql2 is in package.json). Elsewhere you can set
-//     those, or MYSQL_URL=mysql://user:pass@host:3306/dbname.
+//     managed MySQL (because mysql2 is in package.json). Elsewhere, set those
+//     five yourself. No other connection options (no ssl, no URL) are used.
 //     One table, made automatically:  ipet_kv (k VARCHAR(80) PRIMARY KEY, v MEDIUMTEXT).
 //   * Otherwise a JSON file: DATA_DIR/ipet_data.json (DATA_DIR defaults to ./data).
 //     Fine for testing; on hosting that wipes files when you upload a new
@@ -43,18 +43,18 @@ class Store {
   // would sign every player out and lose what's saved meanwhile, so after a few
   // tries open() throws and the server stops (the host restarts it).
   async open({ tries = 3, waitMs = 2000 } = {}) {
-    const url = process.env.MYSQL_URL || process.env.DATABASE_URL;
-    if (url || process.env.DB_HOST) {
+    if (process.env.DB_HOST) {
       const mysql = require("mysql2/promise");
       for (let attempt = 1; ; attempt++) {
         try {
-          this._db = url && url.startsWith("mysql")
-            ? mysql.createPool(url)
-            : mysql.createPool({
-                host: process.env.DB_HOST, port: parseInt(process.env.DB_PORT || "3306", 10),
-                user: process.env.DB_USER, password: process.env.DB_PASSWORD, database: process.env.DB_NAME,
-                connectionLimit: 4,
-              });
+          this._db = mysql.createPool({
+            host: process.env.DB_HOST,
+            port: parseInt(process.env.DB_PORT || "3306", 10),
+            database: process.env.DB_NAME,
+            user: process.env.DB_USER,
+            password: process.env.DB_PASSWORD,
+            connectionLimit: 4,
+          });
           await this._db.query("CREATE TABLE IF NOT EXISTS ipet_kv (k VARCHAR(80) PRIMARY KEY, v MEDIUMTEXT NOT NULL)");
           const [rows] = await this._db.query("SELECT k, v FROM ipet_kv");
           for (const r of rows) this._take(r.k, JSON.parse(r.v));
