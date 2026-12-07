@@ -30,6 +30,9 @@ const SPINS_MAX = 6;
 const DAILY_CLAIMS = 5;                 // daily challenges a day
 const BONUS_CLAIMS = 6;                 // bonus challenges a day (bought slots)
 const BETS = [1, 2, 4];
+const MATCH_DAY_CAP = 300;              // online match bolts a day (UTC), before the multiplier
+const MAX_BONUS_SLOTS = 5;              // MatchSettings.MAX_BONUS_SLOTS
+const BONUS_SLOT_MS = 7 * 24 * 3600 * 1000;   // MatchSettings.BONUS_DAYS
 
 const DEFAULTS = {
   "claw.on": 1, "claw.cost": 2, "claw.win": 20,
@@ -142,11 +145,37 @@ function createEconomy({ config = null, log = () => {}, now = () => Date.now(), 
 
   // ----------------------------------------------------------- rewards --
 
-  // Online match: finishing pays, winning pays extra (× the double-bolts multiplier).
+  // Online match: finishing pays, winning pays extra (× the double-bolts multiplier),
+  // up to MATCH_DAY_CAP a day: the host's game reports the result, so it can't be trusted for more.
   function matchReward(account, { matchId, won = false, finale = false }) {
     const mult = Math.max(1, setting("bolts.multiplier"));
-    const bolts = (setting("bolts.played") + (won ? setting("bolts.won") : 0) + (finale ? setting("bolts.finale") : 0)) * mult;
-    return { ...apply(account, bolts, won ? "match_won" : "match", { claimId: `m:${matchId}` }), reward: bolts };
+    const full = (setting("bolts.played") + (won ? setting("bolts.won") : 0) + (finale ? setting("bolts.finale") : 0)) * mult;
+    const claimId = `m:${matchId}`;
+    if (hasClaim(account, claimId)) return { ok: false, duplicate: true, reward: 0, ...wallet(account) };
+    const d = dayOf(now());
+    if (!isObj(account.matchDay) || account.matchDay.day !== d) account.matchDay = { day: d, bolts: 0 };
+    const bolts = Math.min(full, Math.max(0, MATCH_DAY_CAP * mult - account.matchDay.bolts));
+    account.matchDay.bolts += bolts;
+    return { ...apply(account, bolts, won ? "match_won" : "match", { claimId }), reward: bolts, capped: bolts < full };
+  }
+
+  // Bonus challenge slots the server saw being paid for (wallet_sync "bonus_slot"),
+  // as expiry times. Accounts from before this was kept get the slots their recent
+  // bonus claims show (most claimed on one day in the last week), for one week.
+  function bonusSlots(account) {
+    const t = now();
+    if (!Array.isArray(account.bonusSlots)) {
+      const since = dayOf(t - BONUS_SLOT_MS);
+      const perDay = {};
+      for (const c of account.claims || []) {
+        const m = /^ch:bonus:(\d{4}-\d{2}-\d{2}):/.exec(c);
+        if (m && m[1] >= since) perDay[m[1]] = (perDay[m[1]] || 0) + 1;
+      }
+      const n = Math.min(MAX_BONUS_SLOTS, Math.max(0, ...Object.values(perDay)));
+      account.bonusSlots = Array(n).fill(t + BONUS_SLOT_MS);
+    }
+    account.bonusSlots = account.bonusSlots.filter((until) => until > t);
+    return account.bonusSlots;
   }
 
   // A daily (kind "daily") or bonus challenge, once per day + challenge id.
@@ -160,7 +189,9 @@ function createEconomy({ config = null, log = () => {}, now = () => Date.now(), 
     const tomorrow = dayOf(now() + 14 * 3600 * 1000);
     if (date < yesterday || date > tomorrow) return { ok: false, why: "old" };
     const count = (account.claims || []).filter((c) => c.startsWith(`ch:${kind}:${date}:`)).length;
-    if (count >= (kind === "daily" ? DAILY_CLAIMS : BONUS_CLAIMS)) return { ok: false, why: "limit" };
+    // One bonus challenge a day per running slot (MatchSettings.bonus_challenges).
+    const limit = kind === "daily" ? DAILY_CLAIMS : Math.min(BONUS_CLAIMS, bonusSlots(account).length);
+    if (count >= limit) return { ok: false, why: "limit" };
     const mult = Math.max(1, setting("bolts.multiplier"));
     const bolts = (kind === "daily" ? setting("bolts.challenge") : setting("bolts.bonus")) * mult;
     return { ...apply(account, bolts, `challenge_${kind}`, { claimId: `ch:${kind}:${date}:${id}` }), reward: bolts };
@@ -346,7 +377,12 @@ function createEconomy({ config = null, log = () => {}, now = () => Date.now(), 
       const claimId = `tx:${tx.id}`;
       if (hasClaim(account, claimId)) { done.push(tx.id); continue; }
       if (delta < 0) {
-        apply(account, delta, reason, { claimId, allowPartial: true });
+        const paid = apply(account, delta, reason, { claimId, allowPartial: true });
+        // A bonus slot paid in full (MatchSettings.buy_bonus_slot) opens bonus challenges.
+        if (reason === "bonus_slot" && -paid.delta_bolts >= setting("bolts.bonus_price")
+            && bonusSlots(account).length < MAX_BONUS_SLOTS) {
+          account.bonusSlots.push(now() + BONUS_SLOT_MS);
+        }
       } else if (delta > 0 && LOCAL_REASONS[reason]) {
         const r = creditUnverified(account, delta, reason, claimId);
         capped += delta - r.credited;
@@ -390,10 +426,10 @@ function createEconomy({ config = null, log = () => {}, now = () => Date.now(), 
 
   return {
     apply, wallet, matchReward, challengeClaim, creditCode, wardrobeBuy, machineStart, machineFinish,
-    localSync, legacyTotals, creditUnverified, giftSend, giftReceive, ledgerOf, record, setting, rollSlots, slotPayout,
+    localSync, legacyTotals, creditUnverified, bonusSlots, giftSend, giftReceive, ledgerOf, record, setting, rollSlots, slotPayout,
   };
 }
 
 module.exports = {
-  createEconomy, WARDROBE_PRICES, RARITY, LEDGER_MAX, UNVERIFIED_DAY_CAP, LOCAL_REASONS, DEFAULTS,
+  createEconomy, WARDROBE_PRICES, RARITY, LEDGER_MAX, UNVERIFIED_DAY_CAP, MATCH_DAY_CAP, LOCAL_REASONS, DEFAULTS,
 };

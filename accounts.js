@@ -139,7 +139,7 @@ async function verifyPassword(password, stored) {
 // confirmed, so anyone could register an address first, but a player ID is
 // random and fixed when the account is made.
 function parseAdminIds(value) {
-  return new Set(String(value || "").split(",").map((id) => id.trim().toLowerCase())
+  return new Set(String(value || "").split(/[\s,]+/).map((id) => id.toLowerCase())
     .filter((id) => /^[a-f0-9]{24}$/.test(id)));
 }
 
@@ -769,6 +769,7 @@ function createAccounts({
     return structuredClone({
       profile: account.profile, ledger: account.ledger, claims: account.claims,
       unverified: account.unverified, spins: account.spins,
+      bonusSlots: account.bonusSlots, matchDay: account.matchDay,
     });
   }
 
@@ -1431,4 +1432,4 @@ function createAccounts({
   };
 }
 
-module.exports = { createAccounts, cleanProfile, normalizeEmail, hashPassword, verifyPassword, BONUS_BOLTS };
+module.exports = { createAccounts, parseAdminIds, cleanProfile, normalizeEmail, hashPassword, verifyPassword, BONUS_BOLTS };

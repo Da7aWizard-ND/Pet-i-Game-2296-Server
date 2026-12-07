@@ -1,16 +1,16 @@
 {
     "channel":  "beta",
-    "version":  "1.15.2",
+    "version":  "1.15.3",
     "min_version":  "1.12.0",
-    "url":  "/releases/iPetSetup-1.15.2.exe",
-    "sha256":  "a0887ce8a0a499d0b65358b5aa1c482a9655bb23fc073a196b57ebfefbf992ec",
-    "size":  43066956,
-    "notes":  "1.15.2 beta: more reliable sign-in and profiles. Your account signs in even if the server doesn\u0027t like your player name, your profile can no longer get stuck refusing to save, and the game tells you when you need to sign in again.",
+    "url":  "/releases/iPetSetup-1.15.3.exe",
+    "sha256":  "75a343e52320cb7bfd432a1b92fa562e778178f2e0c2683e7f7219b50bc87125",
+    "size":  43070486,
+    "notes":  "1.15.3 beta: phones now check for updates and download the new version for you. Computer pets hide much better: they use every walk-in hiding spot, and the maps have 10 new hiding spots and fairer starting places. Plus server fixes for fairer bolts and steadier games.",
     "mandatory":  false,
-    "published":  "2026-12-07T16:39:29.223Z",
+    "published":  "2026-12-07T19:31:00.918Z",
     "android":  {
-                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.15.2-beta.apk",
-                    "sha256":  "6165cde8dafd5c260544956c37ff73a1876d7690155cf6a8766112ad3fd25160",
-                    "size":  68014669
+                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.15.3-beta.apk",
+                    "sha256":  "8cf34a02471fdd5b69b9d93c2a6f3af27bda9d5b0563a704f857f87562228784",
+                    "size":  68022861
                 }
 }

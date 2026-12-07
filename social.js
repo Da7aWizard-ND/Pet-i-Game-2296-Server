@@ -593,7 +593,9 @@ function createSocial({ store, clients, send, error, log, cleanText, cleanTag, w
       g.bolts += bolts;
       if (item) g.items += 1;
       store.touchPlayer(p);
-      const credited = bolts > 0 && wallet ? wallet.receive(pid, bolts, c.tag, "gift") : false;
+      // Only bolts a server wallet paid go into one. A signed-out sender's bolts
+      // reach the receiver's game, which counts them like other unchecked earnings.
+      const credited = paid && paid.ok ? wallet.receive(pid, bolts, c.tag, "gift") : false;
       const gift = { from: c.tag, bolts, item, at: Date.now(), credited };
       k.giftlog = (k.giftlog || []).concat([{ from: p.pid, to: pid, bolts, item, at: gift.at }]).slice(-100);
       log(`gift [${k.tag}] ${c.tag} -> ${target.tag}: ${bolts} bolts ${item}`);

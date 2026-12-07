@@ -25,7 +25,7 @@ const { Store } = require("./store");
 const { createSocial } = require("./social");
 const { createCodes } = require("./codes");
 const { createConfig, GROUPS: CFG_GROUPS, TEXT_DEFAULTS: CFG_TEXT_DEFAULTS } = require("./config");
-const { createAccounts } = require("./accounts");
+const { createAccounts, parseAdminIds } = require("./accounts");
 const { createUpdates } = require("./updates");
 const { createSprites, ID_PATTERN: SPRITE_ID_PATTERN } = require("./sprites");
 const { createMaps, ID_PATTERN: MAP_ID_PATTERN, BUILTIN: BUILTIN_LEVELS } = require("./maps");
@@ -102,9 +102,21 @@ const TRUSTED_PROXY_ADDRESSES = new Set(
     .filter(Boolean),
 );
 
-function trustedProxy(address) {
+function isLoopback(address) {
   const value = String(address || "").replace(/^::ffff:/, "");
-  return TRUSTED_PROXY_ADDRESSES.has(value);
+  return value === "::1" || value.startsWith("127.");
+}
+
+// A proxy on this machine (Caddy from setup_server.sh, the host's front end) is
+// always trusted, so players aren't all seen as 127.0.0.1.
+function trustedProxy(address) {
+  return isLoopback(address) || TRUSTED_PROXY_ADDRESSES.has(String(address || "").replace(/^::ffff:/, ""));
+}
+
+// The last X-Forwarded-For entry is the one our proxy added; earlier ones come from the player.
+function lastForwarded(req, header) {
+  const list = String(req.headers[header] || "").split(",").map((v) => v.trim()).filter(Boolean);
+  return list.length ? list[list.length - 1] : "";
 }
 
 function jsonResponse(res, status, value, headers = {}) {
@@ -117,23 +129,19 @@ function jsonResponse(res, status, value, headers = {}) {
   res.end(value === null ? "" : JSON.stringify(value));
 }
 
+// Used for page requests and WebSocket upgrades alike.
 function requestIsHttps(req) {
-  const remoteAddress = req.socket.remoteAddress || "";
-  if (!trustedProxy(remoteAddress)) return !!req.socket.encrypted;
-  const forwardedProto = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim().toLowerCase();
-  return !!req.socket.encrypted || forwardedProto === "https";
+  if (req.socket.encrypted) return true;
+  return trustedProxy(req.socket.remoteAddress) && lastForwarded(req, "x-forwarded-proto").toLowerCase() === "https";
 }
 
 function requestIsSecure(req) {
-  const remoteAddress = req.socket.remoteAddress || "";
-  const loopback = remoteAddress === "::1" || remoteAddress === "127.0.0.1"
-    || remoteAddress === "::ffff:127.0.0.1" || remoteAddress.startsWith("::ffff:127.");
-  return requestIsHttps(req) || loopback;
+  return requestIsHttps(req) || isLoopback(req.socket.remoteAddress);
 }
 
 function requestIp(req) {
-  if (!trustedProxy(req.socket.remoteAddress || "")) return req.socket.remoteAddress || "";
-  return String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+  const remoteAddress = req.socket.remoteAddress || "";
+  return (trustedProxy(remoteAddress) && lastForwarded(req, "x-forwarded-for")) || remoteAddress;
 }
 
 // Blocks other websites from sending account/admin requests with the player's
@@ -220,6 +228,21 @@ function accountApiError(res, status, message) {
   jsonResponse(res, status, { error: message });
 }
 
+// The signed-in admin account behind this request, or null (the error is already sent).
+function adminSession(req, res) {
+  const session = accounts.accountForSession(cookieValue(req, ACCOUNT_COOKIE), requestIsSecure(req));
+  if (!session) accountApiError(res, 401, "Sign in with an admin account.");
+  else if (!session.admin) accountApiError(res, 403, "This account is not an admin account.");
+  else return session;
+  return null;
+}
+
+// Without "remember me" the cookie ends with the browser session.
+function sessionCookie(result, remember, https) {
+  const maxAge = Math.max(0, Math.floor((result.expiresAt - Date.now()) / 1000));
+  return `${ACCOUNT_COOKIE}=${result.token}; Path=/; HttpOnly; SameSite=Strict${remember ? `; Max-Age=${Math.min(maxAge, ACCOUNT_SESSION_TTL_SECONDS)}` : ""}${https ? "; Secure" : ""}`;
+}
+
 async function handleAccountApi(req, res, pathname) {
   if (!accounts) return accountApiError(res, 503, "Account service is unavailable.");
   const secure = requestIsSecure(req);
@@ -283,8 +306,7 @@ async function handleAccountApi(req, res, pathname) {
             : result.code === "account_exists" || result.code === "account_username" ? 409 : 400;
       return accountApiError(res, status, result.message || "Your account could not be created.");
     }
-    const maxAge = Math.max(0, Math.floor((result.expiresAt - Date.now()) / 1000));
-    const cookie = `${ACCOUNT_COOKIE}=${result.token}; Path=/; HttpOnly; SameSite=Strict${body.remember === true ? `; Max-Age=${Math.min(maxAge, ACCOUNT_SESSION_TTL_SECONDS)}` : ""}${https ? "; Secure" : ""}`;
+    const cookie = sessionCookie(result, body.remember === true, https);
     return jsonResponse(res, 200, { authenticated: true, email: result.email }, { "set-cookie": cookie });
   }
 
@@ -298,8 +320,7 @@ async function handleAccountApi(req, res, pathname) {
           : result.code === "account_storage" ? 503 : 401;
       return accountApiError(res, status, result.message || "Email or password is incorrect.");
     }
-    const maxAge = Math.max(0, Math.floor((result.expiresAt - Date.now()) / 1000));
-    const cookie = `${ACCOUNT_COOKIE}=${result.token}; Path=/; HttpOnly; SameSite=Strict${body.remember === true ? `; Max-Age=${Math.min(maxAge, ACCOUNT_SESSION_TTL_SECONDS)}` : ""}${https ? "; Secure" : ""}`;
+    const cookie = sessionCookie(result, body.remember === true, https);
     return jsonResponse(res, 200, { authenticated: true, email: result.email }, { "set-cookie": cookie });
   }
 
@@ -738,18 +759,23 @@ const handlers = {
   },
 
   report(c, m) {
+    // A few reports a minute: each one is a line in reports.log on the server's disk.
+    const now = Date.now();
+    c.reportTimes = (c.reportTimes || []).filter((t) => now - t < 60000);
+    if (c.reportTimes.length >= 3) return error(c, "slow", "Thanks, we already have your reports. Try again in a minute.");
+    c.reportTimes.push(now);
     const room = rooms.get(c.room);
     const target = clients.get(m.id);
     const line = JSON.stringify({
       at: new Date().toISOString(),
       by: c.tag,
-      against: target ? target.tag : m.id,
+      against: target ? target.tag : String(m.id).slice(0, 20),
       room: room ? room.code : null,
       chat: room ? room.history.slice(-15) : [],
     });
     fs.appendFile(REPORT_FILE, line + "\n", () => {});
     send(c, { t: "reported" });
-    log(`report by ${c.tag} against ${target ? target.tag : m.id}`);
+    log(`report by ${c.tag} against ${target ? target.tag : String(m.id).slice(0, 20)}`);
   },
 
   // Host only: remove a player from the room (and keep them out of this room).
@@ -808,9 +834,8 @@ function applySettings(room, s) {
 
 async function handleSpriteApi(req, res, pathname) {
   if (!accounts || !sprites) return accountApiError(res, 503, "The sprite editor is unavailable.");
-  const session = accounts.accountForSession(cookieValue(req, ACCOUNT_COOKIE), requestIsSecure(req));
-  if (!session) return accountApiError(res, 401, "Sign in with an admin account.");
-  if (!session.admin) return accountApiError(res, 403, "This account is not an admin account.");
+  const session = adminSession(req, res);
+  if (!session) return;
   const parts = pathname.slice("/api/admin/sprites".length).split("/").filter(Boolean);
   if (parts.length > 2 || (parts.length === 2 && parts[1] !== "image")) return accountApiError(res, 404, "Not found.");
   const id = parts[0] || "";
@@ -861,9 +886,8 @@ async function handleSpriteApi(req, res, pathname) {
 
 async function handleProfilesApi(req, res, pathname, query) {
   if (!accounts || !profileViews) return accountApiError(res, 503, "The profile viewer is unavailable.");
-  const session = accounts.accountForSession(cookieValue(req, ACCOUNT_COOKIE), requestIsSecure(req));
-  if (!session) return accountApiError(res, 401, "Sign in with an admin account.");
-  if (!session.admin) return accountApiError(res, 403, "This account is not an admin account.");
+  const session = adminSession(req, res);
+  if (!session) return;
   if (req.method !== "GET") return accountApiError(res, 405, "Use GET.");
   const parts = pathname.slice("/api/admin/profiles".length).split("/").filter(Boolean);
   if (parts.length > 1) return accountApiError(res, 404, "Not found.");
@@ -911,9 +935,8 @@ async function runPanelAction(session, action, body) {
 
 async function handlePanelApi(req, res, pathname) {
   if (!accounts || !config) return accountApiError(res, 503, "The admin panel is unavailable.");
-  const session = accounts.accountForSession(cookieValue(req, ACCOUNT_COOKIE), requestIsSecure(req));
-  if (!session) return accountApiError(res, 401, "Sign in with an admin account.");
-  if (!session.admin) return accountApiError(res, 403, "This account is not an admin account.");
+  const session = adminSession(req, res);
+  if (!session) return;
   if (pathname !== "/api/admin/panel") return accountApiError(res, 404, "Not found.");
   if (req.method === "GET") {
     const codes = await runPanelAction(session, "admin_list", {});
@@ -954,9 +977,8 @@ async function handlePanelApi(req, res, pathname) {
 
 async function handleMapApi(req, res, pathname) {
   if (!accounts || !maps) return accountApiError(res, 503, "The map editor is unavailable.");
-  const session = accounts.accountForSession(cookieValue(req, ACCOUNT_COOKIE), requestIsSecure(req));
-  if (!session) return accountApiError(res, 401, "Sign in with an admin account.");
-  if (!session.admin) return accountApiError(res, 403, "This account is not an admin account.");
+  const session = adminSession(req, res);
+  if (!session) return;
   const parts = pathname.slice("/api/admin/maps".length).split("/").filter(Boolean);
   const who = session.email;
 
@@ -1041,9 +1063,8 @@ function sendPng(res, req, png, immutable) {
 
 async function handleCatalogAdminApi(req, res, pathname) {
   if (!accounts || !catalog) return accountApiError(res, 503, "The Live Asset Studio is unavailable.");
-  const session = accounts.accountForSession(cookieValue(req, ACCOUNT_COOKIE), requestIsSecure(req));
-  if (!session) return accountApiError(res, 401, "Sign in with an admin account.");
-  if (!session.admin) return accountApiError(res, 403, "This account is not an admin account.");
+  const session = adminSession(req, res);
+  if (!session) return;
   const parts = pathname.slice("/api/admin/catalog".length).split("/").filter(Boolean);
   const who = session.email;
 
@@ -1112,73 +1133,44 @@ function handlePublicCatalog(req, res, requestPath, query) {
 
 // ------------------------------------------------------------------ server --
 
+// Admin and account APIs: [path prefix, handler, name for the log]. First match wins.
+const API_ROUTES = [
+  ["/api/admin/maps", handleMapApi, "map"],
+  ["/api/admin/profiles", handleProfilesApi, "profile"],
+  ["/api/admin/panel", handlePanelApi, "admin panel"],
+  ["/api/admin/catalog", handleCatalogAdminApi, "catalog admin"],
+  ["/api/admin/sprites", handleSpriteApi, "sprite"],
+];
+
+function under(requestPath, prefix) {
+  return requestPath === prefix || requestPath.startsWith(prefix + "/");
+}
+
+function runApi(handler, name, req, res, requestPath) {
+  Promise.resolve().then(() => handler(req, res, requestPath, new URL(req.url, "http://localhost").searchParams)).catch((e) => {
+    log(`${name} HTTP handler error:`, e && e.message ? e.message : "unknown_error");
+    if (!res.headersSent) accountApiError(res, 500, "The request could not be completed. Please try again.");
+    else res.destroy();
+  });
+}
+
 const server = http.createServer((req, res) => {
-  const requestPath = req.url && req.url.split("?")[0].replace(/\/+$/, "");
-  if (requestPath && (requestPath === "/api/admin/maps" || requestPath.startsWith("/api/admin/maps/"))) {
-    handleMapApi(req, res, requestPath).catch((e) => {
-      log("map HTTP handler error:", e && e.message ? e.message : "unknown_error");
-      if (!res.headersSent) accountApiError(res, 500, "The request could not be completed. Please try again.");
-      else res.destroy();
-    });
-    return;
+  const requestPath = (req.url || "").split("?")[0].replace(/\/+$/, "");
+  const route = API_ROUTES.find(([prefix]) => under(requestPath, prefix));
+  if (route) return runApi(route[1], route[2], req, res, requestPath);
+  if (under(requestPath, "/maps")) return handlePublicMaps(req, res, requestPath);
+  if (requestPath.startsWith("/api/catalog/")) {
+    return handlePublicCatalog(req, res, requestPath, new URL(req.url, "http://localhost").searchParams);
   }
-  if (requestPath === "/maps" || (requestPath && requestPath.startsWith("/maps/"))) {
-    handlePublicMaps(req, res, requestPath);
-    return;
-  }
-  if (requestPath && (requestPath === "/api/admin/profiles" || requestPath.startsWith("/api/admin/profiles/"))) {
-    const query = new URL(req.url, "http://localhost").searchParams;
-    handleProfilesApi(req, res, requestPath, query).catch((e) => {
-      log("profile HTTP handler error:", e && e.message ? e.message : "unknown_error");
-      if (!res.headersSent) accountApiError(res, 500, "The request could not be completed. Please try again.");
-      else res.destroy();
-    });
-    return;
-  }
-  if (requestPath && (requestPath === "/api/admin/panel" || requestPath.startsWith("/api/admin/panel/"))) {
-    handlePanelApi(req, res, requestPath).catch((e) => {
-      log("admin panel HTTP handler error:", e && e.message ? e.message : "unknown_error");
-      if (!res.headersSent) accountApiError(res, 500, "The request could not be completed. Please try again.");
-      else res.destroy();
-    });
-    return;
-  }
-  if (requestPath && (requestPath === "/api/admin/catalog" || requestPath.startsWith("/api/admin/catalog/"))) {
-    handleCatalogAdminApi(req, res, requestPath).catch((e) => {
-      log("catalog admin HTTP handler error:", e && e.message ? e.message : "unknown_error");
-      if (!res.headersSent) accountApiError(res, 500, "The request could not be completed. Please try again.");
-      else res.destroy();
-    });
-    return;
-  }
-  if (requestPath && requestPath.startsWith("/api/catalog/")) {
-    handlePublicCatalog(req, res, requestPath, new URL(req.url, "http://localhost").searchParams);
-    return;
-  }
-  if (requestPath && (requestPath === "/api/admin/sprites" || requestPath.startsWith("/api/admin/sprites/"))) {
-    handleSpriteApi(req, res, requestPath).catch((e) => {
-      log("sprite HTTP handler error:", e && e.message ? e.message : "unknown_error");
-      if (!res.headersSent) accountApiError(res, 500, "The request could not be completed. Please try again.");
-      else res.destroy();
-    });
-    return;
-  }
-  if (requestPath && requestPath.startsWith("/api/")) {
-    handleAccountApi(req, res, requestPath).catch((e) => {
-      log("account HTTP handler error:", e && e.message ? e.message : "unknown_error");
-      if (!res.headersSent) accountApiError(res, 500, "The request could not be completed. Please try again.");
-      else res.destroy();
-    });
-    return;
-  }
-  if (req.method === "GET" && req.url && req.url.split("?")[0].replace(/\/+$/, "") === "/status") {
+  if (requestPath.startsWith("/api/")) return runApi(handleAccountApi, "account", req, res, requestPath);
+  if (req.method === "GET" && requestPath === "/status") {
     const online = [...clients.values()].filter((client) => client.hello).length;
     res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
     res.end(JSON.stringify({ online }));
     return;
   }
   // The game downloads the live game settings here when it starts (GameConfig).
-  if (req.url && req.url.split("?")[0].replace(/\/+$/, "") === "/config") {
+  if (requestPath === "/config") {
     res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
     res.end(JSON.stringify({ values: config ? config.current() : {}, updated: config ? config.updated() : "" }));
     return;
@@ -1237,16 +1229,7 @@ wss.on("connection", (ws, req) => {
     ws.close(1013, "busy");
     return;
   }
-  const remoteAddress = req.socket.remoteAddress || "";
-  const ip = trustedProxy(remoteAddress)
-    ? String(req.headers["x-forwarded-for"] || remoteAddress).split(",")[0].trim()
-    : remoteAddress;
-  const forwardedProto = trustedProxy(remoteAddress)
-    ? String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim().toLowerCase()
-    : "";
-  const loopback = remoteAddress === "::1" || remoteAddress === "127.0.0.1" || remoteAddress === "::ffff:127.0.0.1";
-  const secure = !!req.socket.encrypted || forwardedProto === "https" || loopback;
-  const c = { id: nextId++, ws, ip, secure, tag: null, species: 0, ready: false, room: null, hello: false, chatTimes: [], mutedUntil: 0, alive: true, msgCount: 0, msgWindow: Date.now() };
+  const c = { id: nextId++, ws, ip: requestIp(req), secure: requestIsSecure(req), tag: null, species: 0, ready: false, room: null, hello: false, chatTimes: [], mutedUntil: 0, alive: true, msgCount: 0, msgWindow: Date.now() };
   clients.set(c.id, c);
 
   ws.on("pong", () => (c.alive = true));
@@ -1334,7 +1317,7 @@ async function main() {
   maps = createMaps({ store, log, liveProps: () => catalog.props() });
   profileViews = createProfileViews({
     store, social,
-    adminIds: new Set(String(process.env.ADMIN_ACCOUNT_IDS || "").split(/[\s,]+/).map((x) => x.toLowerCase()).filter(Boolean)),
+    adminIds: parseAdminIds(process.env.ADMIN_ACCOUNT_IDS),
   });
   server.listen(PORT, () => log(`i-Pet Cyber Store 2096 lobby listening on port ${PORT}`));
 }
@@ -1347,4 +1330,9 @@ for (const sig of ["SIGTERM", "SIGINT"]) {
   });
 }
 
-main();
+// A store that can't load must stop the server (the host restarts it), never
+// run it empty: players would be signed out and new data lost.
+main().catch((e) => {
+  log("server could not start:", e && e.message ? e.message : e);
+  process.exit(1);
+});

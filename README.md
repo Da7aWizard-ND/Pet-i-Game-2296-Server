@@ -35,6 +35,12 @@ update the server. The cloud provider's own firewall must also allow TCP 80
 and 443 in.
 The website's live lobby badge reads the online player count from `/status`.
 
+Player addresses (for sign-in limits, gift-code limits and kicks) come from the
+last `X-Forwarded-For` entry when the request arrives from a proxy on the same
+machine (Caddy here). If a host's proxy connects from another address, list it
+in the `TRUSTED_PROXIES` environment variable (comma separated); otherwise every
+player looks like that proxy.
+
 Then put `wss://<duckdns-name>.duckdns.org` in `scripts/net.gd`
 (`SERVER_URL`). The web build on an https page can only connect to `wss://`.
 

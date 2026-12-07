@@ -52,7 +52,7 @@ function serveFile(req, res, file, cacheControl) {
   const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
   if (range) {
     start = range[1] ? Number(range[1]) : 0;
-    end = range[2] ? Number(range[2]) : stat.size - 1;
+    end = range[2] ? Math.min(Number(range[2]), stat.size - 1) : stat.size - 1;
     if (start > end || start >= stat.size) {
       headers["content-range"] = `bytes */${stat.size}`;
       return reply(res, 416, headers, undefined);
