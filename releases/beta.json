@@ -1,16 +1,16 @@
 {
     "channel":  "beta",
-    "version":  "1.15.1",
+    "version":  "1.15.2",
     "min_version":  "1.12.0",
-    "url":  "/releases/iPetSetup-1.15.1.exe",
-    "sha256":  "bae15b86fbb510d54afa52971443ba4d35b9ba0005d976de4e065ba143897cd0",
-    "size":  43065431,
-    "notes":  "1.15.1 beta: the game now runs on a newer version of its engine (Godot 4.7.2) for smoother, more up-to-date play on PC and Android.",
+    "url":  "/releases/iPetSetup-1.15.2.exe",
+    "sha256":  "a0887ce8a0a499d0b65358b5aa1c482a9655bb23fc073a196b57ebfefbf992ec",
+    "size":  43066956,
+    "notes":  "1.15.2 beta: more reliable sign-in and profiles. Your account signs in even if the server doesn\u0027t like your player name, your profile can no longer get stuck refusing to save, and the game tells you when you need to sign in again.",
     "mandatory":  false,
-    "published":  "2026-12-05T11:15:35.341Z",
+    "published":  "2026-12-07T16:39:29.223Z",
     "android":  {
-                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.15.1-beta.apk",
-                    "sha256":  "ab559b615dd6f945df21db4bd5d0404628eb7f201ec1fbc4400cb9483a7c436d",
+                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.15.2-beta.apk",
+                    "sha256":  "6165cde8dafd5c260544956c37ff73a1876d7690155cf6a8766112ad3fd25160",
                     "size":  68014669
                 }
 }
