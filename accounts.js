@@ -4,6 +4,7 @@ const crypto = require("crypto");
 const { promisify } = require("util");
 
 const P = require("./profile");
+const { cleanTag } = require("./filter");
 const { createEconomy } = require("./economy");
 
 const scrypt = promisify(crypto.scrypt);
@@ -309,7 +310,17 @@ function createAccounts({
 
   function restoreSession(c, token) {
     const session = accountForSession(token, c.secure);
-    if (!session) return null;
+    if (!session) {
+      // A hello without a (working) token: this connection is signed out, even if
+      // an earlier hello on it was signed in (the game dropped its token).
+      if (c.account) {
+        c.account = null;
+        c.accountToken = "";
+        c.accountExpiresAt = 0;
+        clearAccountAdmin(c);
+      }
+      return null;
+    }
     c.account = session.key;
     c.accountToken = token;
     c.pid = session.pid;
@@ -1121,8 +1132,13 @@ function createAccounts({
       if (!isPlainObject(ch.identity)) return bad("The pet details are invalid.");
       const id = {};
       if (ch.identity.display_name !== undefined) {
-        if (typeof ch.identity.display_name !== "string" || ch.identity.display_name.length > 24) return bad("Display names are 24 characters at most.");
-        id.display_name = ch.identity.display_name;
+        const name = ch.identity.display_name;
+        // The game uses it as the player's tag, so it must pass the tag rules
+        // (a refused tag would stop the game connecting).
+        if (typeof name !== "string" || (name !== "" && cleanTag(name) !== name)) {
+          return bad("Display names are 3-14 letters, numbers, spaces, _ or - (and must be friendly).");
+        }
+        id.display_name = name;
       }
       if (ch.identity.pet_nickname !== undefined) {
         if (typeof ch.identity.pet_nickname !== "string" || ch.identity.pet_nickname.length > 16) return bad("Pet nicknames are 16 characters at most.");

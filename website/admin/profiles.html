@@ -483,11 +483,11 @@ function drawEdit(d) {
   // Pet
   const petSel = select(PETS.map((n, i) => [String(i), n]), String(p.identity.selected_pet), "Pet");
   const nick = el("input", { type: "text", maxlength: "16", value: p.identity.pet_nickname, "aria-label": "Pet nickname" });
-  const disp = el("input", { type: "text", maxlength: "24", value: p.identity.display_name, "aria-label": "Display name" });
+  const disp = el("input", { type: "text", maxlength: "14", value: p.identity.display_name, "aria-label": "Display name" });
   grid.append(card("Pet",
     el("div", { class: "field" }, el("label", { text: "Pet" }), petSel),
     el("div", { class: "field" }, el("label", { text: "Pet nickname (16 max)" }), nick),
-    el("div", { class: "field" }, el("label", { text: "Display name (24 max)" }), disp)));
+    el("div", { class: "field" }, el("label", { text: "Display name (3-14 letters, numbers, _ or -)" }), disp)));
 
   // Wallet
   const bolts = numberInput(p.wallet.bolts, 1000000000, "Bolts");
