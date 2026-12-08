@@ -55,7 +55,9 @@ const SLOTS = Object.freeze(["hat", "glasses", "collar", "back"]);
 // Version-1 keys that have no section of their own: kept whole in `extra`.
 const EXTRA_KEYS = Object.freeze([
   "record", "daily", "bonus", "guide_done", "ctf_guide_done", "outfits", "specials_seen", "special_daily",
+  "pet_room",
 ]);
+const ROOM_MAX_COPIES = 9;     // RoomCatalog.MAX_COPIES in the game
 
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -206,10 +208,33 @@ function cleanProgress(v) {
   return out;
 }
 
+// Pet Room decor: {items: {id: copies}, placed: {spot: id}}. Ids are checked
+// by the game (RoomCatalog), so new items need no server change; here only the shape.
+function cleanPetRoom(v) {
+  if (!isObj(v)) return undefined;
+  const items = {}, placed = {};
+  if (isObj(v.items)) {
+    for (const [id, n] of Object.entries(v.items).slice(0, 64)) {
+      const c = int(n, 0, ROOM_MAX_COPIES);
+      if (key(id) && c > 0) items[id] = c;
+    }
+  }
+  if (isObj(v.placed)) {
+    for (const [spot, id] of Object.entries(v.placed).slice(0, 32)) {
+      if (key(spot) && key(id) && items[id] > 0) placed[spot] = id;
+    }
+  }
+  return { items, placed };
+}
+
 function cleanExtra(v) {
   if (!isObj(v)) return undefined;
   const out = {};
-  for (const k of EXTRA_KEYS) if (has(v, k) && v[k] !== null && v[k] !== undefined) out[k] = bounded(v[k]);
+  for (const k of EXTRA_KEYS) {
+    if (!has(v, k) || v[k] === null || v[k] === undefined) continue;
+    const c = k === "pet_room" ? cleanPetRoom(v[k]) : bounded(v[k]);
+    if (c !== undefined) out[k] = c;
+  }
   return out;
 }
 
