@@ -1,16 +1,16 @@
 {
     "channel":  "beta",
-    "version":  "1.15.3",
+    "version":  "1.15.4",
     "min_version":  "1.12.0",
-    "url":  "/releases/iPetSetup-1.15.3.exe",
-    "sha256":  "75a343e52320cb7bfd432a1b92fa562e778178f2e0c2683e7f7219b50bc87125",
-    "size":  43070486,
-    "notes":  "1.15.3 beta: phones now check for updates and download the new version for you. Computer pets hide much better: they use every walk-in hiding spot, and the maps have 10 new hiding spots and fairer starting places. Plus server fixes for fairer bolts and steadier games.",
+    "url":  "/releases/iPetSetup-1.15.4.exe",
+    "sha256":  "fc12604b6304371180311b8c6c0c0101e8daa974bf4dc9b1530f443b0deaafda",
+    "size":  43073105,
+    "notes":  "1.15.4 beta: the Pet Room sells a second bed, bath and charging pad, so two pets can nap, bathe or charge at the same time. Pet Care is now a card on the home screen with its own heart-and-paw icon, and your profile name shows straight away after you sign in.",
     "mandatory":  false,
-    "published":  "2026-12-07T19:31:00.918Z",
+    "published":  "2026-12-08T15:35:43.178Z",
     "android":  {
-                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.15.3-beta.apk",
-                    "sha256":  "8cf34a02471fdd5b69b9d93c2a6f3af27bda9d5b0563a704f857f87562228784",
+                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.15.4-beta.apk",
+                    "sha256":  "4b5f763ccded7a1bc37fff22fc497519473f2fb6cb1a18c5b169c63a96f95286",
                     "size":  68022861
                 }
 }
