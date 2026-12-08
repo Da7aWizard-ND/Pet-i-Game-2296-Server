@@ -1,16 +1,16 @@
 {
     "channel":  "beta",
-    "version":  "1.15.5",
+    "version":  "1.15.6",
     "min_version":  "1.12.0",
-    "url":  "/releases/iPetSetup-1.15.5.exe",
-    "sha256":  "426f1040a8d9be4cdb534caa904a90d0fb4c679d58fa37da063b3b8be69d2a82",
-    "size":  43083461,
-    "notes":  "1.15.5 beta: the Pet Room comes alive. Tap any item and it does something, and pets wander over to the decor by themselves. Seven new store items (18 in all), a Warehouse for items you own but don\u0027t have out, selling spare items for half their price, and your room follows your account to a new device.",
+    "url":  "/releases/iPetSetup-1.15.6.exe",
+    "sha256":  "db7941a72fc41e25b03b39ce0fd3e1d93028ff7c5544a4b2b6dbe225abe9b970",
+    "size":  43083943,
+    "notes":  "1.15.6 beta: online play connects to the new server address for everyone, and a Hide pet details button in the Pet Room tucks the needs panel away for a clear view of your pets.",
     "mandatory":  false,
-    "published":  "2026-12-08T17:39:51.979Z",
+    "published":  "2026-12-08T18:54:31.826Z",
     "android":  {
-                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.15.5-beta.apk",
-                    "sha256":  "69733461ad5eb8335b540567ada50fd53cc009d63d70d7b88e9502b02093d97a",
+                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.15.6-beta.apk",
+                    "sha256":  "5dd4ec270c8835b0edbd71a234049f3a3e49707948e86384c3a9e97beafdb9a6",
                     "size":  68035308
                 }
 }
