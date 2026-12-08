@@ -11,7 +11,7 @@
 //                       vending (pays bolts or a pass), arcade (paid here; a timing
 //                       game, so its prize counts toward the unverified cap).
 //   unverified          things only the game can see (offline bot matches, bolt tokens,
-//                       Pet Room rewards, items turned into bolts...) arrive as local
+//                       Pet Room rewards and sales, items turned into bolts...) arrive as local
 //                       transactions: spending is always taken, earning is capped at
 //                       UNVERIFIED_DAY_CAP bolts a day (UTC).
 //
@@ -68,7 +68,7 @@ const SLOT_SYMBOLS = [["bone", 40], ["fish", 25], ["bell", 17], ["star", 10], ["
 // Local transaction reasons the game may send, and whether they may add bolts.
 const LOCAL_REASONS = Object.freeze({
   bot_match: true, tokens: true, freeroam: true, machine_offline: true, item_overflow: true, pet_bond: true, pack_reward: true,
-  care_food: false, care_toy: false, care_theme: false, care_decor: false, bonus_slot: false, legacy_sync: true, other: true,
+  care_food: false, care_toy: false, care_theme: false, care_decor: false, care_sell: true, bonus_slot: false, legacy_sync: true, other: true,
 });
 
 const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
