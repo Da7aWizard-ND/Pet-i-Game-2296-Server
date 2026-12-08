@@ -1056,13 +1056,26 @@ function createAccounts({
   // bolts and passes go through the wallet ledger ("admin_edit"), and each edit
   // is written to the account's admin log (who, when, what changed, note).
 
+  // The profile as a game gets it. A player who never picked a name (blank, or
+  // the game's automatic PetNN) is shown under their account username.
+  function profileForGame(account) {
+    const p = account.profile;
+    const id = p && p.identity ? p.identity : null;
+    const name = id && typeof id.display_name === "string" ? id.display_name : "";
+    if (id && (name === "" || /^Pet\d{2}$/.test(name))) {
+      const username = cleanTag(typeof account.username === "string" ? account.username : "");
+      if (username) return { ...p, identity: { ...id, display_name: username } };
+    }
+    return p;
+  }
+
   // Tell every game signed in to this account that the server profile changed.
   function pushAdminProfile(key, account) {
     for (const client of clients.values()) {
       if (client.account !== key) continue;
       if (speaksProfile2(client)) {
         send(client, {
-          t: "profile", reason: "admin", profile: account.profile,
+          t: "profile", reason: "admin", profile: profileForGame(account),
           profile_revision: account.profileRevision, is_new: false,
         });
       } else {
@@ -1340,7 +1353,7 @@ function createAccounts({
 
   function sendProfile(c, account, reason) {
     send(c, {
-      t: "profile", reason, profile: account.profile,
+      t: "profile", reason, profile: profileForGame(account),
       profile_revision: getProfileRevision(account), is_new: P.isEmptyProfile(account.profile),
     });
   }
