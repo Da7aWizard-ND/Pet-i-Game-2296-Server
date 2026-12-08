@@ -160,7 +160,7 @@ nav{position:sticky;top:0;z-index:20;background:rgba(23,12,43,.94);backdrop-filt
 .fam li i{width:14px;height:14px;border-radius:4px;margin-top:5px;background:var(--c);border:2px solid var(--ink2)}
 .fam li b{color:var(--ink)}
 .fam li span{grid-column:2;color:var(--soft)}
-.howsp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-top:24px}.howsp .hs{grid-column:span 2}.howsp .hs.mach{grid-column:span 3}
+.howsp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-top:24px}.howsp .hs{grid-column:span 2}.howsp .hs.mach{grid-column:span 2}
 @media (max-width:900px){.howsp{grid-template-columns:minmax(0,1fr)}.howsp .hs,.howsp .hs.mach{grid-column:auto}}
 .hs{background:var(--panel);border:3px solid var(--ink2);border-radius:18px;padding:16px 18px;box-shadow:5px 6px 0 var(--ink2)}
 .hs h3{color:var(--cyan);margin-bottom:4px}.hs p{margin:0;color:var(--soft);font-size:15px}
@@ -299,6 +299,8 @@ footer{background:#0c0618;border-top:3px solid var(--ink2)}
 .account-admin b{color:var(--gold);font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-right:4px}
 .account-admin a{min-height:40px;display:inline-flex;align-items:center;padding:8px 14px;border:2px solid var(--ink2);border-radius:10px;background:var(--cyan);color:#10071d;font:700 15px Fredoka,sans-serif;text-decoration:none;box-shadow:3px 4px 0 var(--ink2)}
 .account-admin a:hover,.account-admin a:focus-visible{filter:brightness(1.12)}
+.account-admin-launch{display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border:2px solid var(--ink2);border-radius:10px;background:var(--gold);color:#10071d;font:700 15px Fredoka,sans-serif;text-decoration:none;box-shadow:3px 4px 0 var(--ink2)}
+.account-admin-launch:hover,.account-admin-launch:focus-visible{filter:brightness(1.1);outline:3px solid var(--cyan);outline-offset:2px}
 .account-season{color:var(--soft);font-size:13px}
 [hidden]{display:none!important}
 @media (max-width:700px){.account-layout{grid-template-columns:minmax(0,1fr)}.account-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -431,6 +433,8 @@ footer{background:#0c0618;border-top:3px solid var(--ink2)}
       <div class="hs"><h3>Lucky finds</h3><p>Stay in a hiding spot for 5 seconds and there's a 1 in 10 chance of finding a special item tucked inside. One lucky find a match.</p></div>
       <div class="hs mach"><img src="img/claw.png" alt="The claw machine"><div><h3>Claw machine</h3><p>2 bolts a try, 3 tries a match, and about 1 win in 5. It flashes and jingles while you play, so the Catchers can hear you.</p></div></div>
       <div class="hs mach"><img src="img/vending.png" alt="The vending machine"><div><h3>Vending machine</h3><p>A sticky note with a 3-digit code is hidden in one hiding spot. Hide there to find it. Type the code and you get 8 seconds of safety to pick any Common or Rare item. No code? Pay 100 bolts instead, with no safety. One item a match.</p></div></div>
+      <div class="hs mach"><img src="img/slot_machine.png" alt="Lucky Paws slot machine"><div><h3>Slot machine: Lucky Paws</h3><p>Hiders get 5 pulls per match. Bet 5, 10 or 20 bolts; three matching symbols pay up to 150 bolts per 1× bet, and three golden paws win the 250-bolt jackpot.</p></div></div>
+      <div class="hs mach"><img src="img/arcade.png" alt="Neon Stop arcade machine"><div><h3>Arcade: Neon Stop</h3><p>Hiders pay 2 bolts to stop the moving light in the jackpot zone. Win 8–20 bolts; you get 3 tries per match, and each try gets harder. It flashes and beeps, so Catchers can hear you.</p></div></div>
     </div>
     <h3 style="margin-top:30px;color:var(--gold)">All 28 items</h3>
     <div class="spx" id="spgrid"></div>
@@ -446,7 +450,7 @@ footer{background:#0c0618;border-top:3px solid var(--ink2)}
         <div id="wardlist"></div></div>
       <div class="earn"><h3>Earn bolts by playing</h3>
         <ul><li>+5 bolts for every match you finish</li><li>+10 more when your side wins</li><li>+5 more for surviving the final 30 seconds</li><li>Five new daily challenges every day</li><li>Buy up to five bonus challenge slots for tougher goals</li><li>+60 bolts each when your Pack finishes its weekly Pack Heist</li><li>10 bolts for every bolt token you grab (up to 50 a match)</li><li>Gift codes from The Data Wizard</li></ul>
-        <p>Spend bolts in the Wardrobe, on claw machine tries and on vending machine items. In the Wardrobe, hover over any item to try it on before you buy. Goldfish can't wear collars or back items (the bowl's in the way), and snakes can't wear back items.</p></div>
+        <p>Spend bolts in the Wardrobe, on claw and arcade tries, slot machine pulls and vending machine items. In the Wardrobe, hover over any item to try it on before you buy. Goldfish can't wear collars or back items (the bowl's in the way), and snakes can't wear back items.</p></div>
     </div>
   </div>
 </section>
@@ -489,7 +493,7 @@ footer{background:#0c0618;border-top:3px solid var(--ink2)}
   <div class="wrap">
     <h2>Play online</h2>
     <p class="lead">Make a room and share its code, or browse open games. Up to 8 players per room, with computer pets filling the gaps. Chat is filtered and players can be reported. Your progress is saved on the i-Pet server.</p>
-    <p>The host can switch on <b>Special items &amp; machines</b>. Everyone brings their equipped item, and bolt tokens, the claw and vending machines and lucky finds work for every player. These games don't count for Paw Points, so the leaderboards stay fair. Pack-only games always keep special items off.</p>
+    <p>The host can switch on <b>Special items &amp; machines</b>. Everyone brings their equipped item, and bolt tokens, the claw, arcade, slot and vending machines and lucky finds work for every player. These games don't count for Paw Points, so the leaderboards stay fair. Pack-only games always keep special items off.</p>
     <p>A name bubble floats over every pet: players show their tag, Pack tag and rank, and computer pets get their own made-up tags starting with "cbot". A hidden pet on the other side never shows its bubble, so tags can't give anyone away. Turn bubbles to "Players only" or off in Settings.</p>
     <h3 style="margin-top:28px;color:var(--gold)">Paw Points and season ranks</h3>
     <p>Online matches earn Paw Points. Climb six ranks every monthly "Stocktake" season. Your rank shows as a coloured dot next to your name.</p>
@@ -550,7 +554,7 @@ footer{background:#0c0618;border-top:3px solid var(--ink2)}
     <details><summary>How do I reset my password?</summary><p>Choose Sign in, then Forgot password. A reset code is sent to the email address on your account. Reset email delivery depends on the game server's email settings.</p></details>
     <details><summary>Is online chat safe?</summary><p>Chat is filtered, quick-chat phrases are built in, and players can be reported or removed from a room by its host.</p></details>
     <details><summary>Which modes can I play online?</summary><p>Classic matches are online today. Every mode can be played offline.</p></details>
-    <details><summary>What are bolts for?</summary><p>Bolts buy Wardrobe items, claw machine tries and vending machine items. You earn them by finishing matches, winning, surviving the final 30 seconds, daily challenges, your Pack's weekly goal and bolt tokens you grab in a match.</p></details>
+    <details><summary>What are bolts for?</summary><p>Bolts buy Wardrobe items, claw and arcade tries, slot machine pulls and vending machine items. You earn them by finishing matches, winning, surviving the final 30 seconds, daily challenges, your Pack's weekly goal and bolt tokens you grab in a match.</p></details>
     <details><summary>What are gift codes?</summary><p>12-digit codes The Data Wizard shares for bolts, special items or Wardrobe items. Redeem one on your Profile page while you're online. Each code works once, for one player, and runs out after its end date.</p></details>
     <details><summary>Can I buy special items?</summary><p>No. Nothing in the game costs real money. You win special items at the claw machine, pick them at the vending machine or find them in hiding spots.</p></details>
     <details><summary>Are special items fair online?</summary><p>They're off unless the host switches them on, and games with special items don't count for Paw Points. Every item has a counter, so the other side can fight back.</p></details>
@@ -685,6 +689,7 @@ footer{background:#0c0618;border-top:3px solid var(--ink2)}
             <section class="account-collection"><h4>Equipped look</h4><div class="account-chips" id="account-outfit"></div></section>
           </div>
         </div>
+        <a class="account-admin-launch" id="account-admin-launch" href="/admin/panel.html" hidden>Open hidden admin panel</a>
         <div class="account-admin" id="account-admin-links" hidden><b>Admin tools</b><a href="/admin/panel.html">Admin panel</a><a href="/admin/studio.html">Live Asset Studio</a><a href="/admin/maps.html">Map editor</a><a href="/admin/sprites.html">Sprite editor</a><a href="/admin/profiles.html">Profile viewer</a></div>
         <div class="account-footer"><p class="account-message" id="account-profile-message" role="status" aria-live="polite"></p><button class="account-action account-logout" id="account-logout" type="button">Sign out</button></div>
       </section>
@@ -773,10 +778,11 @@ const RARE = {common:"#9fe8ff",rare:"#c77dff",legendary:"#ffd23f"};
 const SIDE = {hider:"Hiders",catcher:"Catchers",both:"Everyone"};
 document.getElementById("spgrid").innerHTML = SPECIALS.map(([id,n,side,r,b,c,f]) => `<div class="spi"><img src="img/sp/${id}.png" alt="" loading="lazy"><b>${esc(n)}</b><span class="t" style="color:${RARE[r]}">${r} <i>· for ${SIDE[side]}</i></span><p>${esc(b)}.</p><p class="c">Counter: ${esc(c)}. ${esc(f)}.</p></div>`).join("");
 
-const WARD = {"Hats": [["Party Hat", 20, ""], ["Antenna", 25, ""], ["Big Bow", 30, ""], ["Chef Hat", 35, ""], ["Baseball Cap", 40, "cap"], ["Top Hat", 45, ""], ["Headphones", 50, ""], ["Cowboy Hat", 55, "cowboy"], ["Propeller", 60, ""], ["Pirate Hat", 65, "pirate"], ["Wizard Hat", 70, "wizard"], ["Viking Helmet", 75, "viking"], ["Neon Halo", 80, ""], ["Royal Crown", 100, "crown"]], "Glasses": [["Round Specs", 30, "specs"], ["Heart Glasses", 35, "hearts"], ["Star Shades", 40, "stars"], ["Neon Visor", 45, "visor"], ["Aviator Shades", 50, "aviators"], ["Cat-Eye Glasses", 55, "catseye"], ["Flower Frames", 60, "flower"], ["3-D Glasses", 65, "pixel"], ["Prism Specs", 70, "prism"], ["Bolt Shades", 75, "bolt"], ["Racer Goggles", 80, "racer"]], "Collars": [["Bow Tie", 25, "bowtie"], ["Bandana", 30, "bandana"], ["Neon Spike Collar", 45, "spikes"], ["Gold Chain", 60, "chain"]], "Back": [["Backpack", 60, "backpack"], ["Super Cape", 80, "cape"], ["Robo Wings", 110, "wings"], ["Jetpack", 120, "jetpack"]]};
+const WARD = {"Hats": [["Party Hat", 20, "party"], ["Antenna", 25, "antenna"], ["Big Bow", 30, "bow"], ["Chef Hat", 35, "chef"], ["Baseball Cap", 40, "cap"], ["Top Hat", 45, "tophat"], ["Headphones", 50, "headphones"], ["Cowboy Hat", 55, "cowboy"], ["Propeller", 60, "propeller"], ["Pirate Hat", 65, "pirate"], ["Wizard Hat", 70, "wizard"], ["Viking Helmet", 75, "viking"], ["Neon Halo", 80, "halo"], ["Royal Crown", 100, "crown"]], "Glasses": [["Round Specs", 30, "specs"], ["Heart Glasses", 35, "hearts"], ["Star Shades", 40, "stars"], ["Neon Visor", 45, "visor"], ["Aviator Shades", 50, "aviators"], ["Cat-Eye Glasses", 55, "catseye"], ["Flower Frames", 60, "flower"], ["3-D Glasses", 65, "pixel"], ["Prism Specs", 70, "prism"], ["Bolt Shades", 75, "bolt"], ["Racer Goggles", 80, "racer"]], "Collars": [["Bow Tie", 25, "bowtie"], ["Bandana", 30, "bandana"], ["Neon Spike Collar", 45, "spikes"], ["Gold Chain", 60, "chain"]], "Back": [["Backpack", 60, "backpack"], ["Super Cape", 80, "cape"], ["Robo Wings", 110, "wings"], ["Jetpack", 120, "jetpack"]]};
+const WARD_VECTOR = new Set(["party", "antenna", "bow", "chef", "tophat", "headphones", "propeller", "halo"]);
 document.getElementById("wardlist").innerHTML = Object.entries(WARD).map(([slot, list]) =>
   `<h3 class="wslot">${slot}</h3><ul class="price">` + list.map(([n,p,img]) =>
-    `<li>${img ? `<img src="img/ward/${img}.png" alt="" loading="lazy">` : ""}<span>${n}</span><b>${p} bolts</b></li>`).join("") + `</ul>`).join("");
+    `<li>${img ? `<img src="img/ward/${img}.${WARD_VECTOR.has(img) ? "svg" : "png"}" alt="" loading="lazy">` : ""}<span>${n}</span><b>${p} bolts</b></li>`).join("") + `</ul>`).join("");
 
 const RANKS = [["Bargain Bin",0,"#9a8fb8"],["Clearance Rack",100,"#ff8c1a"],["Shelf Pet",300,"#33ffe0"],["Display Window",700,"#ff3fb4"],["Premium Pod",1500,"#9b5cff"],["Golden Collar",3000,"#ffd23f"]];
 document.getElementById("ranks").innerHTML = RANKS.map(([n,at,c],i) => `<div class="rank" style="--c:${c}"><div class="bar" style="height:${28 + i * 22}px"></div><b>${n}</b><small>${at.toLocaleString("en")} PP</small></div>`).join("");
@@ -793,6 +799,7 @@ const siteMenu = document.getElementById("site-menu");
 const signedOutView = document.getElementById("account-signed-out");
 const signedInView = document.getElementById("account-signed-in");
 const resetRequested = new URLSearchParams(location.search).get("account") === "reset";
+const ADMIN_PANEL_EMAIL = "data.wizard.ndw@gmail.com";
 let accountData = null;
 function setSiteMenuOpen(open) {
   siteMenu.hidden = !open;
@@ -866,6 +873,8 @@ function setAccountSignedIn(data) {
   signedInView.hidden = false;
   registerTriggers.forEach(trigger => trigger.hidden = true);
   accountTriggerLabel.textContent = "My profile";
+  document.getElementById("account-admin-launch").hidden =
+    String(data.email || "").trim().toLowerCase() !== ADMIN_PANEL_EMAIL;
   document.getElementById("account-admin-links").hidden = !data.admin;
   const profile = data.profile && typeof data.profile === "object" ? data.profile : {};
   const player = data.player && typeof data.player === "object" ? data.player : {};
@@ -1146,6 +1155,7 @@ document.getElementById("account-logout").addEventListener("click", async event 
   try {
     await accountRequest("/api/logout", {});
     accountData = null;
+    document.getElementById("account-admin-launch").hidden = true;
     document.getElementById("account-admin-links").hidden = true;
     registerTriggers.forEach(trigger => trigger.hidden = false);
     accountTriggerLabel.textContent = "Sign in";
