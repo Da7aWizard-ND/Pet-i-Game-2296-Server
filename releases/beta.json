@@ -1,16 +1,16 @@
 {
     "channel":  "beta",
-    "version":  "1.15.6",
+    "version":  "1.15.7",
     "min_version":  "1.12.0",
-    "url":  "/releases/iPetSetup-1.15.6.exe",
-    "sha256":  "db7941a72fc41e25b03b39ce0fd3e1d93028ff7c5544a4b2b6dbe225abe9b970",
-    "size":  43083943,
-    "notes":  "1.15.6 beta: online play connects to the new server address for everyone, and a Hide pet details button in the Pet Room tucks the needs panel away for a clear view of your pets.",
+    "url":  "/releases/iPetSetup-1.15.7.exe",
+    "sha256":  "c163c2298f06f1f7471f578647d756263dcc2f764f964d3fb329c6445b1f72d8",
+    "size":  43084047,
+    "notes":  "1.15.7 beta: a small update. The game plays the same as 1.15.6, and the website guide now covers the Lucky Paws slot machine and the Neon Stop arcade.",
     "mandatory":  false,
-    "published":  "2026-12-08T18:54:31.826Z",
+    "published":  "2026-12-09T06:59:57.911Z",
     "android":  {
-                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.15.6-beta.apk",
-                    "sha256":  "5dd4ec270c8835b0edbd71a234049f3a3e49707948e86384c3a9e97beafdb9a6",
+                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.15.7-beta.apk",
+                    "sha256":  "251673a6ea539dae4dacf56c49736113bc198d5545a9536a18b8c317ed3f134a",
                     "size":  68035308
                 }
 }
