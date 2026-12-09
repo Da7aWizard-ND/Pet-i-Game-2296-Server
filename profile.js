@@ -55,9 +55,11 @@ const SLOTS = Object.freeze(["hat", "glasses", "collar", "back"]);
 // Version-1 keys that have no section of their own: kept whole in `extra`.
 const EXTRA_KEYS = Object.freeze([
   "record", "daily", "bonus", "guide_done", "ctf_guide_done", "outfits", "specials_seen", "special_daily",
-  "pet_room",
+  "pet_room", "pet_care",
 ]);
 const ROOM_MAX_COPIES = 9;     // RoomCatalog.MAX_COPIES in the game
+const PET_MAX = 3;             // PetCare.MAX_PETS
+const PET_NAME_MAX = 16;       // MatchSettings.PET_NAME_MAX
 
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -227,12 +229,39 @@ function cleanPetRoom(v) {
   return { items, placed };
 }
 
+// Pet Care pets: {pets: [{species, name, needs...}], active, updated}. Up to 3
+// pets with unique, non-empty names; needs 0-100. None at all = not sent, so
+// a bad save can never wipe the account's pets.
+function cleanPetCare(v) {
+  if (!isObj(v) || !Array.isArray(v.pets)) return undefined;
+  const num = (x, max, d) => (typeof x === "number" && Number.isFinite(x) ? Math.min(max, Math.max(0, x)) : d);
+  const pets = [], names = new Set();
+  for (const p of v.pets.slice(0, PET_MAX)) {
+    if (!isObj(p)) continue;
+    const species = int(p.species, 0, SPECIES_COUNT - 1);
+    const name = text(p.name, PET_NAME_MAX);
+    if (species === undefined || !name || names.has(name.toLowerCase())) continue;
+    names.add(name.toLowerCase());
+    const q = { species, name };
+    for (const n of ["hunger", "fun", "energy", "hygiene", "charge"]) q[n] = num(p[n], 100, 100);
+    q.bond = num(p.bond, 1000, 0);
+    q.low_for = num(p.low_for, 86400, 0);
+    q.poop_t = num(p.poop_t, 21600, 0);
+    q.pee_t = num(p.pee_t, 10800, 0);
+    for (const b of ["asleep", "charging", "glitch"]) q[b] = p[b] === true;
+    q.adopted = typeof p.adopted === "string" && /^\d{4}-\d{2}-\d{2}$/.test(p.adopted) ? p.adopted : "";
+    pets.push(q);
+  }
+  if (!pets.length) return undefined;
+  return { pets, active: int(v.active, 0, pets.length - 1) ?? 0, updated: int(v.updated, 0, 2 ** 32) ?? 0 };
+}
+
 function cleanExtra(v) {
   if (!isObj(v)) return undefined;
   const out = {};
   for (const k of EXTRA_KEYS) {
     if (!has(v, k) || v[k] === null || v[k] === undefined) continue;
-    const c = k === "pet_room" ? cleanPetRoom(v[k]) : bounded(v[k]);
+    const c = k === "pet_room" ? cleanPetRoom(v[k]) : k === "pet_care" ? cleanPetCare(v[k]) : bounded(v[k]);
     if (c !== undefined) out[k] = c;
   }
   return out;
