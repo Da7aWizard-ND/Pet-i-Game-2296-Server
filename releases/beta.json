@@ -1,16 +1,16 @@
 {
     "channel":  "beta",
-    "version":  "1.15.7",
+    "version":  "1.15.8",
     "min_version":  "1.12.0",
-    "url":  "/releases/iPetSetup-1.15.7.exe",
-    "sha256":  "c163c2298f06f1f7471f578647d756263dcc2f764f964d3fb329c6445b1f72d8",
-    "size":  43084047,
-    "notes":  "1.15.7 beta: a small update. The game plays the same as 1.15.6, and the website guide now covers the Lucky Paws slot machine and the Neon Stop arcade.",
+    "url":  "/releases/iPetSetup-1.15.8.exe",
+    "sha256":  "3c64d6173b027c891d0943fe3b098ac1e191b1f8b20eb64dfe32a003bcef25ba",
+    "size":  43087560,
+    "notes":  "1.15.8 beta: name each pet when you adopt it (every pet now has its own name), put a pet up for adoption, and when you sign in your Pet Care pets follow your account to a new phone or PC.",
     "mandatory":  false,
-    "published":  "2026-12-09T06:59:57.911Z",
+    "published":  "2026-12-09T20:27:02.156Z",
     "android":  {
-                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.15.7-beta.apk",
-                    "sha256":  "251673a6ea539dae4dacf56c49736113bc198d5545a9536a18b8c317ed3f134a",
-                    "size":  68035308
+                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.15.8-beta.apk",
+                    "sha256":  "5032bf91850a51345e7d9f7278a0cc799ab71e949e3586339a0ca0cb7c89033f",
+                    "size":  68039404
                 }
 }
