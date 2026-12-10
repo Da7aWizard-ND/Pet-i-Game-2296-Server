@@ -1,16 +1,16 @@
 {
     "channel":  "beta",
-    "version":  "1.15.8",
+    "version":  "1.15.9",
     "min_version":  "1.12.0",
-    "url":  "/releases/iPetSetup-1.15.8.exe",
-    "sha256":  "3c64d6173b027c891d0943fe3b098ac1e191b1f8b20eb64dfe32a003bcef25ba",
-    "size":  43087560,
-    "notes":  "1.15.8 beta: name each pet when you adopt it (every pet now has its own name), put a pet up for adoption, and when you sign in your Pet Care pets follow your account to a new phone or PC.",
+    "url":  "/releases/iPetSetup-1.15.9.exe",
+    "sha256":  "5cb250325b781ac5298894f28a142f098635acac7800173ccc45615bfe246531",
+    "size":  46722303,
+    "notes":  "1.15.9 beta: 25 new Wardrobe items (10 collars, 10 backpacks, 4 glasses and a Santa Hat, 58 in all), and festive themes: Christmas and Birthday decorations across the menus, Pet Care, levels, machines and mini games.",
     "mandatory":  false,
-    "published":  "2026-12-09T20:27:02.156Z",
+    "published":  "2026-12-10T20:14:51.066Z",
     "android":  {
-                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.15.8-beta.apk",
-                    "sha256":  "5032bf91850a51345e7d9f7278a0cc799ab71e949e3586339a0ca0cb7c89033f",
-                    "size":  68039404
+                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.15.9-beta.apk",
+                    "sha256":  "77a2a3be8d547526c57b77d6ae785c743ecefb50a2620b0141687e795ca6cd32",
+                    "size":  71622456
                 }
 }
