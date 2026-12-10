@@ -194,6 +194,138 @@ nav{position:sticky;top:0;z-index:20;background:rgba(23,12,43,.94);backdrop-filt
 .earn ul{margin:0 0 6px;padding-left:20px;color:var(--soft)}
 .earn li{margin:4px 0}
 @media (max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+/* pet room: a little playable room, like the game's Pet Care screen */
+.petroom{position:relative;background:radial-gradient(70% 60% at 85% 10%,rgba(255,63,180,.16),transparent 70%),radial-gradient(60% 50% at 0% 90%,rgba(51,255,224,.12),transparent 70%),var(--bg)}
+.pr-intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 40px;align-items:end}
+.pr-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.pr-stats li{display:grid;justify-items:center;min-width:108px;padding:8px 12px 10px;background:var(--ink2);border:3px solid var(--line);border-radius:14px;transform:rotate(var(--r,0deg))}
+.pr-stats li:nth-child(1){--r:-2deg;border-color:var(--gold)}.pr-stats li:nth-child(2){--r:1.5deg;border-color:var(--pink)}.pr-stats li:nth-child(3){--r:1deg;border-color:var(--cyan)}.pr-stats li:nth-child(4){--r:-1.5deg;border-color:var(--green)}
+.pr-stats b{font:400 34px/1 "Luckiest Guy",sans-serif;color:var(--gold);text-shadow:2px 3px 0 #000}
+.pr-stats li:nth-child(2) b{color:var(--pink)}.pr-stats li:nth-child(3) b{color:var(--cyan)}.pr-stats li:nth-child(4) b{color:var(--green)}
+.pr-stats span{font-size:13px;color:var(--soft);white-space:nowrap}
+@media (max-width:820px){.pr-intro{grid-template-columns:minmax(0,1fr)}.pr-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.pr-stats li{min-width:0}}
+@media (max-width:480px){.pr-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pr-stage{display:grid;grid-template-columns:minmax(0,7fr) minmax(280px,4fr);gap:22px;margin-top:30px;align-items:stretch}
+@media (max-width:900px){.pr-stage{grid-template-columns:minmax(0,1fr)}}
+/* the room */
+.pr-room{position:relative;aspect-ratio:16/10.5;border-radius:22px;border:4px solid var(--ink2);overflow:hidden;box-shadow:0 0 0 4px var(--cyan),0 0 40px rgba(51,255,224,.3),8px 10px 0 4px var(--ink2);isolation:isolate}
+.pr-tag{position:absolute;z-index:9;top:10px;right:12px;background:var(--pink);color:var(--ink2);font:400 15px "Luckiest Guy",sans-serif;letter-spacing:.03em;padding:5px 11px;border-radius:9px;border:3px solid var(--ink2);box-shadow:3px 3px 0 var(--ink2);transform:rotate(2deg);pointer-events:none}
+.pr-wall{position:absolute;inset:0 0 44% 0;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(0,0,0,.14) 46px 48px),linear-gradient(180deg,color-mix(in srgb,var(--wall) 82%,#000),var(--wall));transition:background .4s}
+.pr-wall::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(0,0,0,.5));border-top:2px solid rgba(0,0,0,.4)}
+.pr-floor{position:absolute;inset:56% 0 0 0;background:var(--floor) 0 0/96px 96px;box-shadow:inset 0 30px 40px -20px rgba(0,0,0,.6)}
+.pr-thing{position:absolute;padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 100%;transition:filter .15s}
+.pr-thing img{width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 6px 4px rgba(0,0,0,.4))}
+.pr-thing:hover{filter:brightness(1.18) drop-shadow(0 0 10px rgba(51,255,224,.6))}
+.pr-thing:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:10px}
+.pr-window{left:37%;top:5%;width:26%;height:32%;border:5px solid var(--ink2);border-radius:6px;overflow:hidden;background:linear-gradient(180deg,#0d0730,#2b1260 70%,#ff3fb4 140%);transform-origin:50% 50%}
+.pr-window::before{content:"";position:absolute;z-index:2;left:50%;top:0;bottom:0;width:5px;margin-left:-2px;background:var(--ink2)}
+.pr-window::after{content:"";position:absolute;z-index:2;top:46%;left:0;right:0;height:5px;background:var(--ink2)}
+.pr-city{position:absolute;inset:auto 0 0 0;height:62%;background:radial-gradient(circle,#ffd23f 0 1.5px,transparent 2px) 6px 8px/19px 17px,radial-gradient(circle,#33ffe0 0 1.5px,transparent 2px) 13px 3px/31px 23px,#1d1040;clip-path:polygon(0 30%,12% 30%,12% 10%,16% 10%,16% 40%,30% 40%,30% 0,34% 0,34% 20%,52% 20%,52% 45%,55% 45%,55% 5%,72% 5%,72% 35%,76% 35%,76% 15%,100% 15%,100% 100%,0 100%)}
+.pr-curtain{position:absolute;z-index:3;top:0;bottom:0;left:0;width:50%;background:repeating-linear-gradient(90deg,#c43a86 0 10px,#a12a6c 10px 20px);border-right:3px solid var(--ink2);transform:translateX(-102%);transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.pr-curtain.r{left:auto;right:0;border-right:0;border-left:3px solid var(--ink2);transform:translateX(102%)}
+.pr-window.shut .pr-curtain{transform:none}
+.pr-sign{left:5%;top:8%;width:11%}
+.pr-plant{left:22.5%;top:-1%;width:11%}
+.pr-cattree{left:1.5%;top:28%;width:9%;z-index:2}
+.pr-trolley{left:66%;top:30%;width:10%;z-index:2}
+.pr-bin{left:88%;top:34%;width:7.5%;z-index:2}
+.pr-rug{left:39%;top:63%;width:22%;z-index:1}
+.pr-sign.c1 img{filter:hue-rotate(110deg) drop-shadow(0 6px 4px rgba(0,0,0,.4))}.pr-sign.c2 img{filter:hue-rotate(220deg) drop-shadow(0 6px 4px rgba(0,0,0,.4))}
+.pr-bed{position:absolute;left:12%;top:68%;width:19%;aspect-ratio:2/1.1;border-radius:50%;background:radial-gradient(ellipse 60% 50% at 50% 45%,#f3e6c9 0 60%,transparent 62%),radial-gradient(ellipse at 50% 40%,#7a3fc0,#4a2185);border:3px solid var(--ink2);box-shadow:0 0 0 2px var(--cyan) inset,0 8px 0 rgba(0,0,0,.35)}
+.pr-bowl{position:absolute;left:31%;top:84%;width:8%;aspect-ratio:2.2/1;border-radius:6px 6px 40% 40%;background:#33c8ff;border:3px solid var(--ink2);box-shadow:inset 0 5px 0 rgba(255,255,255,.35)}
+.pr-bowl::before{content:"";position:absolute;left:12%;right:12%;top:-6px;height:9px;border-radius:50% 50% 30% 30%;background:#c9894a;border:2px solid var(--ink2);transform:scaleY(0);transform-origin:50% 100%;transition:transform .3s}
+.pr-bowl.full::before{transform:none}
+.pr-pad{position:absolute;left:63%;top:80%;width:14%;aspect-ratio:2.6/1;border-radius:50%;background:radial-gradient(ellipse,#0f2a24 0 45%,#2bd18c 47% 52%,#0f2a24 54% 70%,#1a3b33 72%);border:3px solid var(--ink2);transition:box-shadow .3s}
+.pr-pad.on{box-shadow:0 0 22px 6px rgba(108,255,90,.6)}
+.pr-tub{position:absolute;left:79%;top:62%;width:18%;aspect-ratio:2/1;border-radius:14px 14px 40% 40%;background:linear-gradient(180deg,#9fdcff 0 30%,#f4f8ff 30%);border:3px solid var(--ink2);box-shadow:0 8px 0 rgba(0,0,0,.3)}
+.pr-tub::before{content:"";position:absolute;right:10%;top:-28%;width:6%;height:30%;background:var(--ink2);border-radius:3px 3px 0 0}
+.pr-pet{position:absolute;z-index:5;left:var(--x);top:var(--y,64%);width:15.5%;transform:translate(-50%,-70%);transition:left 1s cubic-bezier(.5,0,.3,1),top 1s cubic-bezier(.5,0,.3,1)}
+.pr-pet img{width:100%;height:auto;filter:drop-shadow(0 8px 5px rgba(0,0,0,.5));animation:pr-idle 1.6s ease-in-out infinite;transform-origin:50% 100%}
+.pr-pet.flip img{scale:-1 1}
+.pr-pet.walk img{animation:pr-hop .32s ease-in-out infinite}
+.pr-pet.happy img{animation:pr-joy .5s ease-in-out 3}
+.pr-pet.asleep img{animation:pr-sleep 2.6s ease-in-out infinite}
+@keyframes pr-idle{50%{transform:scale(1.03,.97)}}
+@keyframes pr-hop{50%{transform:translateY(-12%) rotate(-3deg)}}
+@keyframes pr-joy{30%{transform:translateY(-22%) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
+@keyframes pr-sleep{50%{transform:scale(1.02,.95)}}
+.pr-bubble{position:absolute;z-index:6;left:50%;bottom:100%;width:max-content;max-width:min(240px,40vw);padding:6px 11px;border:2px solid var(--cyan);border-radius:12px;background:var(--ink2);color:var(--ink);font:600 clamp(11px,1.4vw,15px)/1.25 Fredoka,sans-serif;text-align:center;transform:translate(-50%,-6px) scale(.6);opacity:0;transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1);pointer-events:none;white-space:pre-line}
+.pr-bubble::after{content:"";position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:var(--cyan)}
+.pr-bubble.show{opacity:1;transform:translate(-50%,-10px) scale(1)}
+.pr-fx{position:absolute;inset:-20% -20% 0;pointer-events:none}
+.pr-fx i{position:absolute;font-style:normal;font:400 clamp(14px,2vw,22px) "Luckiest Guy",sans-serif;animation:pr-rise 1.4s ease-out forwards}
+@keyframes pr-rise{from{opacity:0;transform:translateY(10px) scale(.6)}20%{opacity:1}to{opacity:0;transform:translateY(-60px) scale(1.1)}}
+.pr-fx b{position:absolute;width:12px;height:12px;border-radius:50%;background:rgba(220,245,255,.9);border:2px solid #7fd4ff;animation:pr-rise 1.3s ease-out forwards}
+.pr-fx img{position:absolute;width:34%;left:60%;bottom:0;animation:pr-ball .9s cubic-bezier(.3,0,.6,1) 2}
+@keyframes pr-ball{50%{transform:translate(40%,-120%) rotate(200deg)}}
+.pr-night{position:absolute;inset:0;z-index:7;background:radial-gradient(60% 70% at var(--nx,20%) 75%,transparent,rgba(6,2,20,.78));opacity:0;transition:opacity .6s;pointer-events:none}
+.pr-room.night .pr-night{opacity:1}
+.pr-thing.wobble{animation:pr-wobble .6s ease-in-out}
+.pr-thing.roll{animation:pr-roll 1.2s ease-in-out}
+.pr-thing.sparkle{animation:pr-spark .8s ease-out}
+@keyframes pr-wobble{25%{transform:rotate(-7deg)}50%{transform:rotate(6deg)}75%{transform:rotate(-3deg)}}
+@keyframes pr-roll{40%{transform:translateX(-40%) rotate(-4deg)}70%{transform:translateX(15%) rotate(3deg)}}
+@keyframes pr-spark{40%{filter:brightness(1.6) drop-shadow(0 0 14px #ffd23f)}}
+/* the care panel, like the game's needs card */
+.pr-panel{display:flex;flex-direction:column;gap:10px;background:linear-gradient(170deg,#1c0f33,#120820);border:3px solid var(--cyan);border-radius:20px;padding:16px 18px 18px;box-shadow:0 0 30px rgba(51,255,224,.18),6px 7px 0 var(--ink2)}
+.pr-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pr-tabs button{display:grid;justify-items:center;gap:2px;padding:6px 4px 5px;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:var(--soft);font:600 14px Fredoka,sans-serif;cursor:pointer;transition:transform .12s,border-color .12s}
+.pr-tabs button img{height:40px;width:auto}
+.pr-tabs button:hover{transform:translateY(-2px)}
+.pr-tabs button[aria-pressed="true"]{border-color:var(--cyan);color:var(--cyan);background:var(--ink2);box-shadow:0 0 14px rgba(51,255,224,.3)}
+.pr-tabs button:focus-visible,.pr-actions button:focus-visible,.pr-theme:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pr-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:4px}
+.pr-head b{font:400 28px "Luckiest Guy",sans-serif;color:var(--ink)}
+.pr-mood{font-weight:700;color:var(--green);font-size:15px}
+.pr-trait{margin:-6px 0 2px;font-size:13px;color:#c79cff}
+.pr-needs{display:grid;gap:7px}
+.pr-need{display:grid;grid-template-columns:62px minmax(0,1fr) 28px;gap:10px;align-items:center;font-size:14px;font-weight:600;color:#c79cff}
+.pr-need i{height:12px;border-radius:99px;background:var(--ink2);border:2px solid #3a2a58;overflow:hidden}
+.pr-need i::before{content:"";display:block;height:100%;width:var(--v);background:var(--bar,var(--green));border-radius:99px;transition:width .5s,background .3s}
+.pr-need b{color:var(--ink);font-size:13px;text-align:right}
+.pr-bond{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;font-weight:600;color:#c79cff}
+.pr-hearts{display:flex;gap:2px;font-size:15px;line-height:1}
+.pr-hearts span{color:#3a2a58}.pr-hearts span.on{color:var(--pink);text-shadow:0 0 8px rgba(255,63,180,.6)}
+.pr-hearts span.pop{animation:pr-heart .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes pr-heart{from{transform:scale(.2)}}
+.pr-bond b{color:var(--pink)}
+.pr-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:auto;padding-top:6px}
+.pr-actions button{min-height:46px;border:3px solid var(--c);border-radius:12px;background:var(--ink2);color:var(--c);font:700 16px Fredoka,sans-serif;cursor:pointer;transition:transform .1s,background .12s,color .12s}
+.pr-actions button:hover{background:var(--c);color:var(--ink2);transform:translateY(-2px)}
+.pr-actions button:active{transform:translateY(1px)}
+.pr-actions button:disabled{opacity:.45;cursor:wait;transform:none}
+/* themes */
+.pr-sub{margin-top:44px;color:var(--gold)}
+.pr-subnote{color:var(--soft);font-size:16px;margin:.3em 0 0}
+.pr-themes{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px;margin-top:16px}
+@media (max-width:1000px){.pr-themes{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pr-theme{position:relative;display:grid;gap:6px;padding:0 0 10px;border:3px solid var(--ink2);border-radius:14px;overflow:hidden;background:var(--panel);color:var(--ink);font:600 14px/1.15 Fredoka,sans-serif;text-align:center;cursor:pointer;box-shadow:4px 5px 0 var(--ink2);transition:transform .12s}
+.pr-theme:hover{transform:translateY(-3px) rotate(-1deg)}
+.pr-theme span.sw{display:block;aspect-ratio:3/2;background:linear-gradient(180deg,var(--w) 0 42%,transparent 42%),var(--f) 0 0/64px 64px;border-bottom:3px solid var(--ink2)}
+.pr-theme small{justify-self:center;margin-top:-2px;padding:2px 8px;border-radius:6px;background:var(--gold);color:var(--ink2);font:700 12px Fredoka,sans-serif;transform:rotate(-2deg)}
+.pr-theme small.free{background:var(--green)}
+.pr-theme[aria-pressed="true"]{border-color:var(--cyan);box-shadow:4px 5px 0 var(--ink2),0 0 16px rgba(51,255,224,.5)}
+/* cards + screenshots */
+.pr-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:44px}
+@media (max-width:980px){.pr-cards{grid-template-columns:minmax(0,1fr)}}
+.pr-card{position:relative;background:var(--panel);border:3px solid var(--ink2);border-top:8px solid var(--c);border-radius:18px;padding:24px 20px 14px;box-shadow:5px 6px 0 var(--ink2);transform:rotate(var(--r));transition:transform .2s}
+.pr-card:hover{transform:rotate(0) translateY(-3px)}
+.pr-card h3{color:var(--c);margin-bottom:8px}
+.pr-card ul{margin:0 0 8px;padding:0;list-style:none}
+.pr-card li{position:relative;padding:6px 0 6px 24px;color:var(--soft);font-size:15.5px;border-top:2px dashed var(--line)}
+.pr-card li:first-child{border-top:0}
+.pr-card li::before{content:"";position:absolute;left:2px;top:13px;width:11px;height:11px;border-radius:3px;background:var(--c);border:2px solid var(--ink2);transform:rotate(45deg)}
+.pr-card li b{color:var(--ink)}
+.pr-card p{color:var(--soft);font-size:15.5px}
+.pr-sticker{position:absolute;top:-17px;right:16px;padding:4px 12px;background:var(--c);color:var(--ink2);border:3px solid var(--ink2);border-radius:9px;font:400 15px "Luckiest Guy",sans-serif;letter-spacing:.04em;transform:rotate(4deg);box-shadow:2px 3px 0 var(--ink2)}
+.pr-badges{display:flex;gap:10px}.pr-badges img{width:58px;height:58px}
+.pr-shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:44px}
+@media (max-width:820px){.pr-shots{grid-template-columns:minmax(0,1fr)}}
+.pr-shots figure{margin:0;padding:10px 10px 12px;background:#f6f1ff;border:3px solid var(--ink2);border-radius:10px;box-shadow:6px 7px 0 var(--ink2);transform:rotate(var(--r));transition:transform .2s}
+.pr-shots figure:hover{transform:rotate(0) scale(1.03)}
+.pr-shots img{width:100%;aspect-ratio:16/9;object-fit:cover;border:2px solid var(--ink2);border-radius:4px}
+.pr-shots figcaption{margin-top:8px;color:var(--ink2);font:400 18px "Luckiest Guy",sans-serif;text-align:center}
+@media (max-width:560px){.pr-room{aspect-ratio:4/3.4}.pr-pet{width:17%}.pr-tag{font-size:12px;top:auto;bottom:8px;right:auto;left:8px}}
 /* online */
 .online{background:radial-gradient(90% 70% at 15% 0%,#3a1a66,var(--bg) 70%);border-top:3px solid var(--ink2)}
 .ranks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:22px 0 8px;align-items:end}
@@ -325,6 +457,68 @@ body.bday .sign::before{content:"";position:absolute;left:.2em;top:-.62em;width:
 .festive-snow.confetti i{border-radius:1px;width:calc(var(--s) * 1.6);opacity:.95;animation-name:festive-confetti}
 @keyframes festive-confetti{to{transform:translate(var(--x),105vh) rotate(720deg)}}
 @media (prefers-reduced-motion:reduce){.festive-snow{display:none}body.xmas .festive-banner::after{animation:none}}
+/* Festive theme, everywhere: section garlands or bunting, snow caps or sprinkles on cards,
+   a tree or cake in the hero, hats on the pets. Everything below only shows with body.xmas or body.bday. */
+.fest-only{display:none}
+body.xmas,body.bday{--fest-wire:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='26'%3E%3Cpath d='M0 4 Q30 16 60 4 T120 4' fill='none' stroke='%23153d26' stroke-width='3'/%3E%3Cg stroke='%23120820' stroke-width='2'%3E%3Crect x='13' y='9' width='6' height='5' fill='%23555'/%3E%3Cellipse cx='16' cy='19' rx='5' ry='7' fill='%23ff3b4f'/%3E%3Crect x='43' y='9' width='6' height='5' fill='%23555'/%3E%3Cellipse cx='46' cy='19' rx='5' ry='7' fill='%23ffd23f'/%3E%3Crect x='73' y='9' width='6' height='5' fill='%23555'/%3E%3Cellipse cx='76' cy='19' rx='5' ry='7' fill='%232fd16a'/%3E%3Crect x='103' y='9' width='6' height='5' fill='%23555'/%3E%3Cellipse cx='106' cy='19' rx='5' ry='7' fill='%2333c8ff'/%3E%3C/g%3E%3C/svg%3E")}
+body.bday{--fest-wire:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='30'%3E%3Cpath d='M0 3 Q60 10 120 3' fill='none' stroke='%23f6f1ff' stroke-width='2'/%3E%3Cg stroke='%23120820' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M4 4 L26 6 L14 27Z' fill='%23ff3fb4'/%3E%3Cpath d='M34 6 L56 7 L45 28Z' fill='%23ffd23f'/%3E%3Cpath d='M64 7 L86 6 L75 28Z' fill='%2333ffe0'/%3E%3Cpath d='M94 6 L116 4 L106 27Z' fill='%23a45cff'/%3E%3C/g%3E%3C/svg%3E")}
+/* section dividers */
+body.xmas section.band,body.bday section.band,body.xmas footer.band,body.bday footer.band{position:relative}
+body.xmas section.band::before,body.bday section.band::before,body.xmas footer.band::before,body.bday footer.band::before{content:"";position:absolute;z-index:3;left:0;right:0;top:-3px;height:28px;background:var(--fest-wire) 0 0/120px 100% repeat-x;pointer-events:none}
+body.xmas section.band::before,body.xmas footer.band::before{animation:festive-twinkle 2.4s steps(2) infinite}
+body.xmas section.band:nth-of-type(2n)::before{background-position:60px 0;animation-delay:-1.2s}
+/* soft background patterns on the alternate bands */
+body.xmas .alt{background-image:radial-gradient(circle,rgba(255,255,255,.07) 0 2px,transparent 3px),radial-gradient(circle,rgba(255,255,255,.05) 0 1.5px,transparent 2.5px);background-size:46px 46px,29px 29px;background-position:0 0,13px 21px}
+body.bday .alt{background-image:linear-gradient(35deg,rgba(255,63,180,.1) 0 4px,transparent 4px),linear-gradient(-50deg,rgba(51,255,224,.09) 0 4px,transparent 4px),linear-gradient(70deg,rgba(255,210,63,.09) 0 4px,transparent 4px);background-size:53px 61px,71px 47px,43px 67px;background-position:0 0,20px 30px,35px 10px}
+/* headings: holly or a party star after each section title */
+body.xmas .band h2::after,body.bday .band h2::after{content:"";display:inline-block;width:1.1em;height:.8em;margin-left:.25em;vertical-align:.05em;background:var(--fest-h2) center/contain no-repeat;filter:drop-shadow(2px 3px 0 var(--ink2))}
+body.xmas{--fest-h2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 30'%3E%3Cg stroke='%23120820' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M22 18 C16 6 6 10 2 4 C4 10 1 14 4 18 C8 16 12 22 22 18Z' fill='%232fd16a'/%3E%3Cpath d='M22 18 C28 6 38 10 42 4 C40 10 43 14 40 18 C36 16 32 22 22 18Z' fill='%231d9a4c'/%3E%3Ccircle cx='18' cy='21' r='4.5' fill='%23ff3b4f'/%3E%3Ccircle cx='26' cy='21' r='4.5' fill='%23ff3b4f'/%3E%3Ccircle cx='22' cy='25' r='4.5' fill='%23e8203a'/%3E%3C/g%3E%3C/svg%3E")}
+body.bday{--fest-h2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 30'%3E%3Cpath d='M16 2 L19.5 10.5 L28 11 L21.5 16.5 L23.5 25 L16 20.5 L8.5 25 L10.5 16.5 L4 11 L12.5 10.5Z' fill='%23ffd23f' stroke='%23120820' stroke-width='2' stroke-linejoin='round'/%3E%3Cg stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M33 6 L38 3' stroke='%23ff3fb4'/%3E%3Cpath d='M34 15 L41 15' stroke='%2333ffe0'/%3E%3Cpath d='M32 23 L37 27' stroke='%23a45cff'/%3E%3C/g%3E%3C/svg%3E")}
+/* cards: a snow cap (Christmas) or sprinkles (Birthday) */
+body.xmas :is(.step,.mode,.fam,.hs,.card,.plat,.earn,.map,.story,.pr-card,.pr-panel),body.bday :is(.step,.mode,.fam,.hs,.card,.plat,.earn,.map,.story,.pr-card,.pr-panel){position:relative}
+body.xmas :is(.step,.fam,.hs,.card,.plat,.earn,.story,.pr-panel)::after{content:"";position:absolute;z-index:2;left:10px;right:10px;top:-10px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 18' preserveAspectRatio='none'%3E%3Cpath d='M2 12 C8 3 24 2 34 8 C44 0 66 0 78 8 C90 2 108 2 118 8 C130 0 152 0 162 8 C172 2 192 3 198 12 L198 13 C192 13 190 18 184 17 C178 13 160 13 150 15 C140 13 132 18 124 16 C114 13 92 13 82 15 C72 13 64 18 56 16 C46 13 26 13 16 15 C10 16 6 13 2 13Z' fill='%23f4f8ff' stroke='%23120820' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;pointer-events:none}
+body.xmas :is(.mode,.map)::after{content:"";position:absolute;z-index:2;left:0;right:0;top:0;height:12px;background:radial-gradient(circle at 10px -2px,#f4f8ff 0 9px,transparent 10px) 0 0/22px 12px repeat-x;pointer-events:none}
+body.bday :is(.step,.mode,.fam,.hs,.card,.plat,.earn,.map,.story,.pr-panel)::after{content:"";position:absolute;z-index:2;right:8px;top:8px;width:54px;height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 34'%3E%3Cg stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 6 L12 9' stroke='%23ff3fb4'/%3E%3Cpath d='M22 4 L24 11' stroke='%23ffd23f'/%3E%3Cpath d='M36 6 L42 3' stroke='%2333ffe0'/%3E%3Cpath d='M48 12 L50 19' stroke='%23a45cff'/%3E%3Cpath d='M30 18 L36 20' stroke='%236cff5a'/%3E%3Cpath d='M14 20 L16 27' stroke='%23ff8c1a'/%3E%3Cpath d='M42 28 L48 29' stroke='%23ff3fb4'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;opacity:.9;pointer-events:none}
+/* buttons: a red bow (Christmas) or a gold star (Birthday) */
+body.xmas .btn,body.bday .btn{position:relative}
+body.xmas .btn::after,body.bday .btn::after{content:"";position:absolute;top:-13px;right:-10px;width:30px;height:22px;background:var(--fest-btn) center/contain no-repeat;transform:rotate(12deg);transition:transform .2s;pointer-events:none}
+body.xmas .btn:hover::after,body.bday .btn:hover::after{transform:rotate(-8deg) scale(1.15)}
+body.xmas{--fest-btn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Cg stroke='%23120820' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M15 10 L5 3 C1 6 1 13 5 16Z' fill='%23e8203a'/%3E%3Cpath d='M15 10 L25 3 C29 6 29 13 25 16Z' fill='%23e8203a'/%3E%3Cpath d='M13 11 L9 21 L12 20 L14 21Z M17 11 L21 21 L18 20 L16 21Z' fill='%23b8102a'/%3E%3Ccircle cx='15' cy='10' r='3.5' fill='%23ff3b4f'/%3E%3C/g%3E%3C/svg%3E")}
+body.bday{--fest-btn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Cpath d='M15 1 L18 8 L26 8.5 L20 13.5 L22 21 L15 17 L8 21 L10 13.5 L4 8.5 L12 8Z' fill='%23ffd23f' stroke='%23120820' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")}
+/* hero: lights or bunting on the shop window, a tree or a cake beside it */
+body.xmas .window::after,body.bday .window::after{content:"";position:absolute;z-index:3;left:-6px;right:-6px;top:-8px;height:30px;background:var(--fest-wire) 0 0/96px 100% repeat-x;pointer-events:none}
+body.xmas .window::after{animation:festive-twinkle 1.8s steps(2) infinite}
+body.xmas .window .tag,body.bday .window .tag{z-index:4}
+.fest-hero{position:absolute;z-index:4;right:clamp(-26px,-2vw,-8px);bottom:-34px;width:clamp(86px,13vw,170px);pointer-events:none;filter:drop-shadow(0 10px 8px rgba(0,0,0,.45))}
+.fest-hero svg{width:100%;height:auto;display:block}
+.fest-balloons{position:absolute;z-index:4;right:clamp(-34px,-2.4vw,-12px);top:-70px;width:clamp(60px,8vw,110px);pointer-events:none;animation:fest-float 4s ease-in-out infinite}
+@keyframes fest-float{50%{transform:translateY(-10px) rotate(-3deg)}}
+.fest-flame{animation:fest-flicker .5s ease-in-out infinite alternate;transform-origin:50% 100%;transform-box:fill-box}
+@keyframes fest-flicker{to{transform:scale(.8,1.15)}}
+.fest-star{animation:fest-glow 1.6s ease-in-out infinite;transform-origin:50% 50%;transform-box:fill-box}
+@keyframes fest-glow{50%{transform:scale(1.15) rotate(10deg);filter:brightness(1.3)}}
+body.xmas .hero::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:22px;background:radial-gradient(ellipse at 50% 100%,#f4f8ff 0 60%,transparent 62%) 0 100%/90px 22px repeat-x,radial-gradient(ellipse at 50% 100%,#dfe9ff 0 60%,transparent 62%) 45px 100%/130px 16px repeat-x;pointer-events:none}
+body.xmas .hero,body.bday .hero{position:relative}
+.fest-chip{border-color:var(--fest-c,var(--gold))!important;color:var(--ink)!important;background:var(--ink2)!important}
+body.xmas .fest-chip{--fest-c:#ff3b4f}body.bday .fest-chip{--fest-c:#a45cff}
+/* pets: hats from the Wardrobe */
+body.xmas .pet,body.bday .pet{position:relative}
+.fest-hat{position:absolute;z-index:2;top:-12px;right:-6px;width:34px;height:auto;transform:rotate(14deg);pointer-events:none;filter:drop-shadow(2px 3px 0 var(--ink2))}
+.pet:hover .fest-hat{animation:fest-tip .5s ease-in-out}
+@keyframes fest-tip{50%{transform:rotate(-6deg) translateY(-4px)}}
+body.xmas .nav .brand,body.bday .nav .brand{position:relative}
+.fest-brand-hat{position:absolute;left:12px;top:-7px;width:26px;height:auto;transform:rotate(-12deg);pointer-events:none}
+.fest-foot{display:block;margin-top:8px;font:400 20px "Luckiest Guy",sans-serif;letter-spacing:.02em}
+body.xmas .fest-foot{color:#ff6b7d}body.bday .fest-foot{color:#c99bff}
+/* Pet Room: festive room */
+body.xmas .pr-city{background:radial-gradient(circle,#fff 0 1.5px,transparent 2px) 3px 2px/9px 11px,radial-gradient(circle,#ffd23f 0 1.5px,transparent 2px) 6px 8px/14px 12px,#1d1040}
+.pr-fest{position:absolute;inset:0;z-index:3;pointer-events:none}
+.pr-fest .tree{position:absolute;right:14%;top:14%;width:13%}
+.pr-fest .cake{position:absolute;right:3%;top:76%;width:10%}
+.pr-fest .balloons{position:absolute;left:64.5%;top:3%;width:8%;animation:fest-float 4s ease-in-out infinite}
+.pr-fest .lights{position:absolute;left:0;right:0;top:0;height:24px;background:var(--fest-wire) 0 0/96px 100% repeat-x}
+body.xmas .pr-fest .lights{animation:festive-twinkle 1.8s steps(2) infinite}
+@media (prefers-reduced-motion:reduce){body.xmas section.band::before,body.xmas .window::after{animation:none}}
 </style>
 </head>
 <body>
@@ -364,7 +558,7 @@ body.bday .sign::before{content:"";position:absolute;left:.2em;top:-.62em;width:
   <div class="wrap hero-grid">
     <div>
       <h1 class="sign">i-PET<small>Cyber Store</small><b>2096</b></h1>
-      <p class="version-mark">Game version <b>1.15.9 beta</b></p>
+      <p class="version-mark">Game version <b>1.15.10 beta</b></p>
       <p class="lead">Hide-and-seek after closing time. The pet shop's lights go down, the cyborg pets climb out of their pods, and the Catchers start counting. Squeeze into shelves, boxes and beds, trip the hunters with gadgets, and break your friends out of the Sin Bin before the clock runs out.</p>
       <div class="cta">
         <button class="btn pink register-trigger" id="hero-register-trigger" type="button" aria-haspopup="dialog" aria-controls="account-dialog">Create free account</button>
@@ -451,6 +645,7 @@ body.bday .sign::before{content:"";position:absolute;left:.2em;top:-.62em;width:
       <div class="hs"><h3>Collect them</h3><p>Items come in three rarities: Common (7 in 10), Rare (1 in 4) and Legendary (1 in 20). You can hold up to 5 of each and find up to 6 a day. Any extras turn into 10 bolts. Equip one on the Inventory page before a match.</p></div>
       <div class="hs"><h3>Bolt tokens</h3><p>Spinning nuts pop up on the floor while the Catchers search. Hiders grab them: each nut is worth 10 bolts, up to 50 a match (100 in Free Roam). Get caught and you drop half. Whatever is in your pocket at the end is yours.</p></div>
       <div class="hs"><h3>Lucky finds</h3><p>Stay in a hiding spot for 5 seconds and there's a 1 in 10 chance of finding a special item tucked inside. One lucky find a match.</p></div>
+      <div class="hs"><h3>Safe at the machines</h3><p>While you play the claw, arcade, slot or vending machine, the Catchers can't see you, catch you or reveal you. Your friends see an IN USE sign on the machine. Step away and you have 1 second before you're fair game again.</p></div>
       <div class="hs mach"><img src="img/claw.png" alt="The claw machine"><div><h3>Claw machine</h3><p>2 bolts a try, 3 tries a match, and about 1 win in 5. It flashes and jingles while you play, so the Catchers can hear you.</p></div></div>
       <div class="hs mach"><img src="img/vending.png" alt="The vending machine"><div><h3>Vending machine</h3><p>A sticky note with a 3-digit code is hidden in one hiding spot. Hide there to find it. Type the code and you get 8 seconds of safety to pick any Common or Rare item. No code? Pay 100 bolts instead, with no safety. One item a match.</p></div></div>
       <div class="hs mach"><img src="img/slot_machine.png" alt="Lucky Paws slot machine"><div><h3>Slot machine: Lucky Paws</h3><p>Hiders get 5 pulls per match. Bet 5, 10 or 20 bolts; three matching symbols pay up to 150 bolts per 1× bet, and three golden paws win the 250-bolt jackpot.</p></div></div>
@@ -493,19 +688,88 @@ body.bday .sign::before{content:"";position:absolute;left:.2em;top:-.62em;width:
   </div>
 </section>
 
-<section class="band" id="petroom">
+<section class="band petroom" id="petroom">
   <div class="wrap">
-    <h2>The Pet Room</h2>
-    <p class="lead">Between matches, your pets live in the Pet Room. Press the <b>Pet Care</b> card on the home screen to visit them: up to three pets share one room, each with its own personality.</p>
-    <div class="two">
-      <div><h3>Looking after them</h3>
-        <ul><li><b>Hunger</b>: fill the food bowl and they eat by themselves</li><li><b>Fun</b>: play with their toys</li><li><b>Energy</b>: they sleep in the bed, and at night</li><li><b>Hygiene</b>: bath time, and tap any messes to clean them up</li><li><b>Charge</b>: the charging pad tops up their robot parts</li></ul>
-        <p>Care builds a bond, shown as hearts from level 1 to 10. Keep a daily care streak going, and earn the Clean Machine, Sweet Dreams and Best Friends badges.</p></div>
-      <div><h3>Friendly by design</h3>
-        <ul><li>Pets never die, and time away counts for six hours at most</li><li>Need a break? <b>Pause care</b> freezes everything</li><li>Left alone too long, a pet gets a harmless glitch (a few sparks) that a free Robo-Vet check-up fixes</li><li>Spend bolts on new room themes, from a Cosy cabin to an Aquarium, and on 18 room items, from a cat tree and a neon sign to a fish tank and a pet dryer</li><li>Buy a second bed, bath and charging pad, so two pets can nap, bathe or charge at the same time</li></ul></div>
+    <div class="pr-intro">
+      <div>
+        <h2>The Pet Room</h2>
+        <p class="lead">Between matches, your pets come home to the Pet Room. Press the <b>Pet Care</b> card on the home screen to visit them: up to three pets share one room, each with its own name and personality. Feed them, play, run a bath, tuck them in, and watch the bond hearts fill up.</p>
+      </div>
+      <ul class="pr-stats">
+        <li><b>3</b><span>pets per room</span></li><li><b>8</b><span>room themes</span></li><li><b>18</b><span>room items</span></li><li><b>10</b><span>bond levels</span></li>
+      </ul>
     </div>
-    <h3 style="margin-top:28px;color:var(--gold)">New: a room that plays back</h3>
-    <ul><li>Tap anything in the room and it does something: the sign changes colour, the curtains close, the plant gets watered and the bin tidies up a mess</li><li>Pets wander over to the decor by themselves for a small boost, picking what helps them most</li><li>Own up to 9 of each item. What isn't out waits in the new <b>Warehouse</b>, ready to place again</li><li>Sell spare items from the Warehouse for half their price in bolts</li><li>Signed in? Your pets, room and items follow your account to a new phone or PC</li><li>Name a new pet when you adopt it, and rename it any time. Every pet in the room has its own name</li><li>Ready to say goodbye? <b>Put up for adoption</b> finds a pet a new home, after you confirm</li><li>Want a clear view of your pets? <b>Hide pet details</b> tucks the needs panel away</li></ul>
+
+    <div class="pr-stage">
+      <div class="pr-room" id="pr-room" style="--wall:#2a1748;--floor:url(img/room/floor_shop.jpg)">
+        <span class="pr-tag">Try it! Tap anything</span>
+        <div class="pr-wall" aria-hidden="true"></div>
+        <div class="pr-floor" aria-hidden="true"></div>
+        <button type="button" class="pr-thing pr-window" data-thing="window" aria-label="Window: open or close the curtains"><span class="pr-city"></span><span class="pr-curtain"></span><span class="pr-curtain r"></span></button>
+        <button type="button" class="pr-thing pr-sign" data-thing="sale_sign" aria-label="Neon sign: change its colour"><img src="img/room/sale_sign.png" alt=""></button>
+        <button type="button" class="pr-thing pr-plant" data-thing="hanging_plant" aria-label="Hanging plant: water it"><img src="img/room/hanging_plant.png" alt=""></button>
+        <button type="button" class="pr-thing pr-cattree" data-thing="cat_tree" aria-label="Cat tree"><img src="img/room/cat_tree.png" alt=""></button>
+        <button type="button" class="pr-thing pr-trolley" data-thing="trolley" aria-label="Toy trolley: give it a push"><img src="img/room/trolley.png" alt=""></button>
+        <button type="button" class="pr-thing pr-bin" data-thing="bin" aria-label="Tidy bin"><img src="img/room/bin.png" alt=""></button>
+        <button type="button" class="pr-thing pr-rug" data-thing="rug" aria-label="Round rug"><img src="img/room/rug.png" alt=""></button>
+        <span class="pr-bed" aria-hidden="true"></span>
+        <span class="pr-bowl" id="pr-bowl" aria-hidden="true"></span>
+        <span class="pr-pad" aria-hidden="true"></span>
+        <span class="pr-tub" aria-hidden="true"></span>
+        <div class="pr-fest" id="pr-fest" aria-hidden="true"></div>
+        <div class="pr-pet" id="pr-pet" style="--x:46%">
+          <span class="pr-bubble" id="pr-bubble" role="status" aria-live="polite"></span>
+          <img id="pr-pet-img" src="img/puppy.png" alt="">
+          <span class="pr-fx" id="pr-fx" aria-hidden="true"></span>
+        </div>
+        <span class="pr-night" aria-hidden="true"></span>
+      </div>
+
+      <div class="pr-panel">
+        <div class="pr-tabs" id="pr-tabs" role="group" aria-label="Choose a pet to look after"></div>
+        <div class="pr-head"><b id="pr-name">Cody</b><span class="pr-mood" id="pr-mood">Happy</span></div>
+        <p class="pr-trait" id="pr-trait">Playful: gets bored fast, loves toys</p>
+        <div class="pr-needs" id="pr-needs"></div>
+        <div class="pr-bond"><span>Bond</span><span class="pr-hearts" id="pr-hearts" aria-hidden="true"></span><b id="pr-level">Lv 1</b></div>
+        <div class="pr-actions" id="pr-actions">
+          <button type="button" data-act="feed" style="--c:var(--gold)">Feed</button>
+          <button type="button" data-act="play" style="--c:var(--cyan)">Play</button>
+          <button type="button" data-act="bath" style="--c:#7fd4ff">Bath</button>
+          <button type="button" data-act="sleep" style="--c:#a9a6ff">Bed time</button>
+          <button type="button" data-act="charge" style="--c:var(--green)">Charge</button>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="pr-sub">Pick a room, any room</h3>
+    <p class="pr-subnote">Every pet starts in the Pet shop. Spend bolts on seven more themes. Tap one to try it in the room above.</p>
+    <div class="pr-themes" id="pr-themes" role="group" aria-label="Room themes"></div>
+
+    <div class="pr-cards">
+      <article class="pr-card" style="--c:var(--gold);--r:-1.2deg">
+        <span class="pr-sticker">Care</span>
+        <h3>Looking after them</h3>
+        <ul><li><b>Hunger</b>: fill the food bowl and they eat by themselves</li><li><b>Fun</b>: play with their toys</li><li><b>Energy</b>: they sleep in the bed, and at night</li><li><b>Hygiene</b>: bath time, and tap any messes to clean them up</li><li><b>Charge</b>: the charging pad tops up their robot parts</li></ul>
+        <p>Care builds a bond, shown as hearts from level 1 to 10. Keep a daily care streak going, and earn the Clean Machine, Sweet Dreams and Best Friends badges.</p>
+        <div class="pr-badges"><img src="img/badge/tidy.png" alt="Clean Machine badge" loading="lazy"><img src="img/badge/dreams.png" alt="Sweet Dreams badge" loading="lazy"><img src="img/badge/bestfriend.png" alt="Best Friends badge" loading="lazy"></div>
+      </article>
+      <article class="pr-card" style="--c:var(--cyan);--r:.8deg">
+        <span class="pr-sticker">No stress</span>
+        <h3>Friendly by design</h3>
+        <ul><li>Pets never die, and time away counts for six hours at most</li><li>Need a break? <b>Pause care</b> freezes everything</li><li>Left alone too long, a pet gets a harmless glitch (a few sparks) that a free Robo-Vet check-up fixes</li><li>Want a clear view of your pets? <b>Hide pet details</b> tucks the needs panel away</li><li>Signed in? Your pets, room and items follow your account to a new phone or PC</li></ul>
+      </article>
+      <article class="pr-card" style="--c:var(--pink);--r:-.6deg">
+        <span class="pr-sticker">New</span>
+        <h3>A room that plays back</h3>
+        <ul><li>Tap anything in the room and it does something: the sign changes colour, the curtains close, the plant gets watered and the bin tidies up a mess</li><li>Pets wander over to the decor by themselves for a small boost, picking what helps them most</li><li>Buy a second bed, bath and charging pad, so two pets can nap, bathe or charge at the same time</li><li>Own up to 9 of each item. What isn't out waits in the <b>Warehouse</b>; sell spares there for half their price</li><li>Name a new pet when you adopt it, and rename it any time. <b>Put up for adoption</b> finds a pet a new home, after you confirm</li></ul>
+      </article>
+    </div>
+
+    <div class="pr-shots">
+      <figure style="--r:-2deg"><img src="img/room/room_cosy.jpg" alt="Three pets in the Pet Room: Rook charging on the pad, Cody saying This is the best home ever" loading="lazy"><figcaption>"This is the best home ever!"</figcaption></figure>
+      <figure style="--r:1.5deg"><img src="img/room/room_taps.jpg" alt="The Robo-Vet clinic room with a neon sale sign, a cat tree, curtains and Pixel chasing the toy trolley" loading="lazy"><figcaption>Decor that does things</figcaption></figure>
+      <figure style="--r:-1deg"><img src="img/room/room_decorate.jpg" alt="The Decorate menu: eight room themes and 18 room items with their prices in bolts" loading="lazy"><figcaption>Decorate with bolts</figcaption></figure>
+    </div>
   </div>
 </section>
 
@@ -556,8 +820,8 @@ body.bday .sign::before{content:"";position:absolute;left:.2em;top:-.62em;width:
       <h2>Get the game</h2>
       <p>New to the store? The six-minute How to Play video walks through hiding, seeking, items and every mode.</p>
       <div class="plats">
-          <div class="plat"><b>Windows</b><span>PC build, version 1.15.9 beta</span><a class="btn pink" href="/releases/iPetSetup-1.15.9.exe">Download Windows</a></div>
-          <div class="plat"><b>Android</b><span>Phone and tablet build, version 1.15.9 beta</span><a class="btn cyan" href="/releases/i-Pet-Cyber-Store-2096-1.15.9-beta.apk">Download Android</a></div>
+          <div class="plat"><b>Windows</b><span>PC build, version 1.15.10 beta</span><a class="btn pink" href="/releases/iPetSetup-1.15.10.exe">Download Windows</a></div>
+          <div class="plat"><b>Android</b><span>Phone and tablet build, version 1.15.10 beta</span><a class="btn cyan" href="/releases/i-Pet-Cyber-Store-2096-1.15.10-beta.apk">Download Android</a></div>
       </div>
       <p class="note">Choose your platform to download the latest beta. Check that Android is set to allow installation from your browser or file manager. Once it's installed, the game checks for new versions by itself on both PC and Android and downloads them for you.</p>
     </div>
@@ -585,7 +849,7 @@ body.bday .sign::before{content:"";position:absolute;left:.2em;top:-.62em;width:
   <div class="wrap foot">
     <img class="dw" src="img/datawizard.png" alt="The Data Wizard logo">
     <div><p><b style="color:var(--ink)">The Data Wizard presents i-Pet Cyber Store 2096.</b></p>
-      <p>Made with Godot. Version 1.15.9 beta, December 2026.</p>
+      <p>Made with Godot. Version 1.15.10 beta, December 2026.</p>
       <p><a href="https://youtu.be/UhGFwTFarVM">How to Play on YouTube</a> · <a href="#top">Back to the top</a></p></div>
     <img class="lg" src="img/logo.png" alt="i-Pet Cyber Store 2096 logo">
   </div>
@@ -722,6 +986,7 @@ body.bday .sign::before{content:"";position:absolute;left:.2em;top:-.62em;width:
 const PETS = ["Puppy","Kitten","Bunny","Hamster","Mouse","Rat","Guinea Pig","Chinchilla","Ferret","Hedgehog","Lizard","Frog","Snake","Turtle","Macaw","Goldfish"];
 const file = n => n.toLowerCase().replace(" ", "_");
 const PET_INFO = [{"kind": "Puppy", "name": "Cody", "tag": "The heart of the pack.", "hook": "Brave, loyal and a little too loud, Cody is the leader every other pet follows into the dark.", "origin": "Cody arrived on opening day as the store's very first pet, all paws and floppy ears. On his first night he chased a runaway hover-mop across the Mega Store, skidded into the fountain and hurt his front leg. The Robo-Vet built him a chrome leg with glowing cyan rings and red power cables, and Cody decided it made him the fastest puppy in the city. It doesn't, but nobody has the heart to tell him.", "play": "He invented hide-and-seek to cheer up the new arrivals on their first scary night, and he still makes up the rules as he goes. Cody is a terrible hider (his tail wags when he's excited) but the best rescuer in the store. If anyone is stuck in the Sin Bin, he's already running for the rescue pad.", "parts": "cyan eye plate, chrome front leg with glowing rings, light-up collar, chest core", "spot": "the pet beds by the checkout, because they smell like biscuits", "mode": "Classic, for the rescues", "quote": "No pet left in the Sin Bin!", "treat": "bacon-flavoured bolt biscuits", "toy": "a squeaky chrome tennis ball"}, {"kind": "Kitten", "name": "Pixel", "tag": "The curious scout.", "hook": "Quiet, quick and nosy, Pixel is the pet who has to see everything first.", "origin": "Pixel was found asleep in a crate of laser pointers in the stockroom, three days after the delivery van left. She had been chasing the little red dots inside the box until the batteries ran out. When the Robo-Vet fitted her scanner eye, a stray laser part got mixed in, so it still flickers red-dot whenever she spots something interesting. She pretends that doesn't happen.", "play": "Pixel is Cody's best friend and his total opposite: where he charges in, she watches. Before every round she maps the room in her head and whispers the best routes to the others. She's almost impossible to find, but she can't resist peeking out to see what's going on, and that's how Catchers get her.", "parts": "cyan scanner eye, chrome front leg, glowing collar, chest core", "spot": "the top shelf of the cat tree, where nobody thinks to look", "mode": "Blackout", "quote": "Seen it. Mapped it. Gone.", "treat": "tuna crunchies", "toy": "the old laser pointer from her crate, batteries long gone"}, {"kind": "Bunny", "name": "Hopscotch", "tag": "The speed demon.", "hook": "Hopscotch can't keep still, which makes hiding the hardest part of her night.", "origin": "She grew up on a hover-farm outside the city, racing the harvester drones down the carrot rows. One morning she out-hopped the fastest drone on the farm and crashed straight into the fence at the finish line. The Robo-Vet rebuilt her hind leg with a spring that goes boing on every jump. The farm sent her to the store because she kept beating their machines.", "play": "Hopscotch is the store's fastest runner and always the first to volunteer as Catcher. As a hider she lasts about ten seconds before she gets bored and starts hopping. Her ears twitch when she's thinking, so the others always know when she's close.", "parts": "cyan eye, spring-loaded robot leg, collar, chest core", "spot": "the Sky Garden planters", "mode": "Tag", "quote": "Ready or not, here I hop!", "treat": "neon carrot sticks", "toy": "a bouncy spring ball"}, {"kind": "Hamster", "name": "Nugget", "tag": "The hoarder.", "hook": "Round, cheerful and always chewing, Nugget has never met a snack he didn't want to keep.", "origin": "Nugget was the store's wheel-running champion, and he ran so hard one night that his wheel's motor overloaded with a puff of smoke. He tried to catch himself and sprained his front paw. The Robo-Vet gave him a tiny chrome arm, which he mostly uses to stuff more kibble into his cheeks. His pouches are full at all times, occasionally of things he swears he didn't pick up.", "play": "Nugget is surprisingly good at squeezing through the tightest gaps and tucking into corners. He's a slow runner, so his trick is to hide early and stay put. If anything goes missing during a round, check his cheeks first.", "parts": "cyan eye, chrome front paw, glowing collar, chest core", "spot": "inside the kibble sacks on the loading dock", "mode": "Kibble Heist, obviously", "quote": "I'm saving it for later!", "treat": "sunflower seeds, by the cheekful", "toy": "his old running wheel, now with no motor"}, {"kind": "Mouse", "name": "Tinker", "tag": "The inventor.", "hook": "Small, shy and brilliant, Tinker builds the gadgets everyone else uses.", "origin": "Tinker never came through the front door. She moved into the vent behind the Robo-Vet clinic one winter and lived on dropped crumbs and spare screws. When the Robo-Vet caught her rewiring its own tool arm, it didn't chase her out. It built her a robot hand with a tiny screwdriver tip and gave her a key to the parts drawer, and she's been part of the store ever since.", "play": "The Decoy Squeaker, the Tripwire Bell and the Bubble Bomb are all Tinker's. Her big ears hear a Catcher coming three aisles away, so she's hard to surprise. She hates being chased, but she loves watching one of her inventions save a friend.", "parts": "cyan eye, robot hand with a tiny screwdriver tip, collar, chest core", "spot": "the vent grates", "mode": "The Mole, because she likes a puzzle", "quote": "Give me a minute and a paperclip.", "treat": "tiny cheese cubes", "toy": "a tin of spare screws and springs"}, {"kind": "Rat", "name": "Rook", "tag": "The planner.", "hook": "Rook plays hide-and-seek like chess: three moves ahead, always with an escape route.", "origin": "Before the store adopted him, Rook lived in the Warehouse racks, dodging forklift bots and learning every shortcut, loading bay and blind corner. One night a forklift clipped his tail, and the Robo-Vet replaced the end with a robot tail-hook. Rook says it was a planned accident to get the upgrade. Nobody believes him.", "play": "His tail-hook latches onto shelves for a quick climb, so he's often right above the Catcher's head. Rook acts cool and calm, but he secretly keeps score of every round since the store opened, in a tiny notebook under his bed. He has never told anyone that he's in second place, behind Pixel.", "parts": "cyan eye, robot tail-hook, collar, chest core", "spot": "the high racks in the Warehouse", "mode": "Capture the Kibble", "quote": "Always have a way out.", "treat": "peanut-butter crackers", "toy": "a pocket chess set he plays against himself"}, {"kind": "Guinea Pig", "name": "Biscuit", "tag": "The worrier.", "hook": "Sweet, cuddly and frightened of almost everything, Biscuit is braver than she thinks.", "origin": "Biscuit came to the store in a cardboard box with a Handle With Care sticker, and she's been living up to it ever since. On her first night the sweeper bot rolled past and she ran straight into a shelf, bending her back leg. The Robo-Vet gave her a chrome leg and a night-light in her collar, so she's never fully in the dark. She still checks it's switched on before every round.", "play": "When she's nervous she wheeks, which has given away more hiding spots than any Snitch Bell. But Biscuit never gives up on a friend: she once stood on the rescue pad for a whole round, trembling, until everyone was free. Cody calls her the bravest pet in the store, and she wheeks every time he says it.", "parts": "cyan eye, chrome back leg, glowing collar, chest core", "spot": "under the pet beds in the Robo-Vet waiting room", "mode": "Freeze Tag, because thawing friends feels like hugging them", "quote": "Wheek! Sorry. Wheek!", "treat": "cool cucumber slices", "toy": "a soft knitted carrot she cuddles at night"}, {"kind": "Chinchilla", "name": "Velvet", "tag": "The show-off.", "hook": "The softest pet in the store, and she knows it.", "origin": "Velvet arrived as the star of the shop window, posing under a spotlight for customers all day. One evening she leaned too far for a better angle and toppled off her velvet cushion. The Robo-Vet fitted her a robot front leg, and she refused to leave until it had glitter lights. Her dust baths now leave sparkly clouds behind her, and Tinker turned that trick into the Bubble Bomb.", "play": "Velvet treats every round like a photo shoot and will pick a worse hiding spot if the lighting is better. Under the attitude she's fiercely loyal and has never once tattled on a friend. She also lets Biscuit sleep on her cushion when it storms, and would be very cross if anyone found out.", "parts": "cyan eye, robot front leg with glitter lights, collar, chest core", "spot": "the dryers in the grooming salon", "mode": "Alpha Pet, especially when she's wearing the crown", "quote": "Try to keep up, darling.", "treat": "rose-hip crisps", "toy": "a sparkly dust-bath ball"}, {"kind": "Ferret", "name": "Zip", "tag": "The prankster.", "hook": "Long, fast and full of mischief, Zip borrows things: socks, keys and other pets' hiding spots.", "origin": "Zip escaped from three different carriers on the way to the store, and once from the Robo-Vet's waiting room through a gap nobody knew existed. The staff gave up trying to keep him still and asked the Robo-Vet for something to burn off his energy. It fitted him a turbo robot leg. Things got much worse.", "play": "Zip invented the Spot Steal and the Banana Chew Toy, and he laughs every time a Catcher skids across one. He's quick enough to escape most chases, but he can't stop himself coming back to watch the fall. Under all the pranks, he's always first to help tidy up before the doors open.", "parts": "cyan eye, turbo robot leg, collar, chest core", "spot": "wherever someone else was hiding a second ago", "mode": "Infection", "quote": "Finders keepers!", "treat": "chicken jerky strips", "toy": "a borrowed sock (a different one every week)"}, {"kind": "Hedgehog", "name": "Bramble", "tag": "The grump with a soft middle.", "hook": "Bramble pretends he only plays so everyone will stop pestering him.", "origin": "Bramble rolls into a ball whenever he's surprised, which is exactly how he arrived. A delivery van hit a bump, he curled up, and he rolled out of the back doors, across the car park and in through the store's entrance. He bumped his front paw on the way, so the Robo-Vet fitted him a robot one. It also gave his spines glow-tips by accident, and now they light up cyan whenever he's happy.", "play": "That's a real problem for a hider, so Bramble spends most rounds trying very hard not to smile. He mutters about the rules, the noise and the other pets. But he's always first to share his snacks, and as a Catcher he never, ever stops searching.", "parts": "cyan eye, robot front paw, collar, chest core, glow-tip spines", "spot": "the boxes in the stockroom", "mode": "The Mole, so he can suspect everyone", "quote": "Hmph. Fine. One more round.", "treat": "crunchy mealworm bites", "toy": "a crinkly paper bag he grumbles at"}, {"kind": "Lizard", "name": "Jade", "tag": "The chameleon.", "hook": "Calm, patient and the best pure hider in the store.", "origin": "Jade arrived as a tiny lizard who needed extra warmth, so she spent her first month under the heat lamps in the Robo-Vet clinic. She liked it so much she never really left. When she slipped off a lamp stand and hurt her back leg, the Robo-Vet built her a new one and added a cyber eye that swivels on its own. She can now watch two aisles at once.", "play": "Jade can stay perfectly still for a whole round, and Catchers have walked past her a dozen times without noticing. She rarely speaks, but when she does, everyone listens. Pixel is the only pet who has ever found her on the first try.", "parts": "swivelling cyan eye, robot back leg, collar, chest core", "spot": "the Robo-Vet treatment bays", "mode": "Classic", "quote": "Stillness wins.", "treat": "honey-glazed crickets", "toy": "a warm pebble from under the heat lamp"}, {"kind": "Frog", "name": "Lily", "tag": "The joker.", "hook": "Bouncy, chatty and sure she's a star, Lily treats every match like a party.", "origin": "Lily hatched in the Sky Garden pond and grew up giving concerts to the fish, who never left early because they couldn't. On the night of her biggest show she leapt off a lily pad, missed the stage and landed hard on both back legs. The Robo-Vet gave her a pair of springy robot legs, and she now has the longest jump in the store. She calls it her encore.", "play": "Lily is convinced she's a famous singer, which she isn't. Her croak is so loud the others use it as the start signal for every round. She gets caught a lot and has fun every single time.", "parts": "cyan goggle eye, springy robot legs, collar, chest core", "spot": "the ponds and planters in the Sky Garden", "mode": "Freeze Tag", "quote": "Ribbit and run!", "treat": "fizzy fly pops", "toy": "a toy microphone"}, {"kind": "Snake", "name": "Noodle", "tag": "The gentle giant.", "hook": "The longest pet in the store, and the kindest.", "origin": "Noodle arrived in a very long box and was so nervous she stayed coiled up inside it for a week. She only came out on hide-and-seek night because Cody kept asking, and he let her win her very first round. She has no legs, so the Robo-Vet gave her a chrome tail-tip that hums softly when she moves. That way she never sneaks up on anyone by mistake.", "play": "Noodle slithers through the squeeze gaps and loves giving the smaller pets rides across the room. She's easy to spot because she's so long, so she hides by coiling up inside tubes and cages. When she's the Catcher, she says sorry to every pet she catches.", "parts": "cyan eye, chrome tail-tip, glowing collar, chest core", "spot": "coiled inside the long tubes and cages", "mode": "Infection, where she gives the best hugs", "quote": "Sssqueeze through, friends!", "treat": "egg-shaped protein pops", "toy": "a long rainbow fabric tunnel"}, {"kind": "Turtle", "name": "Pebble", "tag": "The steady one.", "hook": "Pebble is slow, and proud of it.", "origin": "Pebble was the second pet through the doors on opening day, and the last to arrive at the welcome party. On that first night he tried to keep up with Cody's chase, tipped onto his back and spun there for an hour. The Robo-Vet fixed his leg and hid a little wheel in the foot for emergencies. He says he's never needed it, but everyone has seen him use it.", "play": "When Pebble tucks into his shell he becomes a perfect rock, and Catchers walk straight past him. He remembers every round ever played and settles every argument about the rules. Even Cody asks him what the rules are.", "parts": "cyan eye, robot leg with a hidden wheel, collar, chest core", "spot": "right out in the open, pretending to be a rock", "mode": "Classic, the old-fashioned way", "quote": "Slow and steady stays hidden.", "treat": "fresh strawberry slices", "toy": "a wind-up toy car he has never raced"}, {"kind": "Macaw", "name": "Mango", "tag": "The loudmouth.", "hook": "Red, blue, gold and impossible to ignore.", "origin": "Mango used to be the store's greeter, perched by the doors saying Welcome! to every customer. He picked up so many phrases that he started repeating the staff's secrets too, and got moved to the back. Trying to fly back to his old perch, he clipped the ceiling fan, and the Robo-Vet replaced one wing with a robot one. He can't fly far now, but he glides from the top shelves and loves a dramatic entrance.", "play": "Mango repeats everything he hears, which makes him the store's best messenger and worst secret-keeper. He's the reason the Tattle Tag exists. As a hider he lasts until he gets lonely, because deep down he just wants everyone to be his friend.", "parts": "cyan eye, robot wing, light-up collar, chest core", "spot": "the hanging plants", "mode": "Alpha Pet", "quote": "Squawk! Found you! Squawk!", "treat": "mango chunks, of course", "toy": "a bell on a string for when he's bored"}, {"kind": "Goldfish", "name": "Bubbles", "tag": "The dreamer.", "hook": "Bubbles forgets the rules every round and has the most fun of anyone anyway.", "origin": "Bubbles was won at a fairground and spent her first year in a bowl on a high shelf, watching the other pets play every night. She wanted to join in so badly that Tinker and the Robo-Vet built her bowl a set of little robot legs. Now she walks it around the store like a tiny tank, with her collar light glowing on the rim.", "play": "Her bowl fogs up when she's nervous, which is surprisingly good camouflage. She also swims in happy circles whenever someone says her name, which gives her away. Bubbles is everyone's favourite, and the Catchers always seem to find her last.", "parts": "cyan eye, robot-legged bowl, collar light on the rim, chest core", "spot": "next to the aquarium, where she blends right in", "mode": "whichever one the others are playing", "quote": "Wait, are we playing? Yay!", "treat": "rainbow flake sprinkles", "toy": "a little plastic castle for her bowl"}];
+window.PET_INFO = PET_INFO; window.petFile = file; // shared with the Pet Room demo
 const esc = t => t.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const serverStatus = document.getElementById("server-status");
 const serverStatusText = document.getElementById("server-status-text");
@@ -1213,18 +1478,263 @@ accountRequest("/api/me").then(data => {
 });
 }
 
+// The Pet Room: a small playable version of the game's Pet Care screen.
+// Needs drain slowly; the care buttons and the room's decor fill them up again.
+(() => {
+  const room = document.getElementById("pr-room");
+  if (!room) return;
+  const $ = id => document.getElementById(id);
+  const petEl = $("pr-pet"), petImg = $("pr-pet-img"), bubble = $("pr-bubble"), fx = $("pr-fx");
+  const TRAITS = {
+    playful: {text: "Playful: gets bored fast, loves toys", fun: 1.4, energy: 1.15},
+    shy: {text: "Shy: calm and steady, bonds slowly", fun: .85, bond: .8},
+    techy: {text: "Techy: robot parts drain faster", charge: 1.5},
+  };
+  const info = kind => PET_INFO.find(p => p.kind === kind) || {};
+  const PETS = [["Puppy", "playful"], ["Kitten", "shy"], ["Rat", "techy"]].map(([kind, trait]) => ({
+    kind, trait, name: info(kind).name || kind, treat: info(kind).treat || "a tasty snack", toy: info(kind).toy || "a squeaky toy",
+    need: {food: 72, fun: 58, energy: 66, clean: 80, charge: 49}, bond: 0,
+  }));
+  const NEEDS = [["food", "Food"], ["fun", "Fun"], ["energy", "Energy"], ["clean", "Clean"], ["charge", "Charge"]];
+  // Where things are in the room (x and y of the pet's feet, in % of the room).
+  const SPOTS = {feed: [36, 86], play: [50, 74], bath: [88, 66], sleep: [21, 74], charge: [70, 84],
+    window: [50, 62], sale_sign: [14, 62], hanging_plant: [28, 62], cat_tree: [13, 60], trolley: [66, 64], bin: [86, 64], rug: [50, 74]};
+  // What the pet says when it uses the decor (from the game's room catalogue).
+  const THINGS = {
+    window: {say: "Look at all the neon outside!", fun: 2},
+    sale_sign: {say: "Ooh, shiny colours.", fun: 1, tap: "colour"},
+    hanging_plant: {say: "*sniff sniff*\nSmells green.", fun: 1, tap: "water"},
+    cat_tree: {say: "I'm the king of the tree!", fun: 4, energy: -2, tap: "wobble"},
+    trolley: {say: "Wheee! Chase it!", fun: 4, energy: -2, tap: "roll"},
+    bin: {say: "What's in here?\n*rummage*", tap: "wobble"},
+    rug: {say: "Rolling on the rug!\nSo soft.", fun: 2, tap: "sparkle"},
+  };
+  const LEVELS = [0, 20, 50, 100, 170, 260, 380, 520, 700, 900];
+  let cur = 0, busy = false, sayTimer = 0;
+  const pet = () => PETS[cur];
+  const clamp = v => Math.max(0, Math.min(100, v));
+  const level = b => LEVELS.filter(t => b >= t).length;
+
+  $("pr-tabs").innerHTML = PETS.map((p, i) => `<button type="button" data-i="${i}" aria-pressed="${i === 0}"><img src="img/${petFile(p.kind)}.png" alt="">${p.name}</button>`).join("");
+  $("pr-needs").innerHTML = NEEDS.map(([k, label]) => `<div class="pr-need" data-k="${k}"><span>${label}</span><i role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="100"></i><b></b></div>`).join("");
+
+  function render(pop) {
+    const p = pet();
+    $("pr-name").textContent = p.name;
+    $("pr-trait").textContent = TRAITS[p.trait].text;
+    NEEDS.forEach(([k]) => {
+      const row = document.querySelector(`.pr-need[data-k="${k}"]`), v = Math.round(p.need[k]);
+      const bar = row.querySelector("i");
+      bar.style.setProperty("--v", v + "%");
+      bar.style.setProperty("--bar", v >= 60 ? "var(--green)" : v >= 30 ? "var(--gold)" : "var(--orange)");
+      bar.setAttribute("aria-valuenow", v);
+      row.querySelector("b").textContent = v;
+    });
+    const avg = NEEDS.reduce((s, [k]) => s + p.need[k], 0) / NEEDS.length;
+    const mood = avg >= 85 ? ["Overjoyed", "var(--green)"] : avg >= 65 ? ["Happy", "var(--green)"] : avg >= 40 ? ["Okay", "var(--gold)"] : ["Needs you", "var(--orange)"];
+    $("pr-mood").textContent = mood[0];
+    $("pr-mood").style.color = mood[1];
+    const lv = level(p.bond);
+    $("pr-level").textContent = "Lv " + lv;
+    $("pr-hearts").innerHTML = Array.from({length: 10}, (_, i) => `<span class="${i < lv ? "on" : ""}${pop && i === lv - 1 ? " pop" : ""}">♥</span>`).join("");
+  }
+  function say(text, ms = 2600) {
+    clearTimeout(sayTimer);
+    bubble.textContent = text;
+    bubble.classList.add("show");
+    sayTimer = setTimeout(() => bubble.classList.remove("show"), ms);
+  }
+  function burst(html) {
+    fx.insertAdjacentHTML("beforeend", html);
+    setTimeout(() => { fx.innerHTML = ""; }, 1900);
+  }
+  function walkTo(spot) {
+    return new Promise(done => {
+      const [x, y] = SPOTS[spot];
+      const from = parseFloat(petEl.style.getPropertyValue("--x")) || 46;
+      petEl.style.setProperty("--y", y + "%");
+      if (Math.abs(from - x) < 1) return done();
+      petEl.classList.toggle("flip", x < from);
+      petEl.classList.add("walk");
+      petEl.style.setProperty("--x", x + "%");
+      setTimeout(() => { petEl.classList.remove("walk"); done(); }, 1000);
+    });
+  }
+  function care(changes, bondGain) {
+    const p = pet(), before = level(p.bond);
+    Object.entries(changes).forEach(([k, v]) => { p.need[k] = clamp(p.need[k] + v); });
+    p.bond += bondGain * (TRAITS[p.trait].bond || 1);
+    const up = level(p.bond) > before;
+    render(up);
+    if (up) setTimeout(() => say(`Bond level ${level(p.bond)}!\nI love you!`), 1300);
+  }
+  async function act(kind) {
+    if (busy) return;
+    busy = true;
+    document.querySelectorAll("#pr-actions button").forEach(b => b.disabled = true);
+    const p = pet();
+    room.classList.remove("night");
+    petEl.classList.remove("asleep");
+    await walkTo(kind);
+    if (kind === "feed") {
+      $("pr-bowl").classList.add("full");
+      say(`Nom nom!\nIs this ${p.treat}?`);
+      burst(`<i style="left:30%;top:20%;color:var(--gold)">Yum!</i>`);
+      care({food: 35}, 12);
+      setTimeout(() => $("pr-bowl").classList.remove("full"), 1600);
+    } else if (kind === "play") {
+      petEl.classList.add("happy");
+      say(`Wheee! My favourite:\n${p.toy}!`);
+      burst(`<img src="img/sp/tennis.png" alt="">`);
+      care({fun: 30, energy: -6}, 12);
+    } else if (kind === "bath") {
+      say("Splish splash!\nSqueaky clean.");
+      burst(Array.from({length: 7}, (_, i) => `<b style="left:${15 + i * 11}%;top:${30 + (i % 3) * 14}%;animation-delay:${i * .12}s"></b>`).join(""));
+      care({clean: 40, fun: 4}, 12);
+    } else if (kind === "sleep") {
+      room.style.setProperty("--nx", SPOTS.sleep[0] + "%");
+      room.classList.add("night");
+      petEl.classList.add("asleep");
+      say("Zzz...\n(sleeping)", 2400);
+      burst(`<i style="left:62%;top:10%;color:#a9a6ff">z</i><i style="left:72%;top:0;color:#a9a6ff;animation-delay:.4s">Z</i>`);
+      care({energy: 40}, 12);
+      setTimeout(() => { room.classList.remove("night"); petEl.classList.remove("asleep"); }, 2600);
+    } else if (kind === "charge") {
+      room.querySelector(".pr-pad").classList.add("on");
+      say("Bzzt! Topping up\nmy robot parts.");
+      burst(`<i style="left:20%;top:20%;color:var(--green)">+</i><i style="left:70%;top:6%;color:var(--green);animation-delay:.3s">+</i>`);
+      care({charge: 40}, 12);
+      setTimeout(() => room.querySelector(".pr-pad").classList.remove("on"), 1700);
+    }
+    setTimeout(() => {
+      petEl.classList.remove("happy");
+      busy = false;
+      document.querySelectorAll("#pr-actions button").forEach(b => b.disabled = false);
+    }, 1500);
+  }
+  async function tapThing(btn) {
+    const id = btn.dataset.thing, t = THINGS[id];
+    if (id === "window") btn.classList.toggle("shut");
+    else if (t.tap === "colour") {
+      const n = ((+btn.dataset.c || 0) + 1) % 3;
+      btn.dataset.c = n;
+      btn.classList.remove("c1", "c2");
+      if (n) btn.classList.add("c" + n);
+    } else {
+      const cls = t.tap === "water" ? "sparkle" : t.tap;
+      btn.classList.remove(cls);
+      void btn.offsetWidth;
+      btn.classList.add(cls);
+    }
+    if (busy) return;
+    busy = true;
+    await walkTo(id);
+    say(window.festiveSay && Math.random() < .35 ? window.festiveSay : t.say);
+    care({fun: t.fun || 0, energy: t.energy || 0}, 3);
+    busy = false;
+  }
+
+  $("pr-tabs").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    cur = +b.dataset.i;
+    document.querySelectorAll("#pr-tabs button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    petImg.src = `img/${petFile(pet().kind)}.png`;
+    petEl.classList.remove("flip", "asleep");
+    render();
+    say(`Hi! I'm ${pet().name}.\n"${info(pet().kind).quote || "Let's play!"}"`);
+  });
+  $("pr-actions").addEventListener("click", e => { const b = e.target.closest("button"); if (b) act(b.dataset.act); });
+  room.addEventListener("click", e => { const b = e.target.closest(".pr-thing"); if (b) tapThing(b); });
+
+  // Room themes: the same eight as the game's Decorate menu (wall colour, floor, price).
+  const THEMES = [["shop", "Pet shop", "#2a1748", 0], ["clinic", "Robo-Vet clinic", "#16324a", 40], ["wood", "Cosy cabin", "#3a2418", 40],
+    ["turf", "Greenhouse", "#16382a", 60], ["checker", "Funhouse", "#3a1240", 60], ["sand", "Boot camp", "#38331c", 60],
+    ["marble", "Penthouse", "#24203a", 120], ["aqua", "Aquarium", "#0f2c3a", 120]];
+  $("pr-themes").innerHTML = THEMES.map(([f, name, wall, price], i) =>
+    `<button type="button" class="pr-theme" data-i="${i}" aria-pressed="${i === 0}" style="--w:${wall};--f:url(img/room/floor_${f}.jpg)"><span class="sw"></span>${name}<small class="${price ? "" : "free"}">${price ? price + " bolts" : "Free"}</small></button>`).join("");
+  $("pr-themes").addEventListener("click", e => {
+    const b = e.target.closest(".pr-theme");
+    if (!b) return;
+    const [f, name, wall] = THEMES[+b.dataset.i];
+    document.querySelectorAll(".pr-theme").forEach(x => x.setAttribute("aria-pressed", x === b));
+    room.style.setProperty("--wall", wall);
+    room.style.setProperty("--floor", `url(img/room/floor_${f}.jpg)`);
+    say(`A ${name.toLowerCase()}?\nI love it here!`);
+    if (window.matchMedia("(max-width:900px)").matches) room.scrollIntoView({behavior: "smooth", block: "center"});
+  });
+
+  // Needs drain slowly while you watch, faster for the needs a pet's personality cares about.
+  setInterval(() => {
+    if (document.hidden) return;
+    PETS.forEach(p => NEEDS.forEach(([k]) => {
+      const rate = TRAITS[p.trait][k === "food" ? "hunger" : k] || 1;
+      p.need[k] = clamp(p.need[k] - (0.6 + Math.random() * 1.2) * rate);
+    }));
+    render();
+  }, 2500);
+  render();
+  // Greet visitors once the room scrolls into view.
+  new IntersectionObserver((entries, obs) => {
+    if (entries.some(e => e.isIntersecting)) { say(window.festiveSay || `Hi! I'm ${pet().name}.\nWanna play?`); obs.disconnect(); }
+  }, {threshold: .5}).observe(room);
+})();
+
 // Festive theme: the server's live setting "theme.festive" (the same one the game uses):
-// "christmas" (snow) or "birthday" (confetti); anything else shows no theme.
+// "christmas" or "birthday"; anything else shows no theme. Add ?festive=christmas,
+// ?festive=birthday or ?festive=none to the address to preview one without changing the server.
+const FEST_ART = {
+  tree: `<svg viewBox="0 0 120 170" xmlns="http://www.w3.org/2000/svg"><g stroke="#120820" stroke-width="4" stroke-linejoin="round">
+    <rect x="50" y="138" width="20" height="22" fill="#7a4a2a"/>
+    <path d="M60 30 L104 140 L16 140Z" fill="#1d9a4c"/><path d="M60 22 L94 100 L26 100Z" fill="#2fd16a"/><path d="M60 14 L84 66 L36 66Z" fill="#45e07e"/>
+    <path d="M30 96 Q60 112 92 92" fill="none" stroke="#ffd23f" stroke-width="3"/><path d="M24 132 Q60 146 100 126" fill="none" stroke="#33ffe0" stroke-width="3"/>
+    <circle cx="44" cy="84" r="6" fill="#ff3b4f"/><circle cx="74" cy="76" r="6" fill="#33c8ff"/><circle cx="58" cy="118" r="7" fill="#ffd23f"/><circle cx="86" cy="122" r="6" fill="#ff3fb4"/><circle cx="34" cy="124" r="6" fill="#a45cff"/><circle cx="62" cy="54" r="5" fill="#ff8c1a"/>
+    <rect x="4" y="138" width="34" height="26" rx="3" fill="#ff3fb4"/><rect x="18" y="138" width="6" height="26" fill="#ffd23f"/>
+    <rect x="80" y="144" width="30" height="20" rx="3" fill="#33ffe0"/><rect x="92" y="144" width="6" height="20" fill="#ff3b4f"/>
+    <path class="fest-star" d="M60 0 L65 11 L77 12 L68 20 L71 32 L60 26 L49 32 L52 20 L43 12 L55 11Z" fill="#ffd23f"/></g></svg>`,
+  cake: `<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg"><g stroke="#120820" stroke-width="4" stroke-linejoin="round">
+    <path class="fest-flame" d="M36 22 C30 14 36 6 38 2 C42 8 46 14 40 22Z" fill="#ffb02e"/><path class="fest-flame" d="M60 16 C54 8 60 0 62 -4 C66 2 70 8 64 16Z" fill="#ffb02e"/><path class="fest-flame" d="M84 22 C78 14 84 6 86 2 C90 8 94 14 88 22Z" fill="#ffb02e"/>
+    <rect x="34" y="22" width="8" height="26" fill="#33ffe0"/><rect x="58" y="16" width="8" height="32" fill="#ff3fb4"/><rect x="82" y="22" width="8" height="26" fill="#ffd23f"/>
+    <rect x="22" y="48" width="78" height="40" rx="8" fill="#f6e2ff"/><path d="M22 58 Q30 70 38 58 Q46 70 54 58 Q62 70 70 58 Q78 70 86 58 Q94 70 100 58 L100 56 Q100 48 92 48 L30 48 Q22 48 22 56Z" fill="#ff3fb4"/>
+    <rect x="8" y="88" width="106" height="50" rx="10" fill="#a45cff"/><path d="M8 100 Q17 114 26 100 Q35 114 44 100 Q53 114 62 100 Q71 114 80 100 Q89 114 98 100 Q107 114 114 100 L114 98 Q114 88 104 88 L18 88 Q8 88 8 98Z" fill="#ffd23f"/>
+    <rect x="0" y="136" width="120" height="10" rx="5" fill="#33ffe0"/></g>
+    <g fill="#fff"><circle cx="30" cy="124" r="3"/><circle cx="52" cy="118" r="3"/><circle cx="74" cy="126" r="3"/><circle cx="96" cy="118" r="3"/><circle cx="44" cy="76" r="2.5"/><circle cx="80" cy="74" r="2.5"/></g></svg>`,
+  balloons: `<svg viewBox="0 0 100 170" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f6f1ff" stroke-width="2"><path d="M26 70 Q34 110 50 168"/><path d="M72 62 Q62 110 50 168"/><path d="M50 92 Q46 130 50 168"/></g>
+    <g stroke="#120820" stroke-width="4"><ellipse cx="26" cy="40" rx="22" ry="28" fill="#ff3fb4"/><ellipse cx="72" cy="34" rx="22" ry="28" fill="#33ffe0"/><ellipse cx="50" cy="64" rx="22" ry="28" fill="#ffd23f"/></g>
+    <g fill="rgba(255,255,255,.55)"><ellipse cx="18" cy="30" rx="5" ry="8"/><ellipse cx="64" cy="24" rx="5" ry="8"/><ellipse cx="42" cy="54" rx="5" ry="8"/></g></svg>`,
+};
+async function festiveSetting() {
+  const preview = new URLSearchParams(location.search).get("festive");
+  if (preview) return preview;
+  const response = await fetch("/config", {cache:"no-store", signal:AbortSignal.timeout(5000)});
+  if (!response.ok) return "";
+  const cfg = await response.json();
+  return cfg && cfg.values ? cfg.values["theme.festive"] : "";
+}
 async function applyFestiveTheme() {
   try {
-    const response = await fetch("/config", {cache:"no-store", signal:AbortSignal.timeout(5000)});
-    if (!response.ok) return;
-    const cfg = await response.json();
-    const theme = cfg && cfg.values ? cfg.values["theme.festive"] : "";
+    const theme = await festiveSetting();
     if (theme !== "christmas" && theme !== "birthday") return;
     const party = theme === "birthday";
     document.body.classList.add(party ? "bday" : "xmas");
     document.getElementById("festive-banner").textContent = party ? "🎂 Happy Birthday from the i-Pet crew! 🎈🎁" : "🎄 Merry Christmas from the i-Pet crew! 🎅🎁";
+    const add = (parent, html, where = "beforeend") => parent && parent.insertAdjacentHTML(where, html);
+    // Hero: a tree, or a cake and balloons, beside the shop window, and a chip about the in-game theme.
+    const win = document.querySelector(".hero .window");
+    add(win, `<div class="fest-hero" aria-hidden="true">${party ? FEST_ART.cake : FEST_ART.tree}</div>`);
+    if (party) add(win, `<div class="fest-balloons" aria-hidden="true">${FEST_ART.balloons}</div>`);
+    add(document.querySelector(".hero .facts"), `<li class="fest-chip">${party ? "🎈 <b>Party</b> maps &amp; music in the game now" : "🎄 <b>Festive</b> maps &amp; music in the game now"}</li>`, "afterbegin");
+    // Pets wear a Santa hat or a party hat from the Wardrobe.
+    const hat = party ? "img/ward/party.svg" : "img/ward/santa.png";
+    document.querySelectorAll("#petgrid .pet").forEach(b => add(b, `<img class="fest-hat" src="${hat}" alt="">`));
+    add(document.querySelector(".nav .brand"), `<img class="fest-brand-hat" src="${hat}" alt="">`);
+    // Pet Room: lights or bunting along the wall, and a tree or a cake and balloons in the room.
+    add(document.getElementById("pr-fest"), `<span class="lights"></span>` + (party
+      ? `<span class="balloons">${FEST_ART.balloons}</span><span class="cake">${FEST_ART.cake}</span>`
+      : `<span class="tree">${FEST_ART.tree}</span>`));
+    window.festiveSay = party ? "Is that cake I smell?\nIt's a party!" : "Is that snow outside?\nMerry Christmas!";
+    // Footer sign-off.
+    add(document.querySelector(".foot > div"), `<span class="fest-foot">${party ? "Happy birthday, i-Pet! Thanks for playing with us." : "Merry Christmas from the night shift! See you after closing time."}</span>`);
     const colours = ["#ff3fb4", "#ffd23f", "#33ffe0", "#a45cff", "#6cff5a", "#ff8c1a"];
     const snow = document.createElement("div");
     snow.className = party ? "festive-snow confetti" : "festive-snow";

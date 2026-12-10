@@ -1,16 +1,16 @@
 {
     "channel":  "beta",
-    "version":  "1.15.9",
+    "version":  "1.15.10",
     "min_version":  "1.12.0",
-    "url":  "/releases/iPetSetup-1.15.9.exe",
-    "sha256":  "5cb250325b781ac5298894f28a142f098635acac7800173ccc45615bfe246531",
-    "size":  46722303,
-    "notes":  "1.15.9 beta: 25 new Wardrobe items (10 collars, 10 backpacks, 4 glasses and a Santa Hat, 58 in all), and festive themes: Christmas and Birthday decorations across the menus, Pet Care, levels, machines and mini games.",
+    "url":  "/releases/iPetSetup-1.15.10.exe",
+    "sha256":  "4f729dcf976a602a6885be10ded37627cfa16e43db1a1ba68d8e8cec1e2f4f81",
+    "size":  47060680,
+    "notes":  "1.15.10 beta: more festive Christmas and Birthday themes (a tree, Santa and a cake, with Jingle Bells and Happy Birthday music), festive maps and map items, and pets playing a machine are now hidden from the Catchers.",
     "mandatory":  false,
-    "published":  "2026-12-10T20:14:51.066Z",
+    "published":  "2026-12-10T21:19:32.885Z",
     "android":  {
-                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.15.9-beta.apk",
-                    "sha256":  "77a2a3be8d547526c57b77d6ae785c743ecefb50a2620b0141687e795ca6cd32",
-                    "size":  71622456
+                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.15.10-beta.apk",
+                    "sha256":  "b62cb49d739fa9d98dd391c2af761b8219b637fd6f3cce05f90c2eb69047152d",
+                    "size":  71971406
                 }
 }
