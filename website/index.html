@@ -1224,7 +1224,7 @@ async function applyFestiveTheme() {
     if (theme !== "christmas" && theme !== "birthday") return;
     const party = theme === "birthday";
     document.body.classList.add(party ? "bday" : "xmas");
-    document.getElementById("festive-banner").textContent = party ? "Happy Birthday from the i-Pet crew!" : "Merry Christmas from the i-Pet crew!";
+    document.getElementById("festive-banner").textContent = party ? "🎂 Happy Birthday from the i-Pet crew! 🎈🎁" : "🎄 Merry Christmas from the i-Pet crew! 🎅🎁";
     const colours = ["#ff3fb4", "#ffd23f", "#33ffe0", "#a45cff", "#6cff5a", "#ff8c1a"];
     const snow = document.createElement("div");
     snow.className = party ? "festive-snow confetti" : "festive-snow";
