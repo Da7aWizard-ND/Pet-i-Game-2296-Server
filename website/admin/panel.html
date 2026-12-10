@@ -156,7 +156,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <div class="card" style="max-width:640px;margin-top:14px">
         <h2>Festive theme</h2>
         <div class="field"><label for="themeSel">Decorations every player sees in the menus, Pet Care, levels, machines, mini games and on the website</label>
-          <select id="themeSel"><option value="none">None</option><option value="christmas">Christmas</option></select></div>
+          <select id="themeSel"><option value="none">None</option><option value="christmas">Christmas</option><option value="birthday">Birthday</option></select></div>
         <div class="actions"><button class="primary" type="button" id="themeSave">Apply theme</button></div>
         <p class="hint" id="themeNote"></p>
       </div>
@@ -432,7 +432,7 @@ $("videoSave").addEventListener("click", () => {
 $("videoReset").addEventListener("click", () => saveCfg({ "video.url": null }, "The How to Play button uses the default video again."));
 
 // --------------------------------------------------------------- theme --
-const THEME_NAMES = { none: "None", christmas: "Christmas" };
+const THEME_NAMES = { none: "None", christmas: "Christmas", birthday: "Birthday" };
 function drawTheme() {
   const id = data.values["theme.festive"] || data.text_defaults["theme.festive"] || "none";
   $("themeSel").value = THEME_NAMES[id] ? id : "none";

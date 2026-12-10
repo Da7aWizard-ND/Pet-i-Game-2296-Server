@@ -73,7 +73,7 @@ const GROUPS = [
 const TEXT_DEFAULTS = { "video.url": "https://youtu.be/UhGFwTFarVM", "theme.festive": "none" };
 
 // The festive theme every game shows (scripts/festive.gd THEMES): change both together.
-const THEMES = ["none", "christmas"];
+const THEMES = ["none", "christmas", "birthday"];
 
 // Text settings: key -> check. The How to Play video must be a YouTube link;
 // the festive theme must be one of THEMES.
