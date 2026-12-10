@@ -306,6 +306,18 @@ footer{background:#0c0618;border-top:3px solid var(--ink2)}
 @media (max-width:700px){.account-layout{grid-template-columns:minmax(0,1fr)}.account-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:420px){.account-collections{grid-template-columns:1fr}.account-id b{font-size:21px}}
 @media (max-width:520px){.account-register-grid{grid-template-columns:minmax(0,1fr)}.account-register-grid .full{grid-column:auto}}
+
+/* Festive theme (Christmas): turned on by the server's live setting "theme.festive". */
+.festive-banner{display:none}
+body.xmas .festive-banner{display:block;position:relative;z-index:2;text-align:center;padding:10px 16px 18px;background:linear-gradient(90deg,#8c1424,#b81d33 50%,#8c1424);color:#fff;font:400 clamp(18px,2.4vw,26px) "Luckiest Guy",sans-serif;letter-spacing:.03em;text-shadow:3px 3px 0 var(--ink2);border-bottom:3px solid var(--ink2)}
+body.xmas .festive-banner::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:14px;background:radial-gradient(circle at 50% 30%,#ff3b4f 0 4px,transparent 5px) 0 0/72px 14px,radial-gradient(circle at 50% 30%,#ffd23f 0 4px,transparent 5px) 18px 0/72px 14px,radial-gradient(circle at 50% 30%,#2fd16a 0 4px,transparent 5px) 36px 0/72px 14px,radial-gradient(circle at 50% 30%,#33c8ff 0 4px,transparent 5px) 54px 0/72px 14px;animation:festive-twinkle 2.4s steps(2) infinite}
+body.xmas .sign{position:relative}
+body.xmas .sign::before{content:"";position:absolute;left:-.04em;top:-.16em;width:2.6em;height:.34em;border-radius:50% 50% 40% 40%;background:#f4f8ff;border:3px solid var(--ink2);box-shadow:3px 4px 0 var(--ink2)}
+.festive-snow{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.festive-snow i{position:absolute;top:-12px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.85;animation:festive-fall var(--d) linear var(--w) infinite}
+@keyframes festive-fall{to{transform:translate(var(--x),105vh)}}
+@keyframes festive-twinkle{50%{filter:brightness(1.6)}}
+@media (prefers-reduced-motion:reduce){.festive-snow{display:none}body.xmas .festive-banner::after{animation:none}}
 </style>
 </head>
 <body>
@@ -340,6 +352,7 @@ footer{background:#0c0618;border-top:3px solid var(--ink2)}
   </div>
 </div></nav>
 
+<div class="festive-banner" id="festive-banner" role="note">Merry Christmas from the i-Pet crew!</div>
 <header class="band hero" id="top">
   <div class="wrap hero-grid">
     <div>
@@ -1192,6 +1205,34 @@ accountRequest("/api/me").then(data => {
   accountTriggerLabel.textContent = "Sign in";
 });
 }
+
+// Festive theme: the server's live setting "theme.festive" (the same one the game uses).
+async function applyFestiveTheme() {
+  try {
+    const response = await fetch("/config", {cache:"no-store", signal:AbortSignal.timeout(5000)});
+    if (!response.ok) return;
+    const cfg = await response.json();
+    const theme = cfg && cfg.values ? cfg.values["theme.festive"] : "";
+    if (theme !== "christmas") return;
+    document.body.classList.add("xmas");
+    const snow = document.createElement("div");
+    snow.className = "festive-snow";
+    snow.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 40; i++) {
+      const f = document.createElement("i");
+      f.style.left = `${Math.random() * 100}vw`;
+      f.style.setProperty("--s", `${3 + Math.random() * 5}px`);
+      f.style.setProperty("--d", `${9 + Math.random() * 10}s`);
+      f.style.setProperty("--w", `${-Math.random() * 18}s`);
+      f.style.setProperty("--x", `${-40 + Math.random() * 80}px`);
+      snow.appendChild(f);
+    }
+    document.body.appendChild(snow);
+  } catch {
+    // No server answer: the site shows without a theme.
+  }
+}
+applyFestiveTheme();
 </script>
 </body>
 </html>

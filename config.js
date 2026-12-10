@@ -70,11 +70,18 @@ const GROUPS = [
   ] },
 ];
 // Text settings' defaults (scripts/game_config.gd TEXTS).
-const TEXT_DEFAULTS = { "video.url": "https://youtu.be/UhGFwTFarVM" };
+const TEXT_DEFAULTS = { "video.url": "https://youtu.be/UhGFwTFarVM", "theme.festive": "none" };
 
-// Text settings: key -> check. The How to Play video must be a YouTube link.
+// The festive theme every game shows (scripts/festive.gd THEMES): change both together.
+const THEMES = ["none", "christmas"];
+
+// Text settings: key -> check. The How to Play video must be a YouTube link;
+// the festive theme must be one of THEMES.
 const VIDEO_RE = /^https:\/\/(www\.|m\.)?(youtube\.com\/(watch\?v=|shorts\/|embed\/)|youtu\.be\/)[A-Za-z0-9_-]{6,20}([?&][A-Za-z0-9_=&%.-]*)?$/;
-const TEXTS = { "video.url": (v) => typeof v === "string" && v.length <= 120 && VIDEO_RE.test(v) };
+const TEXTS = {
+  "video.url": (v) => typeof v === "string" && v.length <= 120 && VIDEO_RE.test(v),
+  "theme.festive": (v) => typeof v === "string" && THEMES.includes(v),
+};
 
 function createConfig({ store, clients, send, error, log }) {
   function current() {
@@ -124,4 +131,4 @@ function createConfig({ store, clients, send, error, log }) {
   return { handlers, current, updated };
 }
 
-module.exports = { createConfig, KEYS, TEXTS, GROUPS, TEXT_DEFAULTS };
+module.exports = { createConfig, KEYS, TEXTS, GROUPS, TEXT_DEFAULTS, THEMES };

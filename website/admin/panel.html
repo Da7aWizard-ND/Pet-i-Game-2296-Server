@@ -99,7 +99,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <div class="tabs" role="tablist">
     <button role="tab" id="tab-codes" aria-controls="pane-codes" aria-selected="true">Gift codes</button>
     <button role="tab" id="tab-settings" aria-controls="pane-settings" aria-selected="false">Game settings</button>
-    <button role="tab" id="tab-video" aria-controls="pane-video" aria-selected="false">How to Play video</button>
+    <button role="tab" id="tab-video" aria-controls="pane-video" aria-selected="false">Video &amp; theme</button>
     <button role="tab" id="tab-users" aria-controls="pane-users" aria-selected="false">Users</button>
   </div>
   <main>
@@ -152,6 +152,13 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
         <div class="field"><label for="videoUrl">YouTube link opened by the game's How to Play button</label><input id="videoUrl" type="url" placeholder="https://youtu.be/..."></div>
         <div class="actions"><button class="primary" type="button" id="videoSave">Save link</button><button type="button" id="videoReset">Use the default</button><a id="videoOpen" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);align-self:center">Open it ↗</a></div>
         <p class="hint" id="videoNote"></p>
+      </div>
+      <div class="card" style="max-width:640px;margin-top:14px">
+        <h2>Festive theme</h2>
+        <div class="field"><label for="themeSel">Decorations every player sees in the menus, Pet Care, levels, machines, mini games and on the website</label>
+          <select id="themeSel"><option value="none">None</option><option value="christmas">Christmas</option></select></div>
+        <div class="actions"><button class="primary" type="button" id="themeSave">Apply theme</button></div>
+        <p class="hint" id="themeNote"></p>
       </div>
     </section>
 
@@ -250,6 +257,7 @@ async function start() {
   drawCodes(data.codes);
   drawSettings();
   drawVideo();
+  drawTheme();
   loadUsers();
   say("");
 }
@@ -392,7 +400,7 @@ async function saveCfg(values, done) {
     const m = msgs.find((x) => x.t === "cfg");
     if (m) { data.values = m.values || {}; data.updated = m.updated || ""; }
     cfgDraft = {};
-    drawSettings(); drawVideo();
+    drawSettings(); drawVideo(); drawTheme();
     say(done, "ok");
   } catch (err) { say(err.message, "bad"); }
 }
@@ -422,6 +430,19 @@ $("videoSave").addEventListener("click", () => {
   saveCfg({ "video.url": v }, "Video link saved. Games pick it up straight away.");
 });
 $("videoReset").addEventListener("click", () => saveCfg({ "video.url": null }, "The How to Play button uses the default video again."));
+
+// --------------------------------------------------------------- theme --
+const THEME_NAMES = { none: "None", christmas: "Christmas" };
+function drawTheme() {
+  const id = data.values["theme.festive"] || data.text_defaults["theme.festive"] || "none";
+  $("themeSel").value = THEME_NAMES[id] ? id : "none";
+  $("themeNote").textContent = `Showing now: ${THEME_NAMES[id] || "None"}. Games online switch straight away; a level already being played changes at its next match.`;
+}
+$("themeSave").addEventListener("click", () => {
+  const v = $("themeSel").value;
+  if (!THEME_NAMES[v]) return say("Pick a theme from the list.", "bad");
+  saveCfg({ "theme.festive": v }, `${THEME_NAMES[v]} theme saved for every player.`);
+});
 
 // --------------------------------------------------------------- users --
 async function loadUsers() {
