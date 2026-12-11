@@ -142,11 +142,8 @@ nav{position:sticky;top:0;z-index:20;background:rgba(23,12,43,.94);backdrop-filt
 .maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:26px}
 .map{background:var(--panel);border:3px solid var(--ink2);border-radius:18px;overflow:hidden;box-shadow:5px 6px 0 var(--ink2)}
 .map img{aspect-ratio:16/9;object-fit:cover;width:100%;border-bottom:3px solid var(--ink2)}
-.map div{padding:14px 18px 6px}
-.map .map-art{position:relative;display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden;padding:0;border-bottom:3px solid var(--ink2);background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--map-accent) 24%,var(--panel)),var(--bg2) 72%)}
-.map-art::before,.map-art::after{content:"";position:absolute;width:58%;aspect-ratio:1;border:2px solid color-mix(in srgb,var(--map-accent) 65%,transparent);border-radius:34% 66% 48% 52%;transform:rotate(-26deg)}
-.map-art::after{width:42%;border-style:dashed;border-radius:48% 52% 38% 62%;transform:rotate(32deg)}
-.map-art span{position:relative;padding:7px 12px;border:2px solid var(--ink2);border-radius:8px;background:var(--bg);color:var(--map-accent);font:400 18px "Luckiest Guy",sans-serif;letter-spacing:.08em;box-shadow:3px 4px 0 var(--ink2)}
+.map .map-body{display:flex;gap:14px;align-items:flex-start;padding:14px 18px 6px}
+.map .map-logo{flex:none;width:72px;height:72px;aspect-ratio:auto;object-fit:contain;border:0;margin-top:2px;filter:drop-shadow(2px 3px 0 var(--ink2))}
 .map h3{color:var(--cyan)}
 .map p{color:var(--soft);font-size:16px}
 @media (max-width:700px){.maps{grid-template-columns:minmax(0,1fr)}}
@@ -157,7 +154,7 @@ nav{position:sticky;top:0;z-index:20;background:rgba(23,12,43,.94);backdrop-filt
 .fam>p{font-size:15px;color:var(--soft);margin-bottom:10px}
 .fam ul{list-style:none;padding:0;margin:0}
 .fam li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;padding:9px 0;border-top:2px dashed var(--line);font-size:15px}
-.fam li i{width:14px;height:14px;border-radius:4px;margin-top:5px;background:var(--c);border:2px solid var(--ink2)}
+.fam li img{grid-row:span 2;width:44px;height:44px;object-fit:contain;align-self:center;filter:drop-shadow(1px 2px 0 var(--ink2))}
 .fam li b{color:var(--ink)}
 .fam li span{grid-column:2;color:var(--soft)}
 .howsp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-top:24px}.howsp .hs{grid-column:span 2}.howsp .hs.mach{grid-column:span 2}
@@ -629,8 +626,8 @@ body.xmas .pr-fest .lights{animation:festive-twinkle 1.8s steps(2) infinite}
 
 <section class="band alt" id="maps">
   <div class="wrap">
-    <h2>Seven places to sneak through</h2>
-    <p class="lead">Seven maps are ready for offline play. Online rooms currently use the Mega Store, Robo-Vet, Warehouse and Sky Garden.</p>
+    <h2>Nine places to sneak through</h2>
+    <p class="lead">Nine maps are ready for offline play, including two huge new ones. Online rooms currently use the Mega Store, Robo-Vet, Warehouse and Sky Garden.</p>
     <div class="maps" id="mapgrid"></div>
   </div>
 </section>
@@ -1049,22 +1046,24 @@ const MODES = [
 document.getElementById("modegrid").innerHTML = MODES.map(([n,c,d,o]) => `<div class="mode" style="--c:${c}"><h3>${n}</h3><p>${d}</p><p class="opt">${o}</p></div>`).join("");
 
 const MAPS = [
-  ["Mega Store","megastore_classic","The big shop: seven rooms, a stockroom deck, a checkout shutter and a sweeper bot that patrols the aisles. The i-Pet fountain sits in the middle."],
-  ["Robo-Vet","vet_freeze","A robot vet clinic with treatment bays, kennels and a waiting room full of carriers and beds."],
-  ["Warehouse","warehouse_ctf","Tall racks, loading bays and long sight lines. Great for Capture the Kibble."],
-  ["Sky Garden","garden_heist","A rooftop garden of planters, ponds and greenhouse cover, with a picnic terrace."],
-  ["Dog Park","","An outdoor play yard with agility tunnels, hay bales, bushes, kennels and picnic tables.","#6cff5a"],
-  ["Funhouse","","A carnival maze of mirror pods, clown boxes, a ghost train, ball heaps and arcade prizes.","#ff3fb4"],
-  ["Boot Camp","","A training ground packed with bunk beds, crawl tubes, sandbags, kit racks and drill bots.","#ff8c1a"],
+  ["Mega Store","megastore","megastore_classic","The big shop: seven rooms, a stockroom deck, a checkout shutter and a sweeper bot that patrols the aisles. The i-Pet fountain sits in the middle."],
+  ["Robo-Vet","vet","vet_freeze","A robot vet clinic with treatment bays, kennels and a waiting room full of carriers and beds."],
+  ["Warehouse","warehouse","warehouse_ctf","Tall racks, loading bays and long sight lines. Great for Capture the Kibble."],
+  ["Sky Garden","garden","garden_heist","A rooftop garden of planters, ponds and greenhouse cover, with a picnic terrace."],
+  ["Dog Park","dogpark","dogpark_infection","An outdoor play yard with agility tunnels, hay bales, bushes, kennels and picnic tables."],
+  ["Funhouse","funhouse","funhouse_alpha","A carnival maze of mirror pods, clown boxes, a ghost train, ball heaps and arcade prizes."],
+  ["Boot Camp","military","military_tag","A training ground packed with bunk beds, crawl tubes, sandbags, kit racks and drill bots."],
+  ["Spaceport","spaceport","spaceport_lockdown","Huge! Nine zones round a launch pad and its shuttle, with baggage belts, an X-ray scanner, duty-free shelves and a control tower."],
+  ["Metro","metro","metro_bell","Huge! A ticket hall, two platforms with an escalator, a night market and ramen alley, and a train that pulls in to bring cover."],
 ];
-document.getElementById("mapgrid").innerHTML = MAPS.map(([n,f,d,c]) => `<div class="map">${f ? `<img src="img/${f}.jpg" alt="${n} map in play" loading="lazy">` : `<div class="map-art" style="--map-accent:${c}" aria-hidden="true"><span>NOW OPEN</span></div>`}<div><h3>${n}</h3><p>${d}</p></div></div>`).join("");
+document.getElementById("mapgrid").innerHTML = MAPS.map(([n,logo,shot,d]) => `<div class="map"><img src="img/${shot}.jpg" alt="${n} map in play" loading="lazy"><div class="map-body"><img class="map-logo" src="img/maplogo/${logo}.png" alt="${n} logo" width="72" height="72" loading="lazy"><div><h3>${n}</h3><p>${d}</p></div></div></div>`).join("");
 
 const FAMS = [
-  ["Trips","#ff3fb4","Slow, fool and distract the Catchers.",[["Decoy Squeaker","Throw a squeaky toy to lure the Catcher"],["Slime Puddle","A puddle that slows anyone in it"],["Tripwire Bell","Rings when a Catcher crosses it"],["Banana Chew Toy","Catchers skid straight across it"],["Fake Paw Prints","Stamp a false trail leading away"],["Shelf Rattle","Rattle a nearby shelf to call the Catcher"],["Light Switch","Lights out for 5 s: Catchers can't see far"],["Bubble Bomb","A bubble cloud hides everyone in it"]]],
-  ["Advantages","#33ffe0","Help yourself stay free.",[["Turbo Treat","Speed burst and full stamina"],["Holo Cloak","The Catcher can't see you for 4 s"],["Mega Sneeze","Your next sneeze stuns Catchers nearby"],["Rocket Paws","A rocket dash the way you're facing"],["Night Goggles","See Catchers through walls for 10 s"],["Spare Key","Caught? You walk right back out"],["Fresh Scent","No footprints for 10 s"],["Kibble Lure","A bowl the first Catcher stops to eat"]]],
-  ["Sabotage","#ff8c1a","Every pet for itself.",[["Snitch Bell","The nearest other hider jingles for 4 s"],["Squeaky Collar","The nearest other hider squeaks when moving"],["Spot Steal","Shove a hidden friend out and take their spot"],["Tattle Tag","Tell the Catchers where a friend is"],["Glue Puddle","A sticky puddle that nearly stops anyone"]]],
+  ["Trips","#ff3fb4","Slow, fool and distract the Catchers.",[["Decoy Squeaker","decoy","Throw a squeaky toy to lure the Catcher"],["Slime Puddle","slime","A puddle that slows anyone in it"],["Tripwire Bell","tripwire","Rings when a Catcher crosses it"],["Banana Chew Toy","banana","Catchers skid straight across it"],["Fake Paw Prints","fakeprints","Stamp a false trail leading away"],["Shelf Rattle","rattle","Rattle a nearby shelf to call the Catcher"],["Light Switch","lights","Lights out for 5 s: Catchers can't see far"],["Bubble Bomb","smoke","A bubble cloud hides everyone in it"]]],
+  ["Advantages","#33ffe0","Help yourself stay free.",[["Turbo Treat","turbo","Speed burst and full stamina"],["Holo Cloak","cloak","The Catcher can't see you for 4 s"],["Mega Sneeze","megasneeze","Your next sneeze stuns Catchers nearby"],["Rocket Paws","rocket","A rocket dash the way you're facing"],["Night Goggles","goggles","See Catchers through walls for 10 s"],["Spare Key","key","Caught? You walk right back out"],["Fresh Scent","scent","No footprints for 10 s"],["Kibble Lure","lure","A bowl the first Catcher stops to eat"]]],
+  ["Sabotage","#ff8c1a","Every pet for itself.",[["Snitch Bell","snitch","The nearest other hider jingles for 4 s"],["Squeaky Collar","squeaky","The nearest other hider squeaks when moving"],["Spot Steal","steal","Shove a hidden friend out and take their spot"],["Tattle Tag","tattle","Tell the Catchers where a friend is"],["Glue Puddle","glue","A sticky puddle that nearly stops anyone"]]],
 ];
-document.getElementById("famgrid").innerHTML = FAMS.map(([n,c,d,list]) => `<div class="fam" style="--c:${c}"><h3>${n}</h3><p>${d}</p><ul>${list.map(([a,b]) => `<li><i></i><b>${a}</b><span>${b}</span></li>`).join("")}</ul></div>`).join("");
+document.getElementById("famgrid").innerHTML = FAMS.map(([n,c,d,list]) => `<div class="fam" style="--c:${c}"><h3>${n}</h3><p>${d}</p><ul>${list.map(([a,ic,b]) => `<li><img src="img/items/${ic}.png" alt="" width="44" height="44" loading="lazy"><b>${a}</b><span>${b}</span></li>`).join("")}</ul></div>`).join("");
 
 const SPECIALS = [["tennis", "Squeaky Tennis Ball", "hider", "common", "Throw it: it squeaks where it lands", "Catchers see the ball up close", "From Cody's toy box"], ["laser", "Laser Pointer", "catcher", "legendary", "Stuns the nearest hider in sight for 1.5 s", "Needs a clear view; the dot shows first", "From Pixel's toy box"], ["spring", "Spring Ball", "hider", "common", "2 s burst of speed", "Leaves footprints for 6 s", "From Hopscotch's toy box"], ["wheel", "Running Wheel", "hider", "common", "Refills your stamina at once", "Small: no counter needed", "From Nugget's toy box"], ["screws", "Tin of Screws", "hider", "rare", "Your next break-out game gets more time", "Only helps once you're caught", "From Tinker's toy box"], ["chess", "Pocket Chess Set", "hider", "rare", "See every Catcher through walls for 5 s", "Catchers hear a chime", "From Rook's toy box"], ["carrot", "Knitted Carrot", "hider", "common", "Rescue pad shield lasts 10 s longer", "Catchers see the shield ring", "From Biscuit's toy box"], ["dust", "Dust-bath Ball", "hider", "rare", "A sparkly cloud Catchers can't see into", "The cloud itself is easy to spot", "From Velvet's toy box"], ["sock", "Borrowed Sock", "catcher", "common", "Drop a sock trap that slows hiders", "Visible up close", "From Zip's toy box"], ["bag", "Paper Bag", "hider", "rare", "Hide anywhere for 8 s, even in the open", "Moving rustles and ends it", "From Bramble's toy box"], ["pebble", "Warm Pebble", "hider", "common", "For 10 s you fade from view while still", "Moving shows you again", "From Jade's toy box"], ["mic", "Toy Microphone", "catcher", "rare", "Reveals every walking hider within 300 px", "Hiders hear the mic squeal", "From Lily's toy box"], ["tunnel", "Rainbow Tunnel", "hider", "rare", "Lay a tunnel that boosts hiders for 20 s", "Catchers can stand on it", "From Noodle's toy box"], ["car", "Wind-up Car", "catcher", "common", "A car that honks at the first walking hider", "Hidden hiders don't count", "From Pebble's toy box"], ["bell", "Bell on a String", "catcher", "common", "Walking hiders within 250 px squeak", "Hidden hiders don't", "From Mango's toy box"], ["castle", "Plastic Castle", "hider", "legendary", "Keep it: the next catch smashes it instead", "It shatters loudly", "From Bubbles's toy box"], ["holo", "Holo Decoy", "hider", "rare", "A hologram and fake trail run off ahead", "It vanishes when a Catcher touches it", "Store item"], ["fog", "Neon Fog Bomb", "hider", "common", "A fog cloud that slows Catchers inside", "The fog glows", "Store item"], ["collar", "Stealth Collar", "hider", "common", "No footprints or noise for 10 s", "You still show in a Catcher's view", "Store item"], ["blink", "Blink Tag", "hider", "rare", "Zap back to the last spot you hid in", "A flash and a zap at both ends", "Store item"], ["soldout", "\"Sold Out\" Sign", "hider", "common", "Searching a spot takes twice as long for 20 s", "The sign hints someone may be inside", "Store item"], ["sinkey", "Sin Bin Key", "hider", "legendary", "Frees everyone in the Sin Bin from anywhere", "Freed pets leave footprints", "Store item"], ["flare", "Spotlight Flare", "catcher", "common", "Reveals walking hiders within 350 px for 4 s", "Hidden hiders stay hidden", "Store item"], ["trolley", "Turbo Trolley", "catcher", "common", "Charge straight ahead at speed for 2 s", "You can't turn", "Store item"], ["drone", "Sniffer Drone", "catcher", "rare", "Searches the hiding spot ahead from afar", "Hiders inside get a warning buzz", "Store item"], ["magnet", "Bolt Magnet", "both", "common", "Pulls in bolt tokens within 300 px", "A loud clank", "Store item"], ["can", "Energy Can", "both", "common", "Full stamina and 4 s of speed, then a slump", "2 s of tiredness afterwards", "Store item"], ["shield", "Shield Bubble", "both", "rare", "Blocks the next item used on you", "It pops loudly", "Store item"]];
 const RARE = {common:"#9fe8ff",rare:"#c77dff",legendary:"#ffd23f"};
