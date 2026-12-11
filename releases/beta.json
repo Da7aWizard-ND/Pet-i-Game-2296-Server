@@ -1,16 +1,16 @@
 {
     "channel":  "beta",
-    "version":  "1.16.0",
+    "version":  "1.16.1",
     "min_version":  "1.12.0",
-    "url":  "/releases/iPetSetup-1.16.0.exe",
-    "sha256":  "b85f69f1c574acfff547ede1b1d3faf3c42a0666d0c79c004fb1199be3ec01bc",
-    "size":  43161318,
-    "notes":  "1.16.0 beta: festive decorations redrawn in the game\u0027s own style, Wardrobe backpacks now sit on your pet\u0027s back and collars wrap around the neck, and a smaller download.",
+    "url":  "/releases/iPetSetup-1.16.1.exe",
+    "sha256":  "956d6e606d86dc3f48be2b57357e09ee006fb618864435a37a7a37430ba35924",
+    "size":  44169799,
+    "notes":  "1.16.1 beta: two huge maps (Spaceport and Metro), two new modes (Lockdown and Bell the Catcher), 9 new badges, the Heart Locket and Gift Box Pack in the Wardrobe, and a Pet Room twice as big with 21 new decorations, drag-anywhere placement and a bed, bath and charging pad for every pet.",
     "mandatory":  false,
-    "published":  "2026-12-11T14:21:56.680Z",
+    "published":  "2026-12-11T22:32:36.512Z",
     "android":  {
-                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.16.0-beta.apk",
-                    "sha256":  "c9dbe6bb6d2ca4e3101520e1be8b5f02ce49bef88e3435d288b2dc5aeb4a75e9",
-                    "size":  68130382
+                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.16.1-beta.apk",
+                    "sha256":  "a83b9fecde0724ad27938e279350849101934f3546924a67d3ef99200a85c0fc",
+                    "size":  69249004
                 }
 }
