@@ -50,7 +50,7 @@ const WARDROBE_PRICES = Object.freeze({
   pirate: 65, wizard: 70, viking: 75, crown: 100, specs: 30, hearts: 35, stars: 40, visor: 45, aviators: 50, catseye: 55,
   flower: 60, pixel: 65, prism: 70, bolt: 75, racer: 80, bowtie: 25, bandana: 30, spikes: 45, chain: 60, backpack: 60,
   cape: 80, wings: 110, jetpack: 120,
-  bellcollar: 25, necktie: 30, bonetag: 30, scarf: 35, lei: 40, pearls: 45, ruff: 50, ledcollar: 55, choker: 65, medal: 75, pawpack: 50, bunnypack: 55, bonebag: 60, shellpack: 65, rucksack: 70, fishpack: 80, chestpack: 85, cyberpack: 90, batterypack: 95, rocketpack: 110, nerdspecs: 40, pixelshades: 50, hypno: 60, nightvision: 75, santa: 60,
+  bellcollar: 25, necktie: 30, bonetag: 30, scarf: 35, lei: 40, pearls: 45, ruff: 50, ledcollar: 55, choker: 65, medal: 75, pawpack: 50, bunnypack: 55, bonebag: 60, shellpack: 65, rucksack: 70, fishpack: 80, chestpack: 85, cyberpack: 90, batterypack: 95, rocketpack: 110, locket: 50, giftpack: 75, nerdspecs: 40, pixelshades: 50, hypno: 60, nightvision: 75, santa: 60,
 });
 
 // scripts/special_items.gd rarities (vending sells common and rare)

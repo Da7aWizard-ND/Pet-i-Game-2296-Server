@@ -36,7 +36,7 @@ const WARDROBE = Object.freeze({
   racer: "glasses",
   bowtie: "collar", bandana: "collar", spikes: "collar", chain: "collar",
   backpack: "back", cape: "back", wings: "back", jetpack: "back",
-  bellcollar: "collar", necktie: "collar", bonetag: "collar", scarf: "collar", lei: "collar", pearls: "collar", ruff: "collar", ledcollar: "collar", choker: "collar", medal: "collar", pawpack: "back", bunnypack: "back", bonebag: "back", shellpack: "back", rucksack: "back", fishpack: "back", chestpack: "back", cyberpack: "back", batterypack: "back", rocketpack: "back", nerdspecs: "glasses", pixelshades: "glasses", hypno: "glasses", nightvision: "glasses", santa: "hat",
+  bellcollar: "collar", necktie: "collar", bonetag: "collar", scarf: "collar", lei: "collar", pearls: "collar", ruff: "collar", ledcollar: "collar", choker: "collar", medal: "collar", pawpack: "back", bunnypack: "back", bonebag: "back", shellpack: "back", rucksack: "back", fishpack: "back", chestpack: "back", cyberpack: "back", batterypack: "back", rocketpack: "back", locket: "collar", giftpack: "back", nerdspecs: "glasses", pixelshades: "glasses", hypno: "glasses", nightvision: "glasses", santa: "hat",
 });
 const WARDROBE_IDS = Object.freeze(Object.keys(WARDROBE));
 
