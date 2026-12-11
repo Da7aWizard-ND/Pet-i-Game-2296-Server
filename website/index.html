@@ -503,9 +503,15 @@ body.xmas .hero,body.bday .hero{position:relative}
 body.xmas .fest-chip{--fest-c:#ff3b4f}body.bday .fest-chip{--fest-c:#a45cff}
 /* pets: hats from the Wardrobe */
 body.xmas .pet,body.bday .pet{position:relative}
-.fest-hat{position:absolute;z-index:2;top:-12px;right:-6px;width:34px;height:auto;transform:rotate(14deg);pointer-events:none;filter:drop-shadow(2px 3px 0 var(--ink2))}
+/* The hat sits on each pet's own head: --x/--y is the brim's middle on the picture, --w the brim width (FEST_HAT_FIT). */
+.fest-pic{position:relative;display:block;width:fit-content;margin:0 auto 6px}
+.fest-pic>img:not(.fest-hat){margin:0}
+.fest-pic .fest-hat{position:absolute;z-index:2;left:var(--x);top:var(--y);width:calc(var(--w) / var(--bf));height:auto!important;margin:0!important;max-height:none!important;transform:translate(calc(var(--ax) * -100%),calc(var(--ay) * -100%)) rotate(var(--r));transform-origin:calc(var(--ax) * 100%) calc(var(--ay) * 100%);pointer-events:none;filter:drop-shadow(1px 2px 0 rgba(18,8,32,.7))}
+.fest-hat.santa{--ax:.36;--ay:.72;--bf:.68}
+.fest-hat.party{--ax:.49;--ay:.75;--bf:.55}
+.story .pic .fest-pic{margin:0}
 .pet:hover .fest-hat{animation:fest-tip .5s ease-in-out}
-@keyframes fest-tip{50%{transform:rotate(-6deg) translateY(-4px)}}
+@keyframes fest-tip{50%{transform:translate(calc(var(--ax) * -100%),calc(var(--ay) * -100% - 4px)) rotate(calc(var(--r) - 10deg))}}
 body.xmas .nav .brand,body.bday .nav .brand{position:relative}
 .fest-brand-hat{position:absolute;left:12px;top:-7px;width:26px;height:auto;transform:rotate(-12deg);pointer-events:none}
 .fest-foot{display:block;margin-top:8px;font:400 20px "Luckiest Guy",sans-serif;letter-spacing:.02em}
@@ -1108,11 +1114,19 @@ const BADGE_NAMES = {
   modes:"Mode Master",collector:"Collector",fashion:"Fashion Pet",champion:"Hard Champion",
 };
 const WARDROBE_NAMES = {
-  party:"Party Hat",antenna:"Antenna",bow:"Big Bow",chef:"Chef Hat",tophat:"Top Hat",
-  headphones:"Headphones",propeller:"Propeller",halo:"Neon Halo",cap:"Baseball Cap",cowboy:"Cowboy Hat",
-  pirate:"Pirate Hat",wizard:"Wizard Hat",viking:"Viking Helmet",crown:"Royal Crown",specs:"Round Specs",
-  hearts:"Heart Glasses",stars:"Star Shades",visor:"Neon Visor",bowtie:"Bow Tie",bandana:"Bandana",
-  spikes:"Neon Spike Collar",chain:"Gold Chain",backpack:"Backpack",cape:"Super Cape",wings:"Robo Wings",jetpack:"Jetpack",
+  party:"Party Hat",antenna:"Antenna",bow:"Big Bow",chef:"Chef Hat",tophat:"Top Hat",headphones:"Headphones",
+  propeller:"Propeller",halo:"Neon Halo",cap:"Baseball Cap",cowboy:"Cowboy Hat",pirate:"Pirate Hat",
+  wizard:"Wizard Hat",viking:"Viking Helmet",crown:"Royal Crown",santa:"Santa Hat",specs:"Round Specs",
+  hearts:"Heart Glasses",stars:"Star Shades",visor:"Neon Visor",aviators:"Aviator Shades",
+  catseye:"Cat-Eye Glasses",flower:"Flower Frames",pixel:"3-D Glasses",prism:"Prism Specs",bolt:"Bolt Shades",
+  racer:"Racer Goggles",nerdspecs:"Nerd Specs",pixelshades:"Pixel Shades",hypno:"Hypno Specs",
+  nightvision:"Night-Vision Goggles",bowtie:"Bow Tie",bandana:"Bandana",spikes:"Neon Spike Collar",
+  chain:"Gold Chain",bellcollar:"Jingle Bell Collar",necktie:"Necktie",bonetag:"Bone Tag Collar",
+  scarf:"Cosy Scarf",lei:"Flower Lei",pearls:"Pearl Necklace",ruff:"Frilly Ruff",ledcollar:"LED Light Collar",
+  choker:"Circuit Choker",medal:"Gold Medal",backpack:"Backpack",cape:"Super Cape",wings:"Robo Wings",
+  jetpack:"Jetpack",pawpack:"Paw Print Pack",bunnypack:"Bunny Backpack",bonebag:"Bone Bag",
+  shellpack:"Turtle Shell Pack",rucksack:"Hiking Rucksack",fishpack:"Fishbowl Pack",
+  chestpack:"Treasure Chest Pack",cyberpack:"Cyber Pack",batterypack:"Battery Pack",rocketpack:"Rocket Pack",
 };
 const SPECIAL_NAMES = Object.fromEntries(SPECIALS.map(([id,name]) => [id,name]));
 function setAccountMessage(id, message, isError = false) {
@@ -1703,6 +1717,9 @@ const FEST_ART = {
     <g stroke="#120820" stroke-width="4"><ellipse cx="26" cy="40" rx="22" ry="28" fill="#ff3fb4"/><ellipse cx="72" cy="34" rx="22" ry="28" fill="#33ffe0"/><ellipse cx="50" cy="64" rx="22" ry="28" fill="#ffd23f"/></g>
     <g fill="rgba(255,255,255,.55)"><ellipse cx="18" cy="30" rx="5" ry="8"/><ellipse cx="64" cy="24" rx="5" ry="8"/><ellipse cx="42" cy="54" rx="5" ry="8"/></g></svg>`,
 };
+// Where a hat sits on each pet picture: the middle of the brim (x, y in % of the picture),
+// the brim width (% of the picture width) and the tilt. Checked by eye on every pet.
+const FEST_HAT_FIT = {"puppy":{"x":70.0,"y":10.2,"w":32.5,"r":10},"kitten":{"x":82.5,"y":20.8,"w":26.9,"r":8},"bunny":{"x":77.3,"y":30.0,"w":29.5,"r":6},"hamster":{"x":77.5,"y":14.4,"w":30.0,"r":12},"mouse":{"x":80.8,"y":28.0,"w":21.7,"r":12},"rat":{"x":83.3,"y":27.8,"w":18.3,"r":14},"guinea_pig":{"x":85.0,"y":17.7,"w":26.7,"r":10},"chinchilla":{"x":84.2,"y":23.0,"w":23.3,"r":10},"ferret":{"x":85.0,"y":10.7,"w":17.5,"r":10},"hedgehog":{"x":83.3,"y":26.3,"w":21.7,"r":16},"lizard":{"x":77.5,"y":7.2,"w":24.2,"r":6},"frog":{"x":62.2,"y":8.3,"w":36.7,"r":0},"snake":{"x":77.5,"y":6.8,"w":23.3,"r":6},"turtle":{"x":81.7,"y":13.9,"w":24.2,"r":8},"macaw":{"x":68.5,"y":11.7,"w":23.7,"r":-4},"goldfish":{"x":50.2,"y":5.0,"w":35.7,"r":0}};
 async function festiveSetting() {
   const preview = new URLSearchParams(location.search).get("festive");
   if (preview) return preview;
@@ -1726,7 +1743,20 @@ async function applyFestiveTheme() {
     add(document.querySelector(".hero .facts"), `<li class="fest-chip">${party ? "🎈 <b>Party</b> maps &amp; music in the game now" : "🎄 <b>Festive</b> maps &amp; music in the game now"}</li>`, "afterbegin");
     // Pets wear a Santa hat or a party hat from the Wardrobe.
     const hat = party ? "img/ward/party.svg" : "img/ward/santa.png";
-    document.querySelectorAll("#petgrid .pet").forEach(b => add(b, `<img class="fest-hat" src="${hat}" alt="">`));
+    // On the pet cards and the big story picture, the hat sits on each pet's own head.
+    const hatOn = img => {
+      const fit = img && FEST_HAT_FIT[(img.getAttribute("src") || "").replace(/^.*\//, "").replace(/\.png$/, "")];
+      if (!fit || img.parentElement.classList.contains("fest-pic")) return;
+      const pic = document.createElement("span");
+      pic.className = "fest-pic";
+      img.replaceWith(pic);
+      pic.appendChild(img);
+      add(pic, `<img class="fest-hat ${party ? "party" : "santa"}" src="${hat}" alt="" style="--x:${fit.x}%;--y:${fit.y}%;--w:${fit.w}%;--r:${fit.r}deg">`);
+    };
+    document.querySelectorAll("#petgrid .pet > img").forEach(hatOn);
+    const story = document.getElementById("story");
+    hatOn(story.querySelector(".pic img"));
+    new MutationObserver(() => hatOn(story.querySelector(".pic img"))).observe(story, {childList: true});
     add(document.querySelector(".nav .brand"), `<img class="fest-brand-hat" src="${hat}" alt="">`);
     // Pet Room: lights or bunting along the wall, and a tree or a cake and balloons in the room.
     add(document.getElementById("pr-fest"), `<span class="lights"></span>` + (party
