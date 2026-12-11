@@ -575,7 +575,7 @@ body.xmas .pr-fest .lights{animation:festive-twinkle 1.8s steps(2) infinite}
         <span class="server-led" aria-hidden="true"></span><span id="server-status-text">Checking the lobby…</span>
       </div>
       <ul class="facts">
-        <li><b>16</b> cyborg pets</li><li><b>10</b> game modes</li><li><b>7</b> maps</li><li><b>21</b> items</li><li>Online with up to <b>8</b> friends</li>
+        <li><b>16</b> cyborg pets</li><li><b>12</b> game modes</li><li><b>7</b> maps</li><li><b>21</b> items</li><li>Online with up to <b>8</b> friends</li>
       </ul>
     </div>
     <div>
@@ -843,7 +843,7 @@ body.xmas .pr-fest .lights{animation:festive-twinkle 1.8s steps(2) infinite}
     <details><summary>Do I need an account?</summary><p>No. You can play without one. To sync your saved game profile between devices, register here or in the game. No email code is required; use an email address you can access for password recovery. Sign into the updated game once to link its local profile to an account created here.</p></details>
     <details><summary>How do I reset my password?</summary><p>Choose Sign in, then Forgot password. A reset code is sent to the email address on your account. Reset email delivery depends on the game server's email settings.</p></details>
     <details><summary>Is online chat safe?</summary><p>Chat is filtered, quick-chat phrases are built in, and players can be reported or removed from a room by its host.</p></details>
-    <details><summary>Which modes can I play online?</summary><p>Classic matches are online today. Every mode can be played offline.</p></details>
+    <details><summary>Which modes can I play online?</summary><p>Classic, Lockdown and Bell the Catcher can be played online today. Every mode can be played offline.</p></details>
     <details><summary>What are bolts for?</summary><p>Bolts buy Wardrobe items, claw and arcade tries, slot machine pulls and vending machine items. You earn them by finishing matches, winning, surviving the final 30 seconds, daily challenges, your Pack's weekly goal and bolt tokens you grab in a match.</p></details>
     <details><summary>What are gift codes?</summary><p>12-digit codes The Data Wizard shares for bolts, special items or Wardrobe items. Redeem one on your Profile page while you're online. Each code works once, for one player, and runs out after its end date.</p></details>
     <details><summary>Can I buy special items?</summary><p>No. Nothing in the game costs real money. You win special items at the claw machine, pick them at the vending machine or find them in hiding spots.</p></details>
@@ -1041,6 +1041,8 @@ const MODES = [
   ["Blackout","#33ffe0","Lights out. The Catcher has a flashlight and you have the dark.","Settings: how dark, torch range"],
   ["Freeze Tag","#7fd4ff","Tagged pets freeze. Stand next to a friend to thaw them.","Settings: thaw time, melt after 30 s"],
   ["The Mole","#b98cff","One hider secretly works for the Catchers. Who is it?","Settings: when the Mole is forced out, 1 or 2 Moles"],
+  ["Lockdown","#ff3355","Security shutters close in on a safe zone, step by step. Hide outside the ring and the Catchers get your position every few seconds.","Settings: how often the shutters close, final zone size, ping speed"],
+  ["Bell the Catcher","#ffd34a","Sneak up behind a Catcher and touch it to clip on a bell. Belled Catchers jingle. Bell every Catcher twice to win.","Settings: bells per Catcher, how wide counts as behind"],
   ["Capture the Kibble","#ff5a5a","Red vs Blue. Steal the other team's crate and bring it home. First to 3 wins.","Settings: team, captures to win, Turncoat Duels"],
   ["Free Roam","#4dd2ff","No Catchers on the hunt. Explore, grab bolt tokens and play the machines. Hangout lasts as long as you like; Treasure gives you 5 minutes to open loot boxes.","Settings: Hangout or Treasure, sweeper bot, code note"],
 ];

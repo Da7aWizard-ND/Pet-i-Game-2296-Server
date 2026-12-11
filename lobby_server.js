@@ -73,7 +73,7 @@ const ACCOUNT_SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
 
 // Match settings the host may change, with what's allowed.
 const SETTING_RULES = {
-  mode: (v) => ["classic", "tag", "infection", "heist", "alpha", "blackout", "freeze", "mole"].includes(v),
+  mode: (v) => ["classic", "tag", "infection", "heist", "alpha", "blackout", "freeze", "mole", "lockdown", "bell"].includes(v),
   // Built-in maps, or a live map published from the admin map editor.
   level: (v) => BUILTIN_LEVELS.includes(v) || Boolean(maps && typeof v === "string" && maps.isPublished(v)),
   difficulty: (v) => ["easy", "normal", "hard"].includes(v),
