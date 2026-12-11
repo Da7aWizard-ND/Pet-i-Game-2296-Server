@@ -72,16 +72,18 @@ header nav{display:flex;gap:12px;font-size:13px;flex-wrap:wrap}
 header nav a{color:var(--soft);text-decoration:none}
 header nav a:hover{color:var(--cyan)}
 </style>
+<link rel="stylesheet" href="/admin/admin-theme.css">
 </head>
 <body>
 <header>
-  <h1>Map Editor</h1>
-  <nav aria-label="Admin tools"><a href="/admin/panel.html">Admin panel</a><a href="/admin/studio.html">Live Asset Studio</a><a href="/admin/sprites.html">Sprite editor</a><a href="/admin/profiles.html">Profile viewer</a></nav>
+  <a class="brand" href="/" title="i-Pet Cyber Store 2096 website"><img src="/img/logo.png" alt="" width="42" height="42"><h1>Map Editor<small>i-Pet Cyber Store 2096 · Staff</small></h1></a>
+  <nav aria-label="Admin tools"><a href="/admin/panel.html" title="Admin panel"><span class="ic" aria-hidden="true">🎛️</span><span class="tx">Admin panel</span></a><a href="/admin/profiles.html" title="Profiles"><span class="ic" aria-hidden="true">🐾</span><span class="tx">Profiles</span></a><a href="/admin/studio.html" title="Asset studio"><span class="ic" aria-hidden="true">🎨</span><span class="tx">Asset studio</span></a><a href="/admin/maps.html" title="Maps" aria-current="page"><span class="ic" aria-hidden="true">🗺️</span><span class="tx">Maps</span></a><a href="/admin/sprites.html" title="Sprites"><span class="ic" aria-hidden="true">🎞️</span><span class="tx">Sprites</span></a></nav>
   <span class="who" id="who"></span>
   <button id="logout" hidden>Sign out</button>
 </header>
 
 <section class="gate" id="gate" hidden>
+  <div class="gate-pets" aria-hidden="true"><img src="/img/puppy.png" alt=""><img src="/img/kitten.png" alt=""><img src="/img/hamster.png" alt=""><img src="/img/bunny.png" alt=""><img src="/img/frog.png" alt=""><img src="/img/hedgehog.png" alt=""></div>
   <h2 id="gateTitle">Admin sign in</h2>
   <p id="gateText">Sign in with an admin account.</p>
   <form id="loginForm">

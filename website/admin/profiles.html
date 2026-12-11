@@ -90,16 +90,18 @@ button.warn{background:var(--gold);color:var(--ink2)}
 [hidden]{display:none!important}
 @media (max-width:760px){main{grid-template-columns:1fr}aside{max-height:45vh;border-right:0;border-bottom:1px solid var(--line)}}
 </style>
+<link rel="stylesheet" href="/admin/admin-theme.css">
 </head>
 <body>
 <header>
-  <h1>Profile Viewer</h1>
-  <nav aria-label="Admin tools"><a href="/admin/panel.html">Admin panel</a><a href="/admin/studio.html">Live Asset Studio</a><a href="/admin/maps.html">Map editor</a><a href="/admin/sprites.html">Sprite editor</a></nav>
+  <a class="brand" href="/" title="i-Pet Cyber Store 2096 website"><img src="/img/logo.png" alt="" width="42" height="42"><h1>Profile Viewer<small>i-Pet Cyber Store 2096 · Staff</small></h1></a>
+  <nav aria-label="Admin tools"><a href="/admin/panel.html" title="Admin panel"><span class="ic" aria-hidden="true">🎛️</span><span class="tx">Admin panel</span></a><a href="/admin/profiles.html" title="Profiles" aria-current="page"><span class="ic" aria-hidden="true">🐾</span><span class="tx">Profiles</span></a><a href="/admin/studio.html" title="Asset studio"><span class="ic" aria-hidden="true">🎨</span><span class="tx">Asset studio</span></a><a href="/admin/maps.html" title="Maps"><span class="ic" aria-hidden="true">🗺️</span><span class="tx">Maps</span></a><a href="/admin/sprites.html" title="Sprites"><span class="ic" aria-hidden="true">🎞️</span><span class="tx">Sprites</span></a></nav>
   <span class="who" id="who"></span>
   <button id="logout" hidden>Sign out</button>
 </header>
 
 <section class="gate" id="gate" hidden>
+  <div class="gate-pets" aria-hidden="true"><img src="/img/puppy.png" alt=""><img src="/img/kitten.png" alt=""><img src="/img/hamster.png" alt=""><img src="/img/bunny.png" alt=""><img src="/img/frog.png" alt=""><img src="/img/hedgehog.png" alt=""></div>
   <h2 id="gateTitle">Admin sign in</h2>
   <p id="gateText">Sign in with an admin account.</p>
   <form id="loginForm">
@@ -175,6 +177,8 @@ function el(tag, attrs = {}, ...kids) {
 }
 const titleCase = (id) => String(id).replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 const pet = (n) => PETS[n] || `Pet ${n}`;
+// The pet's picture from the public website (/img/puppy.png, /img/guinea_pig.png ...).
+const petImg = (n) => `/img/${(PETS[n] || PETS[0]).toLowerCase().replace(/ /g, "_")}.png`;
 const num = (n) => (Number(n) || 0).toLocaleString();
 function when(ms) {
   if (!ms) return "—";
@@ -268,7 +272,8 @@ function drawList(rows) {
     const name = r.tag || r.username || "(no tag yet)";
     const sub = [r.username && r.tag ? `@${r.username}` : "", r.email, r.registered ? `${num(r.bolts)} bolts` : "guest", pet(r.pet)]
       .filter(Boolean).join(" · ");
-    const b = el("button", { type: "button", "aria-current": String(r.pid === current) },
+    const b = el("button", { type: "button", class: "has-av", "aria-current": String(r.pid === current) },
+      el("img", { class: "av", src: petImg(r.pet), alt: "", loading: "lazy" }),
       el("span", { class: "t", text: name }),
       r.registered ? el("span", { class: "pill yes", text: "Account" }) : null,
       el("small", { text: sub }));
@@ -308,7 +313,9 @@ function draw(d) {
   const a = d.account, p = d.profile, o = d.online, pub = d.public || {};
   const name = (o && o.tag) || (a && a.username) || "Player";
 
-  const top = el("div", { class: "top" }, el("h3", { text: name }));
+  const top = el("div", { class: "top" });
+  if (p) top.append(el("img", { class: "av", src: petImg(p.identity.selected_pet), alt: "" }));
+  top.append(el("h3", { text: name }));
   if (a) top.append(el("span", { class: "pill yes", text: "Account" }));
   else top.append(el("span", { class: "pill", text: "Guest (no account)" }));
   if (a && a.admin) top.append(el("span", { class: "pill gold", text: "Admin" }));
@@ -334,6 +341,9 @@ function draw(d) {
         ["Bonus challenges until", p.wallet.bonus_challenge_expiry ? when(p.wallet.bonus_challenge_expiry * 1000) : "—"]])));
     const fit = p.wardrobe.equipped_outfit;
     grid.append(card("Pet",
+      el("div", { class: "pet-stage", style: "margin-bottom:12px" },
+        el("b", { text: pet(p.identity.selected_pet) }),
+        el("img", { src: petImg(p.identity.selected_pet), alt: pet(p.identity.selected_pet) })),
       kv([["Pet", pet(p.identity.selected_pet)], ["Nickname", p.identity.pet_nickname],
         ["Display name", p.identity.display_name],
         ...SLOTS.map((s) => [titleCase(s), fit[s] ? titleCase(fit[s]) : "—"]),
