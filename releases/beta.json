@@ -1,16 +1,16 @@
 {
-    "channel":  "beta",
-    "version":  "1.16.1",
-    "min_version":  "1.12.0",
-    "url":  "/releases/iPetSetup-1.16.1.exe",
-    "sha256":  "956d6e606d86dc3f48be2b57357e09ee006fb618864435a37a7a37430ba35924",
-    "size":  44169799,
-    "notes":  "1.16.1 beta: two huge maps (Spaceport and Metro), two new modes (Lockdown and Bell the Catcher), 9 new badges, the Heart Locket and Gift Box Pack in the Wardrobe, and a Pet Room twice as big with 21 new decorations, drag-anywhere placement and a bed, bath and charging pad for every pet.",
-    "mandatory":  false,
-    "published":  "2026-12-11T22:32:36.512Z",
-    "android":  {
-                    "url":  "/releases/i-Pet-Cyber-Store-2096-1.16.1-beta.apk",
-                    "sha256":  "a83b9fecde0724ad27938e279350849101934f3546924a67d3ef99200a85c0fc",
-                    "size":  69249004
-                }
+    "channel": "beta",
+    "version": "1.16.2",
+    "min_version": "1.12.0",
+    "url": "/releases/iPetSetup-1.16.2.exe",
+    "sha256": "069efd3bace31a52f0e8a763a0acd2427808b66f09e4a37593140685bae1f21a",
+    "size": 44353940,
+    "notes": "1.16.2 beta: a new Inbox on the home screen with news, pop-up messages and gifts you can accept, a sign-in check when the game starts, and a move to the Godot 4.8 engine.",
+    "mandatory": false,
+    "published": "2026-12-16T06:35:08.964Z",
+    "android": {
+        "url": "/releases/i-Pet-Cyber-Store-2096-1.16.2-beta.apk",
+        "sha256": "e6e3bf2987353138047b43a0afdb8d6568009c2cb54f373577dd55661680ee8c",
+        "size": 68286595
+    }
 }
