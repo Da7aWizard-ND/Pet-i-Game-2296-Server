@@ -56,7 +56,7 @@ const SLOTS = Object.freeze(["hat", "glasses", "collar", "back"]);
 // Version-1 keys that have no section of their own: kept whole in `extra`.
 const EXTRA_KEYS = Object.freeze([
   "record", "daily", "bonus", "guide_done", "ctf_guide_done", "outfits", "specials_seen", "special_daily",
-  "pet_room", "pet_care",
+  "pet_room", "pet_care", "nanny",
 ]);
 const ROOM_MAX_COPIES = 9;     // RoomCatalog.MAX_COPIES in the game
 const PET_MAX = 3;             // PetCare.MAX_PETS
@@ -257,12 +257,28 @@ function cleanPetCare(v) {
   return { pets, active: int(v.active, 0, pets.length - 1) ?? 0, updated: int(v.updated, 0, 2 ** 32) ?? 0 };
 }
 
+// The Nanny Bot (Pet Care): {owned, cells: {type: spares}, on: fitted type or "", left: charge 0-100}.
+function cleanNanny(v) {
+  if (!isObj(v)) return undefined;
+  const cells = {};
+  if (isObj(v.cells)) {
+    for (const [id, n] of Object.entries(v.cells).slice(0, 16)) {
+      const c = int(n, 0, ROOM_MAX_COPIES);
+      if (key(id) && c > 0) cells[id] = c;
+    }
+  }
+  const left = typeof v.left === "number" && Number.isFinite(v.left) ? Math.min(100, Math.max(0, v.left)) : 0;
+  const on = left > 0 ? key(v.on) || "" : "";
+  return { owned: v.owned === true, cells, on, left: on ? left : 0 };
+}
+
 function cleanExtra(v) {
   if (!isObj(v)) return undefined;
   const out = {};
   for (const k of EXTRA_KEYS) {
     if (!has(v, k) || v[k] === null || v[k] === undefined) continue;
-    const c = k === "pet_room" ? cleanPetRoom(v[k]) : k === "pet_care" ? cleanPetCare(v[k]) : bounded(v[k]);
+    const c = k === "pet_room" ? cleanPetRoom(v[k]) : k === "pet_care" ? cleanPetCare(v[k])
+      : k === "nanny" ? cleanNanny(v[k]) : bounded(v[k]);
     if (c !== undefined) out[k] = c;
   }
   return out;

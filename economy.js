@@ -69,7 +69,7 @@ const SLOT_SYMBOLS = [["bone", 40], ["fish", 25], ["bell", 17], ["star", 10], ["
 // Local transaction reasons the game may send, and whether they may add bolts.
 const LOCAL_REASONS = Object.freeze({
   bot_match: true, tokens: true, freeroam: true, machine_offline: true, item_overflow: true, pet_bond: true, pack_reward: true,
-  care_food: false, care_toy: false, care_theme: false, care_decor: false, care_sell: true, bonus_slot: false, legacy_sync: true, other: true,
+  care_food: false, care_toy: false, care_theme: false, care_decor: false, care_nanny: false, care_sell: true, bonus_slot: false, legacy_sync: true, other: true,
 });
 
 const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
