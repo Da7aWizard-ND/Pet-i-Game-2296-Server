@@ -26,6 +26,7 @@ const { createSocial } = require("./social");
 const { createCodes } = require("./codes");
 const { createConfig, GROUPS: CFG_GROUPS, TEXT_DEFAULTS: CFG_TEXT_DEFAULTS } = require("./config");
 const { createAccounts, parseAdminIds } = require("./accounts");
+const { createInbox } = require("./inbox");
 const { createUpdates } = require("./updates");
 const { createSprites, ID_PATTERN: SPRITE_ID_PATTERN } = require("./sprites");
 const { createMaps, ID_PATTERN: MAP_ID_PATTERN, BUILTIN: BUILTIN_LEVELS } = require("./maps");
@@ -376,6 +377,7 @@ let sprites = null;
 let maps = null;
 let profileViews = null;
 let catalog = null;
+let inbox = null;
 
 // ------------------------------------------------------------------ helpers --
 
@@ -576,13 +578,15 @@ const handlers = {
     social.identify(c, m.key);
     c.localPid = c.pid;
     const account = accounts ? accounts.restoreSession(c, m.account_token) : null;
+    const inboxFields = inbox ? inbox.welcomeFields(c, m.platform) : {};
     send(c, { t: "welcome", id: c.id, tag: c.tag, protocol: PROTOCOL, max_players: MAX_PLAYERS, quick_count: QUICK_CHAT_COUNT,
       profile: social.profile(c), cfg: config.current(), cfg_updated: config.updated(),
       account: account ? { email: account.email, admin: Boolean(account.admin) } : null, account_profile: account ? account.profile : null,
       account_profile_revision: account ? account.profileRevision : 0,
       profile_api: 3,          // 2: profile_get / profile_save; 3: + the server wallet (economy.js)
       maps: maps && canPlayLiveMaps(c) ? maps.published() : [],
-      ...(catalog && canUseLiveAssets(c) ? { catalog_rev: catalog.revision() } : {}) });
+      ...(catalog && canUseLiveAssets(c) ? { catalog_rev: catalog.revision() } : {}),
+      ...inboxFields });         // inbox_unread and popups, for games with "inbox1"
   },
 
   create(c, m) {
@@ -914,6 +918,7 @@ const PANEL_ACTIONS = new Set([
   "admin_user_list", "admin_user_get", "admin_user_update",
   "admin_user_suspend", "admin_user_set_admin", "admin_user_delete",
   "admin_profile_edit",
+  "msg_send", "msg_list", "msg_withdraw", "msg_test", "msg_welcome",
 ]);
 const PANEL_BODY_LIMIT = 256 * 1024;
 
@@ -1313,6 +1318,9 @@ async function main() {
     },
   });
   Object.assign(handlers, accounts.handlers);
+  inbox = createInbox({ store, clients, send, error, log, accounts });
+  Object.assign(handlers, inbox.handlers);
+  setInterval(inbox.tick, 10000);
   sprites = createSprites({ store, log });
   maps = createMaps({ store, log, liveProps: () => catalog.props() });
   profileViews = createProfileViews({

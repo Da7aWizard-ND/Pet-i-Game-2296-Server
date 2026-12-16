@@ -28,6 +28,8 @@ class Store {
     this.accounts = new Map(); // hashed email -> account record (accounts.js)
     this.sprites = new Map();  // sheet id -> sprite sheet (sprites.js, admin sprite editor)
     this.maps = new Map();     // map id -> {draft, published, version} (maps.js, admin map editor)
+    this.messages = new Map();    // message id -> admin message (inbox.js)
+    this.inboxStates = new Map(); // hashed email -> what that account did with each message (inbox.js)
     this.catalog = new Map();  // live item id -> record (catalog.js, Live Asset Studio)
     this.catalogPng = new Map(); // sha256 -> PNG as base64 (catalog.js; keys stay under ipet_kv's 80 chars)
     this.meta = { week: null, season: null, champion: null, lastWeekPacks: [] };
@@ -87,6 +89,8 @@ class Store {
     else if (k.startsWith("a:")) this.accounts.set(k.slice(2), v);
     else if (k.startsWith("s:")) this.sprites.set(k.slice(2), v);
     else if (k.startsWith("m:")) this.maps.set(k.slice(2), v);
+    else if (k.startsWith("i:")) this.messages.set(k.slice(2), v);
+    else if (k.startsWith("is:")) this.inboxStates.set(k.slice(3), v);
     else if (k.startsWith("lc:")) this.catalog.set(k.slice(3), v);
     else if (k.startsWith("lp:")) this.catalogPng.set(k.slice(3), v);
   }
@@ -98,8 +102,18 @@ class Store {
   touchAccount(a) { this._mark("a:" + a.emailKey); }
   touchSprite(s) { this._mark("s:" + s.id); }
   touchMap(m) { this._mark("m:" + m.id); }
+  touchMessage(m) { this._mark("i:" + m.id); }
+  touchInbox(emailKey) { this._mark("is:" + emailKey); }
   touchCatalog(item) { this._mark("lc:" + item.id); }
   touchCatalogPng(sha) { this._mark("lp:" + sha); }
+  dropMessage(id) {
+    this.messages.delete(id);
+    this._mark("i:" + id);
+  }
+  dropInbox(emailKey) {
+    this.inboxStates.delete(emailKey);
+    this._mark("is:" + emailKey);
+  }
   dropCatalog(id) {
     this.catalog.delete(id);
     this._mark("lc:" + id);
@@ -142,6 +156,8 @@ class Store {
     if (key.startsWith("a:")) return this.accounts.get(key.slice(2));
     if (key.startsWith("s:")) return this.sprites.get(key.slice(2));
     if (key.startsWith("m:")) return this.maps.get(key.slice(2));
+    if (key.startsWith("i:")) return this.messages.get(key.slice(2));
+    if (key.startsWith("is:")) return this.inboxStates.get(key.slice(3));
     if (key.startsWith("lc:")) return this.catalog.get(key.slice(3));
     if (key.startsWith("lp:")) return this.catalogPng.get(key.slice(3));
     return undefined;
@@ -173,6 +189,8 @@ class Store {
           for (const [key, v] of this.accounts) all["a:" + key] = v;
           for (const [id, v] of this.sprites) all["s:" + id] = v;
           for (const [id, v] of this.maps) all["m:" + id] = v;
+          for (const [id, v] of this.messages) all["i:" + id] = v;
+          for (const [key, v] of this.inboxStates) all["is:" + key] = v;
           for (const [id, v] of this.catalog) all["lc:" + id] = v;
           for (const [sha, v] of this.catalogPng) all["lp:" + sha] = v;
           // Written in the background so games keep playing while a big file saves.

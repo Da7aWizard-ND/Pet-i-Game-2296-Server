@@ -170,6 +170,7 @@ actions use WSS.
 - `accounts.js`: account registration, password authentication and profile sync.
 - `store.js`: persistent MySQL or JSON-file storage.
 - `social.js`, `codes.js`, `config.js`: online profile, gift-code and live-config handlers.
+- `inbox.js`: admin messages: the in-game inbox, start-up popups, gift messages and the welcome message.
 - `updates.js`: serves `/update.json` and the installers in `releases/`.
 - `tools/publish-update.js`: hashes a built installer and writes the manifest.
 - `filter.js`: chat/tag word filter and contact-info blocker. Add words to

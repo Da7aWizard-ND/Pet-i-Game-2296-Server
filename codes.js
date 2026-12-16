@@ -28,6 +28,19 @@ const FAIL_WINDOW_MS = 10 * 60e3;
 const MAX_MAKE = 20;          // codes per press
 const KEEP_EXPIRED_MS = 30 * 24 * 3600e3;
 
+// What a code gives, checked: bolts 0-10000, item "" / an item id / "random:<rarity>", hat "" / a hat id.
+function cleanReward(r) {
+  r = r && typeof r === "object" ? r : {};
+  const bolts = Math.max(0, Math.min(10000, Math.floor(Number(r.bolts) || 0)));
+  let item = typeof r.item === "string" ? r.item : "";
+  if (!/^(random:(common|rare|legendary)|[a-z]{2,12})?$/.test(item)) item = "";
+  let hat = typeof r.hat === "string" ? r.hat : "";
+  if (!/^([a-z0-9][a-z0-9_-]{0,39})?$/.test(hat)) hat = "";   // built-in or Live Asset Studio id
+  const note = typeof r.note === "string" ? r.note.replace(/[^\w .,!?'-]/g, "").slice(0, 40) : "";
+  const vend = Math.max(0, Math.min(10, Math.floor(Number(r.vend) || 0)));   // one-use vending passes
+  return { bolts, item, hat, note, vend };
+}
+
 // creditAccount(c, reward, codeId) (optional): pays a signed-in player's account on the server
 // and returns what it paid, or null (not signed in: the game adds the reward itself).
 function createCodes({ store, send, error, log, playerOf, creditAccount = null }) {
@@ -67,19 +80,6 @@ function createCodes({ store, send, error, log, playerOf, creditAccount = null }
       if (!store.codes.has(s)) return s;
     }
     return null;
-  }
-
-  // What a code gives, checked: bolts 0-10000, item "" / an item id / "random:<rarity>", hat "" / a hat id.
-  function cleanReward(r) {
-    r = r && typeof r === "object" ? r : {};
-    const bolts = Math.max(0, Math.min(10000, Math.floor(Number(r.bolts) || 0)));
-    let item = typeof r.item === "string" ? r.item : "";
-    if (!/^(random:(common|rare|legendary)|[a-z]{2,12})?$/.test(item)) item = "";
-    let hat = typeof r.hat === "string" ? r.hat : "";
-    if (!/^([a-z0-9][a-z0-9_-]{0,39})?$/.test(hat)) hat = "";   // built-in or Live Asset Studio id
-    const note = typeof r.note === "string" ? r.note.replace(/[^\w .,!?'-]/g, "").slice(0, 40) : "";
-    const vend = Math.max(0, Math.min(10, Math.floor(Number(r.vend) || 0)));   // one-use vending passes
-    return { bolts, item, hat, note, vend };
   }
 
   function view(code) {
@@ -163,5 +163,4 @@ function createCodes({ store, send, error, log, playerOf, creditAccount = null }
   return { handlers, hash };
 }
 
-module.exports = {
-  adminHash, createCodes, EXPIRY };
+module.exports = { adminHash, cleanReward, createCodes, EXPIRY };

@@ -879,6 +879,11 @@ function createAccounts({
     return r.ok ? r : null;
   }
 
+  // inbox.js: an accepted gift message. Same reward code as a typed gift code.
+  function creditGift(account, reward, giftId) {
+    return economyChange(account, account.emailKey, (a) => economy.creditCode(a, reward, giftId), "gift_code");
+  }
+
   // social.js: Pack gifts and rewards.
   function accountKeyByPid(pid) {
     for (const [key, account] of store.accounts) if (account.pid === pid) return key;
@@ -1334,6 +1339,7 @@ function createAccounts({
       store.touchAccount(account);
       return error(c, "admin_user_storage", "The account could not be deleted. Please try again.");
     }
+    store.dropInbox(found.key);
     revokeAccountSessions(account);
     signOutAccountClients(found.key);
     log(`admin ${c.tag} deleted account for player ${account.pid}`);
@@ -1441,7 +1447,7 @@ function createAccounts({
   return {
     handlers, restoreSession, authenticate, accountForSession, revokeSession,
     requestPasswordReset, resetPassword, registerWebsite,
-    economy, wallet, matchReward, creditCode,
+    economy, wallet, matchReward, creditCode, creditGift, signedInAccount, isAdminAccount,
   };
 }
 

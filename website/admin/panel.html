@@ -72,6 +72,11 @@ td.code{font:13px ui-monospace,Consolas,monospace;letter-spacing:.04em}
 dialog{background:var(--bg2);color:var(--ink);border:2px solid var(--red);border-radius:14px;max-width:420px}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 [hidden]{display:none!important}
+.msgs{display:grid;grid-template-columns:minmax(320px,380px) 1fr;gap:14px;align-items:start}
+textarea.prose{font:14px/1.45 Fredoka,sans-serif;min-height:130px}
+.count{float:right;font-weight:400;font-variant-numeric:tabular-nums}
+.tick{display:flex;gap:8px;align-items:center;margin:0 0 12px;font-size:13px}
+@media (max-width:1000px){.msgs{grid-template-columns:1fr}}
 @media (max-width:820px){.users{grid-template-columns:1fr}.set{grid-template-columns:1fr 100px}.set .rs{grid-column:2}}
 </style>
 <link rel="stylesheet" href="/admin/admin-theme.css">
@@ -100,6 +105,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 <div id="app" hidden>
   <div class="tabs" role="tablist">
     <button role="tab" id="tab-codes" aria-controls="pane-codes" aria-selected="true">Gift codes</button>
+    <button role="tab" id="tab-messages" aria-controls="pane-messages" aria-selected="false">Messages</button>
     <button role="tab" id="tab-settings" aria-controls="pane-settings" aria-selected="false">Game settings</button>
     <button role="tab" id="tab-video" aria-controls="pane-video" aria-selected="false">Video &amp; theme</button>
     <button role="tab" id="tab-users" aria-controls="pane-users" aria-selected="false">Users</button>
@@ -131,6 +137,67 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
         <div class="card" style="grid-column:span 2">
           <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h2 style="margin:0">Recent codes (last 40)</h2><button class="small" type="button" id="reloadCodes">↻ Reload</button></div>
           <div style="overflow:auto"><table><thead><tr><th>Code</th><th>Reward</th><th>Made</th><th>Expires</th><th>Status</th></tr></thead><tbody id="codes"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Messages -->
+    <section id="pane-messages" role="tabpanel" aria-labelledby="tab-messages" hidden>
+      <div class="msgs">
+        <div class="card">
+          <h2>Write a message</h2>
+          <form id="msgForm">
+            <div class="row">
+              <div class="field"><label for="msgTo">To</label>
+                <select id="msgTo"><option value="all">All players</option><option value="player">One player</option><option value="version">Players on an old version</option><option value="android">Android players</option><option value="admins">Admins only</option></select></div>
+              <div class="field"><label for="msgKind">Type</label>
+                <select id="msgKind"><option value="note">Message (inbox)</option><option value="popup">Popup when the game loads</option><option value="gift">Gift</option></select></div>
+            </div>
+            <div class="field" id="msgVersionBox" hidden><label for="msgBelow">Older than version</label><input id="msgBelow" placeholder="1.17.0" maxlength="11"></div>
+            <div id="msgPlayerBox" hidden>
+              <div class="field"><label for="msgSearch">Search players</label><input id="msgSearch" type="search" placeholder="Email, username or player id" autocomplete="off"></div>
+              <ul class="list" id="msgFound"></ul>
+              <p class="hint" id="msgPicked" style="margin:0 0 10px" aria-live="polite">No player chosen yet.</p>
+            </div>
+            <div class="field"><label for="msgTitle">Title <span class="count" id="msgTitleN">0 / 60</span></label><input id="msgTitle" maxlength="60" required></div>
+            <div class="field"><label for="msgBody">Text <span class="count" id="msgBodyN">0 / 1000</span></label><textarea id="msgBody" class="prose" maxlength="1000" required></textarea>
+              <p class="hint">Plain text. Links can only go to https://ipet2096.com.</p></div>
+            <div id="msgGiftBox" hidden>
+              <div class="row">
+                <div class="field"><label for="msgBolts">Bolts (0–10,000)</label><input id="msgBolts" type="number" min="0" max="10000" step="5" value="50"></div>
+                <div class="field"><label for="msgVend">Vending passes (0–10)</label><input id="msgVend" type="number" min="0" max="10" value="0"></div>
+              </div>
+              <div class="field"><label for="msgItem">Special item</label><select id="msgItem"></select></div>
+              <div class="field"><label for="msgHat">Wardrobe item</label><select id="msgHat"></select></div>
+              <label class="tick"><input type="checkbox" id="msgPopup"> Also show it as a popup when the game loads</label>
+            </div>
+            <div class="row">
+              <div class="field"><label for="msgStart">Send at (optional)</label><input id="msgStart" type="datetime-local"></div>
+              <div class="field"><label for="msgEnd">Ends at (optional)</label><input id="msgEnd" type="datetime-local"></div>
+            </div>
+            <p class="hint" id="msgEndNote" style="margin:0 0 10px"></p>
+            <label class="tick" id="msgExistingBox"><input type="checkbox" id="msgExisting"> Only existing accounts (not people who sign up later, and not guests)</label>
+            <div class="actions"><button type="button" id="msgTest">Send test to me</button><button class="primary" type="submit" id="msgSend">Send</button></div>
+          </form>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:14px">
+            <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h2 style="margin:0">Sent messages</h2><button class="small" type="button" id="msgReload">↻ Reload</button></div>
+            <div style="overflow:auto"><table><thead><tr><th>Goes out</th><th>To</th><th>Message</th><th>Sent to</th><th>Read</th><th>Accepted</th><th>Declined</th><th>Status</th><th></th></tr></thead><tbody id="msgRows"></tbody></table></div>
+            <p class="hint">“Sent to” counts accounts. Guests also see popups for all players, but aren't counted.</p>
+          </div>
+          <div class="card">
+            <h2>Welcome message</h2>
+            <form id="welForm">
+              <label class="tick"><input type="checkbox" id="welOn"> Every new account gets this message</label>
+              <div class="row">
+                <div class="field"><label for="welTitle">Title</label><input id="welTitle" maxlength="60" required></div>
+                <div class="field"><label for="welBolts">Gift in bolts (0 = no gift)</label><input id="welBolts" type="number" min="0" max="10000" step="5"></div>
+              </div>
+              <div class="field"><label for="welBody">Text</label><textarea id="welBody" class="prose" maxlength="1000" required></textarea></div>
+              <button class="primary" type="submit">Save welcome message</button>
+            </form>
+          </div>
         </div>
       </div>
     </section>
@@ -263,6 +330,8 @@ async function start() {
   drawVideo();
   drawTheme();
   loadUsers();
+  loadMessages();
+  addLiveHats();
   say("");
 }
 function showGate(title, text, form) {
@@ -289,7 +358,7 @@ $("logout").addEventListener("click", async () => {
 });
 
 // ---------------------------------------------------------------- tabs --
-const TABS = ["codes", "settings", "video", "users"];
+const TABS = ["codes", "messages", "settings", "video", "users"];
 function showTab(name) {
   for (const t of TABS) {
     $("tab-" + t).setAttribute("aria-selected", String(t === name));
@@ -301,17 +370,30 @@ for (const t of TABS) $("tab-" + t).addEventListener("click", () => showTab(t));
 if (TABS.includes(location.hash.slice(1))) showTab(location.hash.slice(1));
 
 // ---------------------------------------------------------- gift codes --
-(function fillRewardLists() {
-  const item = $("mkItem");
+for (const prefix of ["mk", "msg"]) {
+  const item = $(prefix + "Item");
   item.append(el("option", { value: "", text: "None" }),
     el("option", { value: "random:common", text: "Random common item" }),
     el("option", { value: "random:rare", text: "Random rare item" }),
     el("option", { value: "random:legendary", text: "Random legendary item" }));
   for (const [id, name] of Object.entries(ITEMS)) item.append(el("option", { value: id, text: name }));
-  const hat = $("mkHat");
+  const hat = $(prefix + "Hat");
   hat.append(el("option", { value: "", text: "None" }));
   for (const id of WARDROBE) hat.append(el("option", { value: id, text: titleCase(id) }));
-})();
+}
+// Published Live Asset Studio items can be gifts too.
+let liveHats = false;
+async function addLiveHats() {
+  if (liveHats) return;
+  const res = await fetch("/api/admin/catalog", { credentials: "same-origin" }).catch(() => null);
+  const body = res && res.ok ? await res.json().catch(() => null) : null;
+  if (!body) return;
+  liveHats = true;
+  for (const it of body.items || []) {
+    if (it.category !== "wardrobe" || it.status !== "published") continue;
+    for (const prefix of ["mk", "msg"]) $(prefix + "Hat").append(el("option", { value: it.id, text: `${(it.live && it.live.name) || titleCase(it.id)} (live)` }));
+  }
+}
 
 function rewardText(r) {
   if (!r) return "—";
@@ -577,11 +659,16 @@ function drawUser(u) {
   });
 }
 
-function confirmDelete(email) {
+const confirmDelete = (email) => confirmBox("Delete this account?",
+  `${email} will be removed with its saved profile, wallet and items. This can't be undone.`, "Delete");
+
+function confirmBox(title, text, yes, no = "Keep it") {
   return new Promise((resolve) => {
     const d = $("confirmBox");
-    $("confirmTitle").textContent = "Delete this account?";
-    $("confirmText").textContent = `${email} will be removed with its saved profile, wallet and items. This can't be undone.`;
+    $("confirmTitle").textContent = title;
+    $("confirmText").textContent = text;
+    $("confirmYes").textContent = yes;
+    $("confirmNo").textContent = no;
     const finish = (v) => { d.close(); $("confirmYes").onclick = $("confirmNo").onclick = null; resolve(v); };
     $("confirmYes").onclick = () => finish(true);
     $("confirmNo").onclick = () => finish(false);
@@ -590,6 +677,120 @@ function confirmDelete(email) {
     $("confirmNo").focus();
   });
 }
+
+// ------------------------------------------------------------ messages --
+const KIND_NAMES = { note: "Message", popup: "Popup", gift: "Gift" };
+let msgPid = "", msgSearchTimer = 0;
+
+function audienceText(to) {
+  return { all: "All players", android: "Android", admins: "Admins" }[to.type] || (to.type === "version" ? `Below ${to.below}` : to.name || to.pid);
+}
+function msgFormChanged() {
+  const to = $("msgTo").value, gift = $("msgKind").value === "gift";
+  $("msgPlayerBox").hidden = to !== "player";
+  $("msgExistingBox").hidden = to === "player";
+  $("msgVersionBox").hidden = to !== "version";
+  $("msgGiftBox").hidden = !gift;
+  $("msgTitleN").textContent = `${$("msgTitle").value.length} / 60`;
+  $("msgBodyN").textContent = `${$("msgBody").value.length} / 1000`;
+  $("msgEndNote").textContent = `Leave the end empty for ${gift ? 14 : 30} days. After that it disappears${gift ? " and can't be accepted" : ""}.`;
+}
+for (const id of ["msgTo", "msgKind", "msgTitle", "msgBody"]) $(id).addEventListener("input", msgFormChanged);
+msgFormChanged();
+
+$("msgSearch").addEventListener("input", () => { clearTimeout(msgSearchTimer); msgSearchTimer = setTimeout(findPlayers, 250); });
+async function findPlayers() {
+  const query = $("msgSearch").value.trim(), ul = $("msgFound");
+  ul.textContent = "";
+  if (!query) return;
+  try {
+    const m = (await act("admin_user_list", { query })).find((x) => x.t === "admin_users");
+    ul.textContent = "";
+    for (const u of m.users.slice(0, 6)) {
+      const b = el("button", { type: "button" }, el("span", { style: "font-weight:600", text: u.username || u.email }), el("small", { text: u.email }));
+      b.addEventListener("click", () => {
+        msgPid = u.pid;
+        $("msgPicked").textContent = `To: ${u.username || u.email} (${u.email})`;
+        $("msgSearch").value = ""; ul.textContent = "";
+      });
+      ul.append(el("li", {}, b));
+    }
+    if (!m.users.length) ul.append(el("li", { class: "hint", text: "No accounts match." }));
+  } catch (err) { say(err.message, "bad"); }
+}
+
+function msgDraft() {
+  const to = { type: $("msgTo").value };
+  if (to.type === "player") to.pid = msgPid;
+  if (to.type === "version") to.below = $("msgBelow").value.trim();
+  const time = (id) => ($(id).value ? new Date($(id).value).getTime() : 0);
+  const m = { to, kind: $("msgKind").value, title: $("msgTitle").value, body: $("msgBody").value, start: time("msgStart"), end: time("msgEnd"),
+    existing_only: $("msgExisting").checked };
+  if (m.kind === "gift") {
+    m.gift = { bolts: Number($("msgBolts").value) || 0, vend: Number($("msgVend").value) || 0, item: $("msgItem").value, hat: $("msgHat").value };
+    m.popup = $("msgPopup").checked;
+  }
+  return m;
+}
+async function msgAct(action, params, done) {
+  const buttons = [$("msgSend"), $("msgTest")];
+  for (const b of buttons) b.disabled = true;
+  try {
+    drawMessages((await act(action, params)).find((x) => x.t === "admin_msgs"));
+    say(done, "ok");
+    return true;
+  } catch (err) { say(err.message, "bad"); return false; }
+  finally { for (const b of buttons) b.disabled = false; }
+}
+$("msgTest").addEventListener("click", () => {
+  if ($("msgForm").reportValidity()) msgAct("msg_test", msgDraft(), "Test sent to your own inbox.");
+});
+$("msgForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const m = msgDraft();
+  if (m.start && m.start < Date.now() - 60000) return say("The send time is in the past. Clear it to send now.", "bad");
+  if (m.to.type !== "player" && !await confirmBox(`Send to ${audienceText(m.to).toLowerCase()}?`,
+    `${KIND_NAMES[m.kind]}: “${m.title}”${m.gift ? ` with ${rewardText(m.gift)} for each player` : ""}. ${m.start ? `Goes out ${when(m.start)}.` : "Goes out now."}`, "Send", "Not yet")) return;
+  if (await msgAct("msg_send", m, m.start ? "Message scheduled." : "Message sent.")) {
+    $("msgForm").reset();
+    msgPid = ""; $("msgPicked").textContent = "No player chosen yet.";
+    msgFormChanged();
+  }
+});
+
+async function loadMessages() {
+  try { drawMessages((await act("msg_list")).find((x) => x.t === "admin_msgs"), true); }
+  catch (err) { say(err.message, "bad"); }
+}
+$("msgReload").addEventListener("click", loadMessages);
+function drawMessages(m, welcome = false) {
+  const tb = $("msgRows");
+  tb.textContent = "";
+  for (const x of m.messages) {
+    const kind = KIND_NAMES[x.kind] + (x.popup ? " + popup" : "");
+    const cls = { live: "pill yes", scheduled: "pill gold", withdrawn: "pill warn" }[x.status] || "pill";
+    const pull = x.status === "live" || x.status === "scheduled" ? el("button", { type: "button", class: "small danger", text: "Withdraw" }) : null;
+    if (pull) pull.addEventListener("click", async () => {
+      if (await confirmBox("Withdraw this message?", `“${x.title}” disappears from every inbox. Gifts nobody accepted yet are cancelled.`, "Withdraw")) {
+        msgAct("msg_withdraw", { id: x.id }, "Message withdrawn.");
+      }
+    });
+    tb.append(el("tr", {}, el("td", { text: when(x.start) }),
+      el("td", { text: audienceText(x.to) + (x.existing_only ? " (existing)" : "") + (x.test ? " (test)" : "") }),
+      el("td", { title: x.body }, el("strong", { text: x.title }), el("small", { style: "display:block;color:var(--soft)", text: x.gift ? `${kind}: ${rewardText(x.gift)}` : kind })),
+      el("td", { text: num(x.sent_to) }), el("td", { text: num(x.read) }),
+      el("td", { text: x.gift ? num(x.accepted) : "—" }), el("td", { text: x.gift ? num(x.declined) : "—" }),
+      el("td", {}, el("span", { class: cls, text: titleCase(x.status), title: `Ends ${when(x.end)}` })), el("td", {}, pull)));
+  }
+  if (!tb.childElementCount) tb.append(el("tr", {}, el("td", { colspan: "9", style: "color:var(--soft)", text: "No messages yet." })));
+  if (!welcome) return;          // sending something mustn't undo an unsaved welcome text
+  $("welOn").checked = m.welcome.on; $("welTitle").value = m.welcome.title;
+  $("welBody").value = m.welcome.body; $("welBolts").value = m.welcome.bolts;
+}
+$("welForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  msgAct("msg_welcome", { on: $("welOn").checked, title: $("welTitle").value, body: $("welBody").value, bolts: Number($("welBolts").value) || 0 }, "Welcome message saved.");
+});
 
 start();
 </script>
