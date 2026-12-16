@@ -1,16 +1,16 @@
 {
     "channel": "beta",
-    "version": "1.16.2",
+    "version": "1.16.3",
     "min_version": "1.12.0",
-    "url": "/releases/iPetSetup-1.16.2.exe",
-    "sha256": "069efd3bace31a52f0e8a763a0acd2427808b66f09e4a37593140685bae1f21a",
-    "size": 44353940,
-    "notes": "1.16.2 beta: a new Inbox on the home screen with news, pop-up messages and gifts you can accept, a sign-in check when the game starts, and a move to the Godot 4.8 engine.",
+    "url": "/releases/iPetSetup-1.16.3.exe",
+    "sha256": "28a573996755f606e872a4f047f0f3492c02e8f1473ea03a769bad87e12d11bb",
+    "size": 44411611,
+    "notes": "1.16.3 beta: meet the Nanny Bot, a Pet Room robot that looks after your pets on batteries, with colours and hats to buy. The home screen has a new layout, the Inbox is now on the Profile page, and your toys and room themes follow your account.",
     "mandatory": false,
-    "published": "2026-12-16T06:35:08.964Z",
+    "published": "2026-12-16T08:34:44.354Z",
     "android": {
-        "url": "/releases/i-Pet-Cyber-Store-2096-1.16.2-beta.apk",
-        "sha256": "e6e3bf2987353138047b43a0afdb8d6568009c2cb54f373577dd55661680ee8c",
-        "size": 68286595
+        "url": "/releases/i-Pet-Cyber-Store-2096-1.16.3-beta.apk",
+        "sha256": "ac66127a445285fdb8be2a8734abd30c917a33a756ba9259b00ec2c8891a475c",
+        "size": 68319569
     }
 }
