@@ -13,6 +13,7 @@
 // so a 12-digit code can't be found by trying them all.
 
 const crypto = require("crypto");
+const { NANNY_CELLS } = require("./profile.js");
 
 const BUILTIN_ADMIN_HASH = "011e657bd39861855579066768904194af5cae548e6afd68507c0cc3ea2e093c";
 
@@ -38,7 +39,8 @@ function cleanReward(r) {
   if (!/^([a-z0-9][a-z0-9_-]{0,39})?$/.test(hat)) hat = "";   // built-in or Live Asset Studio id
   const note = typeof r.note === "string" ? r.note.replace(/[^\w .,!?'-]/g, "").slice(0, 40) : "";
   const vend = Math.max(0, Math.min(10, Math.floor(Number(r.vend) || 0)));   // one-use vending passes
-  return { bolts, item, hat, note, vend };
+  const cell = Object.prototype.hasOwnProperty.call(NANNY_CELLS, r.cell) ? r.cell : "";   // one Nanny Bot battery
+  return { bolts, item, hat, note, vend, cell };
 }
 
 // creditAccount(c, reward, codeId) (optional): pays a signed-in player's account on the server
@@ -132,7 +134,8 @@ function createCodes({ store, send, error, log, playerOf, creditAccount = null }
       log(`code ${text.slice(0, 4)}… redeemed by ${c.tag}`);
       const credited = creditAccount ? await creditAccount(c, code.reward, text) : null;
       send(c, { t: "redeem", ok: true, reward: code.reward,
-        credited: credited ? { bolts: credited.bolts, vend: credited.vend, hat: credited.hat, hat_bolts: credited.hat_bolts } : null });
+        credited: credited ? { bolts: credited.bolts, vend: credited.vend, hat: credited.hat, hat_bolts: credited.hat_bolts,
+          cell: credited.cell, cell_bolts: credited.cell_bolts } : null });
     },
 
     admin_make(c, m) {

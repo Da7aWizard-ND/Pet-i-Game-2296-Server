@@ -198,7 +198,7 @@ function createEconomy({ config = null, log = () => {}, now = () => Date.now(), 
     return { ...apply(account, bolts, `challenge_${kind}`, { claimId: `ch:${kind}:${date}:${id}` }), reward: bolts };
   }
 
-  // A gift code's bolts, vending passes and Wardrobe item (already owned: its price in bolts).
+  // A gift code's bolts, vending passes, battery and Wardrobe item (already owned: its price in bolts).
   function creditCode(account, reward, codeId) {
     const r = isObj(reward) ? reward : {};
     const prof = profileOf(account);
@@ -213,9 +213,22 @@ function createEconomy({ config = null, log = () => {}, now = () => Date.now(), 
       if (prof.wardrobe.owned_wardrobe.includes(r.hat)) hatBolts = WARDROBE_PRICES[r.hat] || (live ? live.price : 0);
       else { hat = r.hat; prof.wardrobe.owned_wardrobe.push(hat); }
     }
-    bolts += hatBolts;
+    // A Nanny Bot battery goes on the account (no room for another spare: its price in bolts).
+    let cell = "";
+    let cellBolts = 0;
+    if (typeof r.cell === "string" && Object.prototype.hasOwnProperty.call(P.NANNY_CELLS, r.cell)) {
+      const nanny = P.cleanNanny(prof.extra.nanny || {});
+      const have = nanny.cells[r.cell] || 0;
+      if (have >= P.ROOM_MAX_COPIES) cellBolts = P.NANNY_CELLS[r.cell];
+      else {
+        cell = r.cell;
+        nanny.cells[cell] = have + 1;
+        prof.extra.nanny = nanny;
+      }
+    }
+    bolts += hatBolts + cellBolts;
     const res = apply(account, bolts, "gift_code", { claimId, deltaPasses: vend });
-    return { ...res, ok: true, bolts, vend, hat, hat_bolts: hatBolts };
+    return { ...res, ok: true, bolts, vend, hat, hat_bolts: hatBolts, cell, cell_bolts: cellBolts };
   }
 
   // --------------------------------------------------------- purchases --

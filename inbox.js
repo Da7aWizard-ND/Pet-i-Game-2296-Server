@@ -253,7 +253,8 @@ function createInbox({ store, clients, send, error, log, accounts, now = () => D
       if (paid.duplicate) return refuse("accepted", "You already accepted this gift.");
       log(`inbox: gift ${msg.id} accepted by ${account.pid}`);
       done(c, account, msg.id, "accept", { reward: msg.gift,
-        credited: { bolts: paid.bolts, vend: paid.vend, hat: paid.hat, hat_bolts: paid.hat_bolts } });
+        credited: { bolts: paid.bolts, vend: paid.vend, hat: paid.hat, hat_bolts: paid.hat_bolts,
+          cell: paid.cell, cell_bolts: paid.cell_bolts } });
     },
 
     inbox_decline(c, m) {
@@ -363,7 +364,8 @@ function createInbox({ store, clients, send, error, log, accounts, now = () => D
   function giftProblem(gift, asked) {
     if (gift.item && !gift.item.startsWith("random:") && !P.SPECIAL_IDS.includes(gift.item)) return "That special item doesn't exist.";
     if (gift.hat !== (asked.hat || "") || (gift.hat && !P.wardrobeSlot(gift.hat))) return "That Wardrobe item doesn't exist.";
-    return gift.bolts || gift.vend || gift.item || gift.hat ? "" : "Put something in the gift first (bolts, a pass, an item or a Wardrobe item).";
+    if (gift.cell !== (asked.cell || "")) return "That battery doesn't exist.";
+    return gift.bolts || gift.vend || gift.item || gift.hat || gift.cell ? "" : "Put something in the gift first (bolts, a pass, an item, a Wardrobe item or a battery).";
   }
 
   function build(c, m, wanted) {

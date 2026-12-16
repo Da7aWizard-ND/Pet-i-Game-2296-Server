@@ -56,8 +56,10 @@ const SLOTS = Object.freeze(["hat", "glasses", "collar", "back"]);
 // Version-1 keys that have no section of their own: kept whole in `extra`.
 const EXTRA_KEYS = Object.freeze([
   "record", "daily", "bonus", "guide_done", "ctf_guide_done", "outfits", "specials_seen", "special_daily",
-  "pet_room", "pet_care", "nanny",
+  "pet_room", "pet_care", "nanny", "care_own",
 ]);
+// Nanny Bot batteries: id -> price in bolts (RoomCatalog.CELLS in the game)
+const NANNY_CELLS = Object.freeze({ button: 30, scrap: 50, power: 125, turbo: 225, mega: 400, nova: 700 });
 const ROOM_MAX_COPIES = 9;     // RoomCatalog.MAX_COPIES in the game
 const PET_MAX = 3;             // PetCare.MAX_PETS
 const PET_NAME_MAX = 16;       // MatchSettings.PET_NAME_MAX
@@ -257,7 +259,13 @@ function cleanPetCare(v) {
   return { pets, active: int(v.active, 0, pets.length - 1) ?? 0, updated: int(v.updated, 0, 2 ** 32) ?? 0 };
 }
 
-// The Nanny Bot (Pet Care): {owned, cells: {type: spares}, on: fitted type or "", left: charge 0-100}.
+// A list of ids, each once.
+function keys(v, max) {
+  return Array.isArray(v) ? [...new Set(v.slice(0, max).filter((x) => key(x)))] : [];
+}
+
+// The Nanny Bot (Pet Care): {owned, cells: {type: spares}, on: fitted type or "", left: charge 0-100,
+// auto: fits the next spare by itself, looks: colours and hats owned, colour and hat: worn ("" = none)}.
 function cleanNanny(v) {
   if (!isObj(v)) return undefined;
   const cells = {};
@@ -269,7 +277,16 @@ function cleanNanny(v) {
   }
   const left = typeof v.left === "number" && Number.isFinite(v.left) ? Math.min(100, Math.max(0, v.left)) : 0;
   const on = left > 0 ? key(v.on) || "" : "";
-  return { owned: v.owned === true, cells, on, left: on ? left : 0 };
+  const looks = keys(v.looks, 40);
+  const worn = (id) => (looks.includes(id) ? id : "");
+  return { owned: v.owned === true, cells, on, left: on ? left : 0, auto: v.auto === true, looks, colour: worn(v.colour), hat: worn(v.hat) };
+}
+
+// Pet Care toys and room themes owned, and the theme in use.
+function cleanCareOwn(v) {
+  if (!isObj(v)) return undefined;
+  const themes = keys(v.themes, 40);
+  return { toys: keys(v.toys, 64), themes, theme: themes.includes(v.theme) ? v.theme : "" };
 }
 
 function cleanExtra(v) {
@@ -278,7 +295,7 @@ function cleanExtra(v) {
   for (const k of EXTRA_KEYS) {
     if (!has(v, k) || v[k] === null || v[k] === undefined) continue;
     const c = k === "pet_room" ? cleanPetRoom(v[k]) : k === "pet_care" ? cleanPetCare(v[k])
-      : k === "nanny" ? cleanNanny(v[k]) : bounded(v[k]);
+      : k === "nanny" ? cleanNanny(v[k]) : k === "care_own" ? cleanCareOwn(v[k]) : bounded(v[k]);
     if (c !== undefined) out[k] = c;
   }
   return out;
@@ -443,7 +460,7 @@ function normalizeStored(p) {
 }
 
 module.exports = {
-  PROFILE_VERSION, SPECIAL_IDS, WARDROBE, WARDROBE_IDS, SLOTS, MAX_ITEM, MAX_BOLTS,
+  PROFILE_VERSION, SPECIAL_IDS, NANNY_CELLS, ROOM_MAX_COPIES, cleanNanny, WARDROBE, WARDROBE_IDS, SLOTS, MAX_ITEM, MAX_BOLTS,
   setLiveWardrobe, liveWardrobeItem, wardrobeSlot,
   emptyProfile, cleanIncoming, mergeProfile, isEmptyProfile, hasProgress, fromLegacy, toLegacy, normalizeStored,
 };

@@ -128,6 +128,7 @@ textarea.prose{font:14px/1.45 Fredoka,sans-serif;min-height:130px}
             </div>
             <div class="field"><label for="mkItem">Special item</label><select id="mkItem"></select></div>
             <div class="field"><label for="mkHat">Wardrobe item</label><select id="mkHat"></select></div>
+            <div class="field"><label for="mkCell">Nanny Bot battery</label><select id="mkCell"></select></div>
             <div class="field"><label for="mkNote">Note shown to the player (optional, 40 characters)</label><input id="mkNote" maxlength="40" placeholder="Thanks for playing!"></div>
             <button class="primary" type="submit">Make codes</button>
           </form>
@@ -169,6 +170,7 @@ textarea.prose{font:14px/1.45 Fredoka,sans-serif;min-height:130px}
               </div>
               <div class="field"><label for="msgItem">Special item</label><select id="msgItem"></select></div>
               <div class="field"><label for="msgHat">Wardrobe item</label><select id="msgHat"></select></div>
+              <div class="field"><label for="msgCell">Nanny Bot battery</label><select id="msgCell"></select></div>
               <label class="tick"><input type="checkbox" id="msgPopup"> Also show it as a popup when the game loads</label>
             </div>
             <div class="row">
@@ -263,6 +265,9 @@ const ITEMS = {tennis:"Squeaky Tennis Ball",laser:"Laser Pointer",spring:"Spring
   mic:"Toy Microphone",tunnel:"Rainbow Tunnel",car:"Wind-up Car",bell:"Bell on a String",castle:"Plastic Castle",holo:"Holo Decoy",
   fog:"Neon Fog Bomb",collar:"Stealth Collar",blink:"Blink Tag",soldout:"\"Sold Out\" Sign",sinkey:"Sin Bin Key",flare:"Spotlight Flare",
   trolley:"Turbo Trolley",drone:"Sniffer Drone",magnet:"Bolt Magnet",can:"Energy Can",shield:"Shield Bubble"};
+// scripts/room_catalog.gd CELLS (Nanny Bot batteries)
+const CELLS = { button: "Button cell (1 hour)", scrap: "Scrap cell (2 hours)", power: "Power cell (6 hours)", turbo: "Turbo cell (12 hours)",
+  mega: "Mega cell (24 hours)", nova: "Nova core (48 hours)" };
 // scripts/wardrobe.gd ids
 const WARDROBE = ["party","antenna","bow","chef","tophat","headphones","propeller","halo","cap","cowboy","pirate","wizard","viking","crown",
   "specs","hearts","stars","visor","aviators","catseye","flower","pixel","prism","bolt","racer",
@@ -380,6 +385,9 @@ for (const prefix of ["mk", "msg"]) {
   const hat = $(prefix + "Hat");
   hat.append(el("option", { value: "", text: "None" }));
   for (const id of WARDROBE) hat.append(el("option", { value: id, text: titleCase(id) }));
+  const cell = $(prefix + "Cell");
+  cell.append(el("option", { value: "", text: "None" }));
+  for (const [id, name] of Object.entries(CELLS)) cell.append(el("option", { value: id, text: name }));
 }
 // Published Live Asset Studio items can be gifts too.
 let liveHats = false;
@@ -402,6 +410,7 @@ function rewardText(r) {
   if (r.vend) parts.push(`${r.vend} vending pass${r.vend === 1 ? "" : "es"}`);
   if (r.item) parts.push(r.item.startsWith("random:") ? `random ${r.item.slice(7)} item` : (ITEMS[r.item] || titleCase(r.item)));
   if (r.hat) parts.push(titleCase(r.hat));
+  if (r.cell) parts.push(CELLS[r.cell] || titleCase(r.cell));
   let s = parts.join(" + ") || "nothing";
   if (r.note) s += ` · “${r.note}”`;
   return s;
@@ -421,8 +430,8 @@ function drawCodes(codes) {
 $("makeForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const reward = { bolts: Number($("mkBolts").value) || 0, vend: Number($("mkVend").value) || 0,
-    item: $("mkItem").value, hat: $("mkHat").value, note: $("mkNote").value.trim() };
-  if (!reward.bolts && !reward.vend && !reward.item && !reward.hat) return say("Give the code a reward first (bolts, a pass, an item or a wardrobe item).", "bad");
+    item: $("mkItem").value, hat: $("mkHat").value, cell: $("mkCell").value, note: $("mkNote").value.trim() };
+  if (!reward.bolts && !reward.vend && !reward.item && !reward.hat && !reward.cell) return say("Give the code a reward first (bolts, a pass, an item, a wardrobe item or a battery).", "bad");
   say("Making codes…");
   try {
     const msgs = await act("admin_make", { expiry: $("mkExpiry").value, count: Number($("mkCount").value) || 1, reward });
@@ -727,7 +736,7 @@ function msgDraft() {
   const m = { to, kind: $("msgKind").value, title: $("msgTitle").value, body: $("msgBody").value, start: time("msgStart"), end: time("msgEnd"),
     existing_only: $("msgExisting").checked };
   if (m.kind === "gift") {
-    m.gift = { bolts: Number($("msgBolts").value) || 0, vend: Number($("msgVend").value) || 0, item: $("msgItem").value, hat: $("msgHat").value };
+    m.gift = { bolts: Number($("msgBolts").value) || 0, vend: Number($("msgVend").value) || 0, item: $("msgItem").value, hat: $("msgHat").value, cell: $("msgCell").value };
     m.popup = $("msgPopup").checked;
   }
   return m;
