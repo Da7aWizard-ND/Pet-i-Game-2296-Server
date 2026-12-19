@@ -25,6 +25,7 @@ class Store {
     this.players = new Map(); // pid -> player record
     this.packs = new Map();   // pack id -> pack record
     this.codes = new Map();   // 12-digit gift code -> code record (codes.js)
+    this.purchases = new Map(); // payment reference -> order (payments.js)
     this.accounts = new Map(); // hashed email -> account record (accounts.js)
     this.sprites = new Map();  // sheet id -> sprite sheet (sprites.js, admin sprite editor)
     this.maps = new Map();     // map id -> {draft, published, version} (maps.js, admin map editor)
@@ -86,6 +87,7 @@ class Store {
     else if (k.startsWith("p:")) this.players.set(k.slice(2), v);
     else if (k.startsWith("k:")) this.packs.set(k.slice(2), v);
     else if (k.startsWith("c:")) this.codes.set(k.slice(2), v);
+    else if (k.startsWith("b:")) this.purchases.set(k.slice(2), v);
     else if (k.startsWith("a:")) this.accounts.set(k.slice(2), v);
     else if (k.startsWith("s:")) this.sprites.set(k.slice(2), v);
     else if (k.startsWith("m:")) this.maps.set(k.slice(2), v);
@@ -99,6 +101,7 @@ class Store {
   touchPack(k) { this._mark("k:" + k.id); }
   touchMeta() { this._mark("meta"); }
   touchCode(c) { this._mark("c:" + c.code); }
+  touchPurchase(o) { this._mark("b:" + o.reference); }
   touchAccount(a) { this._mark("a:" + a.emailKey); }
   touchSprite(s) { this._mark("s:" + s.id); }
   touchMap(m) { this._mark("m:" + m.id); }
@@ -138,6 +141,10 @@ class Store {
     this.codes.delete(code);
     this._mark("c:" + code);
   }
+  dropPurchase(reference) {
+    this.purchases.delete(reference);
+    this._mark("b:" + reference);
+  }
   dropPack(id) {
     this.packs.delete(id);
     this._mark("k:" + id);
@@ -153,6 +160,7 @@ class Store {
     if (key.startsWith("p:")) return this.players.get(key.slice(2));
     if (key.startsWith("k:")) return this.packs.get(key.slice(2));
     if (key.startsWith("c:")) return this.codes.get(key.slice(2));
+    if (key.startsWith("b:")) return this.purchases.get(key.slice(2));
     if (key.startsWith("a:")) return this.accounts.get(key.slice(2));
     if (key.startsWith("s:")) return this.sprites.get(key.slice(2));
     if (key.startsWith("m:")) return this.maps.get(key.slice(2));
@@ -186,6 +194,7 @@ class Store {
           for (const [pid, p] of this.players) all["p:" + pid] = p;
           for (const [id, k] of this.packs) all["k:" + id] = k;
           for (const [code, v] of this.codes) all["c:" + code] = v;
+          for (const [reference, v] of this.purchases) all["b:" + reference] = v;
           for (const [key, v] of this.accounts) all["a:" + key] = v;
           for (const [id, v] of this.sprites) all["s:" + id] = v;
           for (const [id, v] of this.maps) all["m:" + id] = v;

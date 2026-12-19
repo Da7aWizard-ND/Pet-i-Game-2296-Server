@@ -27,6 +27,7 @@ const { createCodes, SUPPORTER_HAT } = require("./codes");
 const { createConfig, GROUPS: CFG_GROUPS, TEXT_DEFAULTS: CFG_TEXT_DEFAULTS } = require("./config");
 const { createAccounts, parseAdminIds } = require("./accounts");
 const { createInbox } = require("./inbox");
+const { createPayments } = require("./payments");
 const { createUpdates } = require("./updates");
 const { createSprites, ID_PATTERN: SPRITE_ID_PATTERN } = require("./sprites");
 const { createMaps, ID_PATTERN: MAP_ID_PATTERN, BUILTIN: BUILTIN_LEVELS } = require("./maps");
@@ -377,6 +378,7 @@ let sprites = null;
 let maps = null;
 let profileViews = null;
 let catalog = null;
+let payments = null;
 let inbox = null;
 
 // ------------------------------------------------------------------ helpers --
@@ -583,6 +585,7 @@ const handlers = {
       profile: social.profile(c), cfg: config.current(), cfg_updated: config.updated(),
       account: account ? { email: account.email, admin: Boolean(account.admin) } : null, account_profile: account ? account.profile : null,
       account_profile_revision: account ? account.profileRevision : 0,
+      buy: payments ? payments.mode : "",      // the Supporter Pack: "on", "test" (admins only) or ""
       profile_api: 3,          // 2: profile_get / profile_save; 3: + the server wallet (economy.js)
       maps: maps && canPlayLiveMaps(c) ? maps.published() : [],
       ...(catalog && canUseLiveAssets(c) ? { catalog_rev: catalog.revision() } : {}),
@@ -914,13 +917,14 @@ async function handleProfilesApi(req, res, pathname, query) {
 // Only a signed-in admin account (ADMIN_ACCOUNT_IDS or made admin) may use it.
 
 const PANEL_ACTIONS = new Set([
-  "admin_list", "admin_make", "admin_supporter_make", "admin_supporter_list", "admin_cfg",
+  "admin_list", "admin_make", "admin_supporter_make", "admin_supporter_list", "admin_purchases", "admin_cfg",
   "admin_user_list", "admin_user_get", "admin_user_update",
   "admin_user_suspend", "admin_user_set_admin", "admin_user_delete",
   "admin_profile_edit",
   "msg_send", "msg_list", "msg_withdraw", "msg_test", "msg_welcome",
 ]);
 const PANEL_BODY_LIMIT = 256 * 1024;
+const PAYSTACK_BODY_LIMIT = 256 * 1024;
 
 async function runPanelAction(session, action, body) {
   const out = [];
@@ -1181,6 +1185,23 @@ function runApi(handler, name, req, res, requestPath) {
   });
 }
 
+// Paystack's payment notices. The signature covers the exact bytes, so the body is read raw.
+function handlePaystackWebhook(req, res) {
+  if (req.method !== "POST") return accountApiError(res, 405, "Use POST.");
+  const chunks = [];
+  let size = 0;
+  req.on("data", (chunk) => {
+    size += chunk.length;
+    if (size <= PAYSTACK_BODY_LIMIT) chunks.push(chunk);
+  });
+  req.on("error", () => res.destroy());
+  req.on("end", async () => {
+    if (size > PAYSTACK_BODY_LIMIT) return accountApiError(res, 413, "That request is too big.");
+    const status = payments ? await payments.webhook(Buffer.concat(chunks), req.headers["x-paystack-signature"]).catch(() => 500) : 503;
+    jsonResponse(res, status, { ok: status === 200 });
+  });
+}
+
 const server = http.createServer((req, res) => {
   const requestPath = (req.url || "").split("?")[0].replace(/\/+$/, "");
   const route = API_ROUTES.find(([prefix]) => under(requestPath, prefix));
@@ -1189,6 +1210,7 @@ const server = http.createServer((req, res) => {
   if (requestPath.startsWith("/api/catalog/")) {
     return handlePublicCatalog(req, res, requestPath, new URL(req.url, "http://localhost").searchParams);
   }
+  if (requestPath === "/api/paystack/webhook") return handlePaystackWebhook(req, res);
   if (requestPath.startsWith("/api/")) return runApi(handleAccountApi, "account", req, res, requestPath);
   if (req.method === "GET" && requestPath === "/status") {
     const online = [...clients.values()].filter((client) => client.hello).length;
@@ -1343,6 +1365,10 @@ async function main() {
   Object.assign(handlers, accounts.handlers);
   inbox = createInbox({ store, clients, send, error, log, accounts });
   Object.assign(handlers, inbox.handlers);
+  payments = createPayments({ store, clients, send, error, log, accounts, ensureHat: ensureFounderCrown,
+    thank: (account) => inbox.note(account, "Thanks for supporting the game!",
+      "Your Supporter Pack is here: 600 bolts and the Founder Crown are on your account. You'll find the crown in the Wardrobe, under Hats.") });
+  Object.assign(handlers, payments.handlers);
   setInterval(inbox.tick, 10000);
   sprites = createSprites({ store, log });
   maps = createMaps({ store, log, liveProps: () => catalog.props() });

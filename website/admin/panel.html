@@ -148,6 +148,11 @@ textarea.prose{font:14px/1.45 Fredoka,sans-serif;min-height:130px}
           </form>
           <div style="overflow:auto"><table><thead><tr><th>Code</th><th>Status</th><th>Made</th><th>Redeemed by</th><th>Redeemed</th><th></th></tr></thead><tbody id="supporterCodes"></tbody></table></div>
         </div>
+        <div class="card" style="grid-column:1/-1">
+          <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h2 style="margin:0">Purchases in the game</h2><button class="small" type="button" id="reloadPurchases">↻ Reload</button></div>
+          <p id="purchasesNote" style="margin:0 0 10px;color:var(--soft)"></p>
+          <div style="overflow:auto"><table><thead><tr><th>Reference</th><th>Account</th><th>Amount</th><th>Status</th><th>Started</th><th>Paid</th></tr></thead><tbody id="purchases"></tbody></table></div>
+        </div>
       </div>
     </section>
 
@@ -341,6 +346,7 @@ async function start() {
   } catch (err) { return say(err.message, "bad"); }
   drawCodes(data.codes);
   loadSupporter();
+  loadPurchases();
   drawSettings();
   drawVideo();
   drawTheme();
@@ -490,6 +496,28 @@ $("supporterForm").addEventListener("submit", async (e) => {
   if (m) say(`Made ${(m.made || []).length} supporter code(s).`, "ok");
 });
 $("reloadSupporter").addEventListener("click", async () => { if (await loadSupporter()) say("Supporter codes reloaded.", "ok"); });
+
+// ---------------------------------------------------------- purchases --
+const PAY_MODES = { on: "Payments are on. Paid packs are delivered by themselves; refunds are made in Paystack.",
+  test: "Test key: only admin accounts can buy, and no real money moves.", "": "Payments are off: the server has no Paystack key." };
+const PAY_STATUS = { paid: ["pill yes", "Paid, delivered"], pending: ["pill", "Not paid"], refund: ["pill gold", "Paid, refund it: no pack given"], wrong: ["pill gold", "Wrong amount, check Paystack"] };
+async function loadPurchases() {
+  try {
+    const m = (await act("admin_purchases")).find((x) => x.t === "admin_purchases") || {};
+    $("purchasesNote").textContent = PAY_MODES[m.mode] || PAY_MODES[""];
+    const tb = $("purchases");
+    tb.textContent = "";
+    for (const p of m.purchases || []) {
+      const [cls, text] = PAY_STATUS[p.status] || ["pill", p.status];
+      tb.append(el("tr", {}, el("td", { class: "code", text: p.reference }), el("td", { text: p.name ? `${p.name} (${p.email})` : p.email }),
+        el("td", { text: `${p.currency} ${(p.amount / 100).toFixed(2)}` }), el("td", {}, el("span", { class: cls, text })),
+        el("td", { text: when(p.created) }), el("td", { text: when(p.paid_at) })));
+    }
+    if (!tb.childElementCount) tb.append(el("tr", {}, el("td", { colspan: "6", style: "color:var(--soft)", text: "No purchases yet." })));
+    return true;
+  } catch (err) { say(err.message, "bad"); return false; }
+}
+$("reloadPurchases").addEventListener("click", async () => { if (await loadPurchases()) say("Purchases reloaded.", "ok"); });
 
 // ------------------------------------------------------- game settings --
 function effective(key, def) {

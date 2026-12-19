@@ -170,6 +170,9 @@ actions use WSS.
 - `accounts.js`: account registration, password authentication and profile sync.
 - `store.js`: persistent MySQL or JSON-file storage.
 - `social.js`, `codes.js`, `config.js`: online profile, gift-code and live-config handlers.
+- `payments.js`: buying the Supporter Pack in the game through Paystack. Needs `PAYSTACK_SECRET_KEY`
+  (`sk_live_…`; with a `sk_test_…` key only admin accounts can buy) and the webhook URL
+  `https://ipet2096.com/api/paystack/webhook` in Paystack. `SUPPORTER_PRICE_CENTS` changes the price (default 8999).
 - `inbox.js`: admin messages: the in-game inbox, start-up popups, gift messages and the welcome message.
 - `updates.js`: serves `/update.json` and the installers in `releases/`.
 - `tools/publish-update.js`: hashes a built installer and writes the manifest.

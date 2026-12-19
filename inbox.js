@@ -425,7 +425,18 @@ function createInbox({ store, clients, send, error, log, accounts, now = () => D
     send(c, { t: "admin_msgs", messages, welcome: store.meta.inbox.welcome, ...extra });
   }
 
-  return { handlers, welcomeFields, tick };
+  // A message from the server itself to one player (payments.js).
+  function note(account, title, body) {
+    const created = now();
+    const message = { id: crypto.randomBytes(8).toString("hex"), kind: "note", title, body,
+      to: { type: "player", key: account.emailKey, pid: account.pid, name: account.username || account.email },
+      gift: null, popup: false, existingOnly: false, created, start: created, end: created + KEEP_DAYS * DAY, withdrawn: 0, by: "server" };
+    store.messages.set(message.id, message);
+    store.touchMessage(message);
+    push(message);
+  }
+
+  return { handlers, welcomeFields, tick, note };
 }
 
 module.exports = { createInbox, compareVersions, linksAllowed, KEEP_DAYS, KEEP_PER_PLAYER };

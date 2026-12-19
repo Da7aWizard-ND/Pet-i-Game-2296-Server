@@ -879,16 +879,20 @@ function createAccounts({
     return r.ok ? r : null;
   }
 
-  // codes.js: a Supporter Pack code. Once per account (account.supporter = when).
-  // Everything up to the save runs at once, so two codes can't both pay.
+  // codes.js: a Supporter Pack code.
   async function creditSupporter(c, reward, codeId) {
     const account = signedInAccount(c);
-    if (!account) return { ok: false, why: "account" };
+    return account ? grantSupporter(account, reward, codeId) : { ok: false, why: "account" };
+  }
+
+  // The Supporter Pack, from a code or a purchase (payments.js). Once per account
+  // (account.supporter = when). Everything up to the save runs at once, so two can't both pay.
+  async function grantSupporter(account, reward, id) {
     if (account.supporter) return { ok: false, why: "supporter" };
     if (!P.liveWardrobeItem(reward.hat)) return { ok: false, why: "hat" };
-    return economyChange(account, c.account, (a) => {
+    return economyChange(account, account.emailKey, (a) => {
       a.supporter = Date.now();
-      return economy.creditCode(a, reward, codeId, "supporter_pack");
+      return economy.creditCode(a, reward, id, "supporter_pack");
     }, "gift_code");
   }
 
@@ -1460,7 +1464,7 @@ function createAccounts({
   return {
     handlers, restoreSession, authenticate, accountForSession, revokeSession,
     requestPasswordReset, resetPassword, registerWebsite,
-    economy, wallet, matchReward, creditCode, creditSupporter, creditGift, signedInAccount, isAdminAccount,
+    economy, wallet, matchReward, creditCode, creditSupporter, grantSupporter, creditGift, signedInAccount, isAdminAccount,
   };
 }
 
