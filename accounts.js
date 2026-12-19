@@ -769,7 +769,7 @@ function createAccounts({
     return structuredClone({
       profile: account.profile, ledger: account.ledger, claims: account.claims,
       unverified: account.unverified, spins: account.spins,
-      bonusSlots: account.bonusSlots, matchDay: account.matchDay,
+      bonusSlots: account.bonusSlots, matchDay: account.matchDay, supporter: account.supporter,
     });
   }
 
@@ -877,6 +877,19 @@ function createAccounts({
     if (!account) return null;
     const r = await economyChange(account, c.account, (a) => economy.creditCode(a, reward, codeId), "gift_code");
     return r.ok ? r : null;
+  }
+
+  // codes.js: a Supporter Pack code. Once per account (account.supporter = when).
+  // Everything up to the save runs at once, so two codes can't both pay.
+  async function creditSupporter(c, reward, codeId) {
+    const account = signedInAccount(c);
+    if (!account) return { ok: false, why: "account" };
+    if (account.supporter) return { ok: false, why: "supporter" };
+    if (!P.liveWardrobeItem(reward.hat)) return { ok: false, why: "hat" };
+    return economyChange(account, c.account, (a) => {
+      a.supporter = Date.now();
+      return economy.creditCode(a, reward, codeId, "supporter_pack");
+    }, "gift_code");
   }
 
   // inbox.js: an accepted gift message. Same reward code as a typed gift code.
@@ -1447,7 +1460,7 @@ function createAccounts({
   return {
     handlers, restoreSession, authenticate, accountForSession, revokeSession,
     requestPasswordReset, resetPassword, registerWebsite,
-    economy, wallet, matchReward, creditCode, creditGift, signedInAccount, isAdminAccount,
+    economy, wallet, matchReward, creditCode, creditSupporter, creditGift, signedInAccount, isAdminAccount,
   };
 }
 

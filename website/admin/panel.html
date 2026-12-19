@@ -139,6 +139,15 @@ textarea.prose{font:14px/1.45 Fredoka,sans-serif;min-height:130px}
           <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h2 style="margin:0">Recent codes (last 40)</h2><button class="small" type="button" id="reloadCodes">↻ Reload</button></div>
           <div style="overflow:auto"><table><thead><tr><th>Code</th><th>Reward</th><th>Made</th><th>Expires</th><th>Status</th></tr></thead><tbody id="codes"></tbody></table></div>
         </div>
+        <div class="card" style="grid-column:1/-1">
+          <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h2 style="margin:0">Supporter codes</h2><button class="small" type="button" id="reloadSupporter">↻ Reload</button></div>
+          <p style="margin:0 0 10px;color:var(--soft)">For Supporter Pack buyers: 600 bolts and the Founder Crown, once per account. Each code works once and never runs out. After a payment, copy an unused code and email it to the buyer.</p>
+          <form id="supporterForm" class="row" style="align-items:end;margin-bottom:10px">
+            <div class="field"><label for="supCount">How many codes (1–20)</label><input id="supCount" type="number" min="1" max="20" value="5"></div>
+            <button class="primary" type="submit">Make supporter codes</button>
+          </form>
+          <div style="overflow:auto"><table><thead><tr><th>Code</th><th>Status</th><th>Made</th><th>Redeemed by</th><th>Redeemed</th><th></th></tr></thead><tbody id="supporterCodes"></tbody></table></div>
+        </div>
       </div>
     </section>
 
@@ -331,6 +340,7 @@ async function start() {
     data = await getPanel();
   } catch (err) { return say(err.message, "bad"); }
   drawCodes(data.codes);
+  loadSupporter();
   drawSettings();
   drawVideo();
   drawTheme();
@@ -450,6 +460,36 @@ $("reloadCodes").addEventListener("click", async () => {
   try { const m = (await act("admin_list")).find((x) => x.t === "admin") || {}; drawCodes(m.codes); say("Codes reloaded.", "ok"); }
   catch (err) { say(err.message, "bad"); }
 });
+
+// ------------------------------------------------------ supporter codes --
+async function copyCode(code) {
+  try { await navigator.clipboard.writeText(code); say(`Copied ${code}.`, "ok"); }
+  catch { say("Couldn't copy; select the code and copy it yourself.", "bad"); }
+}
+async function loadSupporter(action = "admin_supporter_list", params = {}) {
+  try {
+    const m = (await act(action, params)).find((x) => x.t === "admin_supporter") || {};
+    const tb = $("supporterCodes");
+    tb.textContent = "";
+    for (const c of m.codes || []) {
+      const copy = el("button", { class: "small", type: "button", text: "Copy", "aria-label": `Copy code ${c.code}` });
+      copy.addEventListener("click", () => copyCode(c.code));
+      const used = c.status === "used";
+      tb.append(el("tr", {}, el("td", { class: "code", text: c.code }),
+        el("td", {}, el("span", { class: used ? "pill gold" : "pill yes", text: used ? "Used" : "Unused" })),
+        el("td", { text: when(c.made) }), el("td", { text: c.used_by || "—" }), el("td", { text: when(c.used_at) }), el("td", {}, copy)));
+    }
+    if (!tb.childElementCount) tb.append(el("tr", {}, el("td", { colspan: "6", style: "color:var(--soft)", text: "No supporter codes yet." })));
+    return m;
+  } catch (err) { say(err.message, "bad"); return null; }
+}
+$("supporterForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  say("Making supporter codes…");
+  const m = await loadSupporter("admin_supporter_make", { count: Number($("supCount").value) || 1 });
+  if (m) say(`Made ${(m.made || []).length} supporter code(s).`, "ok");
+});
+$("reloadSupporter").addEventListener("click", async () => { if (await loadSupporter()) say("Supporter codes reloaded.", "ok"); });
 
 // ------------------------------------------------------- game settings --
 function effective(key, def) {

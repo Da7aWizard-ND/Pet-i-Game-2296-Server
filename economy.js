@@ -199,7 +199,7 @@ function createEconomy({ config = null, log = () => {}, now = () => Date.now(), 
   }
 
   // A gift code's bolts, vending passes, battery and Wardrobe item (already owned: its price in bolts).
-  function creditCode(account, reward, codeId) {
+  function creditCode(account, reward, codeId, reason = "gift_code") {
     const r = isObj(reward) ? reward : {};
     const prof = profileOf(account);
     const claimId = `code:${codeId}`;
@@ -227,7 +227,7 @@ function createEconomy({ config = null, log = () => {}, now = () => Date.now(), 
       }
     }
     bolts += hatBolts + cellBolts;
-    const res = apply(account, bolts, "gift_code", { claimId, deltaPasses: vend });
+    const res = apply(account, bolts, reason, { claimId, deltaPasses: vend });
     return { ...res, ok: true, bolts, vend, hat, hat_bolts: hatBolts, cell, cell_bolts: cellBolts };
   }
 

@@ -27,6 +27,12 @@ const EXPIRY = { "48h": 48 * 3600e3, "1w": 7 * 24 * 3600e3, "3m": 90 * 24 * 3600
 const MAX_FAILS = 8;
 const FAIL_WINDOW_MS = 10 * 60e3;
 const MAX_MAKE = 20;          // codes per press
+const SUPPORTER_HAT = "founder_crown";   // Live Asset Studio item, made by lobby_server.js
+const SUPPORTER_REWARD = Object.freeze({ bolts: 600, item: "", hat: SUPPORTER_HAT, note: "Thank you for supporting the game!", vend: 0, cell: "" });
+const SUPPORTER_WHY = {
+  account: "Sign in to your i-Pet account first, then redeem this code. It hasn't been used.",
+  supporter: "This account already has the Supporter Pack. The code hasn't been used, so a friend can redeem it.",
+};
 const KEEP_EXPIRED_MS = 30 * 24 * 3600e3;
 
 // What a code gives, checked: bolts 0-10000, item "" / an item id / "random:<rarity>", hat "" / a hat id.
@@ -45,7 +51,10 @@ function cleanReward(r) {
 
 // creditAccount(c, reward, codeId) (optional): pays a signed-in player's account on the server
 // and returns what it paid, or null (not signed in: the game adds the reward itself).
-function createCodes({ store, send, error, log, playerOf, creditAccount = null }) {
+// Supporter Pack codes (kind "supporter", sold on the website) never run out and only pay
+// into an account: creditSupporter(c, reward, codeId) -> {ok, why?, ...}. ensureHat() makes
+// sure the Founder Crown is in the live catalog.
+function createCodes({ store, send, error, log, playerOf, creditAccount = null, creditSupporter = null, ensureHat = null }) {
   const fails = new Map();    // "c:<id>" / "ip:<addr>" -> [times]
   if (!/^[a-f0-9]{64}$/i.test(String(process.env.ADMIN_CODE_HASH || "").trim())) {
     log(String(process.env.ADMIN_ACCOUNT_IDS || "").trim()
@@ -96,7 +105,28 @@ function createCodes({ store, send, error, log, playerOf, creditAccount = null }
     for (const code of [...store.codes.values()]) {
       if (code.expires < now - KEEP_EXPIRED_MS) store.dropCode(code.code);
     }
-    return [...store.codes.values()].sort((a, b) => b.made - a.made).slice(0, 40).map(view);
+    return [...store.codes.values()].filter((code) => !code.kind).sort((a, b) => b.made - a.made).slice(0, 40).map(view);
+  }
+
+  function sendSupporter(c, extra = {}) {
+    const codes = [...store.codes.values()].filter((code) => code.kind === "supporter").sort((a, b) => b.made - a.made).map(view);
+    send(c, { t: "admin_supporter", ok: true, ...extra, codes });
+  }
+
+  // Paid for with real money: if the reward can't be saved, the code stays unused.
+  async function redeemSupporter(c, code, used) {
+    code.used = used;
+    store.touchCode(code);
+    const paid = creditSupporter ? await creditSupporter(c, code.reward, code.code) : { ok: false };
+    if (!paid.ok) {
+      code.used = null;
+      store.touchCode(code);
+      return send(c, { t: "redeem", ok: false, why: paid.why || "storage",
+        text: SUPPORTER_WHY[paid.why] || "The code could not be redeemed right now. It hasn't been used, so please try again." });
+    }
+    log(`supporter code ${code.code.slice(0, 4)}… redeemed by ${c.tag}`);
+    send(c, { t: "redeem", ok: true, reward: code.reward,
+      credited: { bolts: paid.bolts, vend: 0, hat: paid.hat, hat_bolts: paid.hat_bolts, cell: "", cell_bolts: 0 } });
   }
 
   const handlers = {
@@ -124,7 +154,9 @@ function createCodes({ store, send, error, log, playerOf, creditAccount = null }
       if (code.expires < Date.now()) return send(c, { t: "redeem", ok: false, why: "expired", text: "That code has expired." });
       const p = playerOf(c);
       const previousUsed = code.used;
-      code.used = { pid: p ? p.pid : "", tag: c.tag || "?", at: Date.now() };
+      const used = { pid: p ? p.pid : "", tag: c.tag || "?", at: Date.now() };
+      if (code.kind === "supporter") return redeemSupporter(c, code, used);
+      code.used = used;
       store.touchCode(code);
       if (!await store.flush()) {
         code.used = previousUsed;
@@ -161,9 +193,35 @@ function createCodes({ store, send, error, log, playerOf, creditAccount = null }
       if (!c.admin) return error(c, "admin", "Not allowed.");
       send(c, { t: "admin", ok: true, codes: recent() });
     },
+
+    async admin_supporter_make(c, m) {
+      if (!c.admin) return error(c, "admin", "Not allowed.");
+      if (!ensureHat || !await ensureHat()) return error(c, "admin", "The Founder Crown could not be added to the game, so no codes were made. Please try again.");
+      const n = Math.max(1, Math.min(MAX_MAKE, Math.floor(Number(m.count) || 1)));
+      const made = [];
+      for (let i = 0; i < n; i++) {
+        const s = newCode();
+        if (!s) break;
+        const code = { code: s, kind: "supporter", made: Date.now(), expires: Number.MAX_SAFE_INTEGER, reward: { ...SUPPORTER_REWARD }, used: null };
+        store.codes.set(s, code);
+        store.touchCode(code);
+        made.push(s);
+      }
+      if (!await store.flush()) {
+        for (const s of made) store.dropCode(s);
+        return error(c, "admin", "The codes could not be saved. Please try again.");
+      }
+      log(`admin ${c.tag} made ${made.length} supporter code(s)`);
+      sendSupporter(c, { made });
+    },
+
+    admin_supporter_list(c) {
+      if (!c.admin) return error(c, "admin", "Not allowed.");
+      sendSupporter(c);
+    },
   };
 
   return { handlers, hash };
 }
 
-module.exports = { adminHash, cleanReward, createCodes, EXPIRY };
+module.exports = { adminHash, cleanReward, createCodes, EXPIRY, SUPPORTER_HAT, SUPPORTER_REWARD };

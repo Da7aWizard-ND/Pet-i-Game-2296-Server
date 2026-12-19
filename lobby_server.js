@@ -23,7 +23,7 @@ const { sendEmail } = require("./email_gateway");
 const { cleanText, cleanTag } = require("./filter");
 const { Store } = require("./store");
 const { createSocial } = require("./social");
-const { createCodes } = require("./codes");
+const { createCodes, SUPPORTER_HAT } = require("./codes");
 const { createConfig, GROUPS: CFG_GROUPS, TEXT_DEFAULTS: CFG_TEXT_DEFAULTS } = require("./config");
 const { createAccounts, parseAdminIds } = require("./accounts");
 const { createInbox } = require("./inbox");
@@ -914,7 +914,7 @@ async function handleProfilesApi(req, res, pathname, query) {
 // Only a signed-in admin account (ADMIN_ACCOUNT_IDS or made admin) may use it.
 
 const PANEL_ACTIONS = new Set([
-  "admin_list", "admin_make", "admin_cfg",
+  "admin_list", "admin_make", "admin_supporter_make", "admin_supporter_list", "admin_cfg",
   "admin_user_list", "admin_user_get", "admin_user_update",
   "admin_user_suspend", "admin_user_set_admin", "admin_user_delete",
   "admin_profile_edit",
@@ -1114,6 +1114,28 @@ function broadcastCatalog() {
   }
 }
 
+// The Supporter Pack's hat: added to the live catalog with the first supporter codes
+// (code only, not in the shop), so games get it without an update. It sits like the Royal Crown.
+async function ensureFounderCrown() {
+  if (catalog.wardrobe(SUPPORTER_HAT)) return true;
+  try {
+    if (!catalog.get(SUPPORTER_HAT)) {
+      const png = fs.readFileSync(path.join(SITE_DIR, "img", "founder_crown.png"));
+      const saved = await catalog.saveDraft({ id: SUPPORTER_HAT, category: "wardrobe", name: "Founder Crown",
+        image: `data:image/png;base64,${png.toString("base64")}`,
+        config: { slot: "hat", price_bolts: 0, fit: { default: { x: 0, y: -6.7, scale: 0.93 } }, reward: { unlock_type: "code_only" } } }, "server");
+      if (!saved.ok) throw new Error(saved.message);
+    }
+    const live = await catalog.approve(SUPPORTER_HAT, "server");
+    if (!live.ok) throw new Error(live.message);
+    broadcastCatalog();
+    return true;
+  } catch (e) {
+    log("supporter: couldn't add the Founder Crown:", e.message);
+    return false;
+  }
+}
+
 function handlePublicCatalog(req, res, requestPath, query) {
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { allow: "GET, HEAD" });
@@ -1300,7 +1322,8 @@ async function main() {
   } });
   Object.assign(handlers, social.handlers);
   Object.assign(handlers, createCodes({ store, send, error, log, playerOf: social.playerOf,
-    creditAccount: (c, reward, codeId) => (accounts ? accounts.creditCode(c, reward, codeId) : null) }).handlers);
+    creditAccount: (c, reward, codeId) => (accounts ? accounts.creditCode(c, reward, codeId) : null),
+    creditSupporter: (c, reward, codeId) => accounts.creditSupporter(c, reward, codeId), ensureHat: ensureFounderCrown }).handlers);
   config = createConfig({ store, clients, send, error, log });
   Object.assign(handlers, config.handlers);
   const mailer = { sendMail: sendEmail };
