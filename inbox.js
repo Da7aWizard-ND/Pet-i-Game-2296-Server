@@ -90,6 +90,7 @@ function createInbox({ store, clients, send, error, log, accounts, now = () => D
       case "player": return m.to.key === account.emailKey;
       case "admins": return accounts.isAdminAccount(account);
       case "android": return account.lastPlatform === "Android";
+      case "ios": return account.lastPlatform === "iOS";
       case "version": return Boolean(account.lastVersion) && compareVersions(account.lastVersion, m.to.below) < 0;
       default: return false;
     }
@@ -347,7 +348,7 @@ function createInbox({ store, clients, send, error, log, accounts, now = () => D
 
   function audience(to) {
     const type = to && typeof to === "object" ? to.type : "";
-    if (["all", "android", "admins"].includes(type)) return { to: { type } };
+    if (["all", "android", "ios", "admins"].includes(type)) return { to: { type } };
     if (type === "version") {
       const below = String(to.below || "").trim();
       return /^\d{1,3}(\.\d{1,3}){1,2}$/.test(below) ? { to: { type, below } } : { problem: "Type the version like 1.17.0." };

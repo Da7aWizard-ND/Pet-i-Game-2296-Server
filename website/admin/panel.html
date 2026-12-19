@@ -164,7 +164,7 @@ textarea.prose{font:14px/1.45 Fredoka,sans-serif;min-height:130px}
           <form id="msgForm">
             <div class="row">
               <div class="field"><label for="msgTo">To</label>
-                <select id="msgTo"><option value="all">All players</option><option value="player">One player</option><option value="version">Players on an old version</option><option value="android">Android players</option><option value="admins">Admins only</option></select></div>
+                <select id="msgTo"><option value="all">All players</option><option value="player">One player</option><option value="version">Players on an old version</option><option value="android">Android players</option><option value="ios">iPhone players</option><option value="admins">Admins only</option></select></div>
               <div class="field"><label for="msgKind">Type</label>
                 <select id="msgKind"><option value="note">Message (inbox)</option><option value="popup">Popup when the game loads</option><option value="gift">Gift</option></select></div>
             </div>
@@ -760,7 +760,7 @@ const KIND_NAMES = { note: "Message", popup: "Popup", gift: "Gift" };
 let msgPid = "", msgSearchTimer = 0;
 
 function audienceText(to) {
-  return { all: "All players", android: "Android", admins: "Admins" }[to.type] || (to.type === "version" ? `Below ${to.below}` : to.name || to.pid);
+  return { all: "All players", android: "Android", ios: "iPhone", admins: "Admins" }[to.type] || (to.type === "version" ? `Below ${to.below}` : to.name || to.pid);
 }
 function msgFormChanged() {
   const to = $("msgTo").value, gift = $("msgKind").value === "gift";
