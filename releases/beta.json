@@ -1,16 +1,16 @@
 {
     "channel": "beta",
-    "version": "1.16.3",
+    "version": "1.16.4",
     "min_version": "1.12.0",
-    "url": "/releases/iPetSetup-1.16.3.exe",
-    "sha256": "28a573996755f606e872a4f047f0f3492c02e8f1473ea03a769bad87e12d11bb",
-    "size": 44411611,
-    "notes": "1.16.3 beta: meet the Nanny Bot, a Pet Room robot that looks after your pets on batteries, with colours and hats to buy. The home screen has a new layout, the Inbox is now on the Profile page, and your toys and room themes follow your account.",
+    "url": "/releases/iPetSetup-1.16.4.exe",
+    "sha256": "c5cac4e2f02f485df0bff23b8fb0fd079773d8c9d0bfb83e4ede3f1eea6a8c24",
+    "size": 44455197,
+    "notes": "1.16.4 beta: a new Support the game window on your Profile page shows the optional Supporter Pack, with the Founder Crown hat and 600 bolts. The game stays free to play.",
     "mandatory": false,
-    "published": "2026-12-16T08:34:44.354Z",
+    "published": "2026-12-19T15:43:04.938Z",
     "android": {
-        "url": "/releases/i-Pet-Cyber-Store-2096-1.16.3-beta.apk",
-        "sha256": "ac66127a445285fdb8be2a8734abd30c917a33a756ba9259b00ec2c8891a475c",
-        "size": 68319569
+        "url": "/releases/i-Pet-Cyber-Store-2096-1.16.4-beta.apk",
+        "sha256": "6c94fb26f940ad05b4c816ee782fe029193db9db72a51be6e862b1e5c731f618",
+        "size": 68364991
     }
 }
