@@ -1,16 +1,16 @@
 {
     "channel": "beta",
-    "version": "1.16.4",
+    "version": "1.17.0",
     "min_version": "1.12.0",
-    "url": "/releases/iPetSetup-1.16.4.exe",
-    "sha256": "c5cac4e2f02f485df0bff23b8fb0fd079773d8c9d0bfb83e4ede3f1eea6a8c24",
-    "size": 44455197,
-    "notes": "1.16.4 beta: a new Support the game window on your Profile page shows the optional Supporter Pack, with the Founder Crown hat and 600 bolts. The game stays free to play.",
+    "url": "/releases/iPetSetup-1.17.0.exe",
+    "sha256": "1aa49c1c8214529437892354fcba4b09e845e028657af80e3a0ed165b19ac3b9",
+    "size": 44470440,
+    "notes": "1.17.0 beta: a new Shop on the main menu. Open a Mystery Crate with bolts to win a Wardrobe item or Pet Room decoration you don't own yet, with the odds shown first, or pick up a bolt bundle. Bought bolts can't be used in the slot machine, claw machine or arcade. The game stays free to play.",
     "mandatory": false,
-    "published": "2026-12-19T15:43:04.938Z",
+    "published": "2026-12-20T14:04:45.040Z",
     "android": {
-        "url": "/releases/i-Pet-Cyber-Store-2096-1.16.4-beta.apk",
-        "sha256": "6c94fb26f940ad05b4c816ee782fe029193db9db72a51be6e862b1e5c731f618",
-        "size": 68364991
+        "url": "/releases/i-Pet-Cyber-Store-2096-1.17.0-beta.apk",
+        "sha256": "46681106686fcaa690a5b7601096ca90141d7f6a097f5fd9b5d372b67081bccb",
+        "size": 68381524
     }
 }
