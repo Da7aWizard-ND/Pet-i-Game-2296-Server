@@ -589,7 +589,8 @@ function createSocial({ store, clients, send, error, log, cleanText, cleanTag, w
       if (item && g.items + 1 > GIFT_ITEMS_DAY) return error(c, "gift_limit", "You've sent today's item already.");
       // A signed-in sender pays from the server wallet; that has to work first.
       const paid = bolts > 0 && wallet ? wallet.pay(c, bolts, target.tag) : null;
-      if (paid && !paid.ok) return error(c, "gift_bolts", "You don't have that many bolts.");
+      if (paid && !paid.ok) return error(c, "gift_bolts",
+        paid.bought_only ? "Bolts you bought can't be given away, only bolts you earned." : "You don't have that many bolts.");
       g.bolts += bolts;
       if (item) g.items += 1;
       store.touchPlayer(p);

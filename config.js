@@ -18,6 +18,14 @@ const KEYS = {
   "bolts.multiplier": [1, 5, "int"], "bolts.played": [0, 1000, "int"], "bolts.won": [0, 1000, "int"],
   "bolts.finale": [0, 1000, "int"], "bolts.challenge": [0, 1000, "int"], "bolts.bonus": [0, 1000, "int"], "bolts.bonus_price": [0, 5000, "int"],
   "tokens.value": [1, 100, "int"], "tokens.cap": [0, 1000, "int"], "tokens.cap_free": [0, 2000, "int"],
+  "bundle.handful.bolts": [1, 100000, "int"], "bundle.handful.price": [1, 10000, "num"],
+  "bundle.bag.bolts": [1, 100000, "int"], "bundle.bag.price": [1, 10000, "num"],
+  "bundle.crate.bolts": [1, 100000, "int"], "bundle.crate.price": [1, 10000, "num"],
+  "bundle.vault.bolts": [1, 100000, "int"], "bundle.vault.price": [1, 10000, "num"],
+  "bought.no_bets": [0, 1, "int"],
+  "crate.on": [0, 1, "int"], "crate.price": [1, 10000, "int"],
+  "crate.common": [0, 100, "num"], "crate.rare": [0, 100, "num"], "crate.epic": [0, 100, "num"],
+  "crate.rare_from": [1, 10000, "int"], "crate.epic_from": [1, 10000, "int"],
 };
 
 // The admin window's rows (scripts/game_config.gd GROUPS): key, label, default,
@@ -67,6 +75,26 @@ const GROUPS = [
     ["tokens.value", "Bolt token worth (bolts)", 10, 1, 100, 1, "int"],
     ["tokens.cap", "Token bolts per match", 50, 0, 1000, 5, "int"],
     ["tokens.cap_free", "Token bolts per match in Free Roam", 100, 0, 2000, 5, "int"],
+  ] },
+  { name: "Shop: bolt bundles (real money)", rows: [
+    ["bundle.handful.bolts", "Handful: bolts", 250, 1, 100000, 1, "int"],
+    ["bundle.handful.price", "Handful: price (rand)", 19.99, 1, 10000, 0.01, "num"],
+    ["bundle.bag.bolts", "Bag: bolts", 700, 1, 100000, 1, "int"],
+    ["bundle.bag.price", "Bag: price (rand)", 49.99, 1, 10000, 0.01, "num"],
+    ["bundle.crate.bolts", "Crate: bolts", 1500, 1, 100000, 1, "int"],
+    ["bundle.crate.price", "Crate: price (rand)", 99.99, 1, 10000, 0.01, "num"],
+    ["bundle.vault.bolts", "Vault: bolts", 3500, 1, 100000, 1, "int"],
+    ["bundle.vault.price", "Vault: price (rand)", 199.99, 1, 10000, 0.01, "num"],
+    ["bought.no_bets", "Keep bought bolts out of the slots, claw and arcade", 1, 0, 1, 1, "bool"],
+  ] },
+  { name: "Shop: Mystery Crate", rows: [
+    ["crate.on", "Mystery Crate on", 1, 0, 1, 1, "bool"],
+    ["crate.price", "Price (bolts)", 150, 1, 10000, 5, "int"],
+    ["crate.common", "Common chance", 70, 0, 100, 0.5, "pct"],
+    ["crate.rare", "Rare chance", 25, 0, 100, 0.5, "pct"],
+    ["crate.epic", "Epic chance", 5, 0, 100, 0.5, "pct"],
+    ["crate.rare_from", "Rare: items that cost at least (bolts)", 60, 1, 10000, 5, "int"],
+    ["crate.epic_from", "Epic: items that cost at least (bolts)", 100, 1, 10000, 5, "int"],
   ] },
 ];
 // Text settings' defaults (scripts/game_config.gd TEXTS).

@@ -586,6 +586,7 @@ const handlers = {
       account: account ? { email: account.email, admin: Boolean(account.admin) } : null, account_profile: account ? account.profile : null,
       account_profile_revision: account ? account.profileRevision : 0,
       buy: payments ? payments.mode : "",      // the Supporter Pack: "on", "test" (admins only) or ""
+      crate: 1,                // this server has the Mystery Crate (crate_info, crate_open)
       profile_api: 3,          // 2: profile_get / profile_save; 3: + the server wallet (economy.js)
       maps: maps && canPlayLiveMaps(c) ? maps.published() : [],
       ...(catalog && canUseLiveAssets(c) ? { catalog_rev: catalog.revision() } : {}),
@@ -917,7 +918,7 @@ async function handleProfilesApi(req, res, pathname, query) {
 // Only a signed-in admin account (ADMIN_ACCOUNT_IDS or made admin) may use it.
 
 const PANEL_ACTIONS = new Set([
-  "admin_list", "admin_make", "admin_supporter_make", "admin_supporter_list", "admin_purchases", "admin_cfg",
+  "admin_list", "admin_make", "admin_supporter_make", "admin_supporter_list", "admin_purchases", "admin_crates", "admin_cfg",
   "admin_user_list", "admin_user_get", "admin_user_update",
   "admin_user_suspend", "admin_user_set_admin", "admin_user_delete",
   "admin_profile_edit",
@@ -1366,8 +1367,10 @@ async function main() {
   inbox = createInbox({ store, clients, send, error, log, accounts });
   Object.assign(handlers, inbox.handlers);
   payments = createPayments({ store, clients, send, error, log, accounts, ensureHat: ensureFounderCrown,
-    thank: (account) => inbox.note(account, "Thanks for supporting the game!",
-      "Your Supporter Pack is here: 600 bolts and the Founder Crown are on your account. You'll find the crown in the Wardrobe, under Hats.") });
+    thank: (account, order) => (String(order.product).startsWith("bolts_")
+      ? inbox.note(account, "Your bolts are here!", `${order.bolts} bolts are on your account. Thank you for supporting the game! Payment reference: ${order.reference}`)
+      : inbox.note(account, "Thanks for supporting the game!",
+        "Your Supporter Pack is here: 600 bolts and the Founder Crown are on your account. You'll find the crown in the Wardrobe, under Hats.")) });
   Object.assign(handlers, payments.handlers);
   setInterval(inbox.tick, 10000);
   sprites = createSprites({ store, log });

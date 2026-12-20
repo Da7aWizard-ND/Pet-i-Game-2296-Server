@@ -770,6 +770,7 @@ function createAccounts({
       profile: account.profile, ledger: account.ledger, claims: account.claims,
       unverified: account.unverified, spins: account.spins,
       bonusSlots: account.bonusSlots, matchDay: account.matchDay, supporter: account.supporter,
+      bought: account.bought, crates: account.crates, crateOwed: account.crateOwed,
     });
   }
 
@@ -827,6 +828,25 @@ function createAccounts({
     if (!account) return;
     const r = await economyChange(account, c.account, (a) => economy.wardrobeBuy(a, String(m.id || "")), "wardrobe");
     send(c, { t: "wardrobe_bought", req: Number.isSafeInteger(m.req) ? m.req : 0, ...r });
+  }
+
+  // The Mystery Crate: its price and this account's odds, then opening one.
+  function crateInfo(c) {
+    const account = walletAccount(c, "open Mystery Crates");
+    if (account) send(c, { t: "crate", ...economy.crateInfo(account) });
+  }
+
+  async function crateOpen(c, m) {
+    const account = walletAccount(c, "open Mystery Crates");
+    if (!account) return;
+    const r = await economyChange(account, c.account, (a) => economy.crateOpen(a, m.price), "loot_box");
+    send(c, { t: "crate_opened", req: Number.isSafeInteger(m.req) ? m.req : 0, ...r });
+  }
+
+  // Admin accounts only: it shows email addresses.
+  function adminCrates(c) {
+    if (!c.admin || !c.accountAdmin) return error(c, "admin", "Not allowed.");
+    send(c, { t: "admin_crates", crates: economy.crateLog(store.accounts.values()) });
   }
 
   async function machineSpin(c, m) {
@@ -892,8 +912,14 @@ function createAccounts({
     if (!P.liveWardrobeItem(reward.hat)) return { ok: false, why: "hat" };
     return economyChange(account, account.emailKey, (a) => {
       a.supporter = Date.now();
-      return economy.creditCode(a, reward, id, "supporter_pack");
+      return economy.creditCode(a, reward, id, "supporter_pack", true);      // paid for: bought bolts
     }, "gift_code");
+  }
+
+  // A bolt bundle from payments.js: once per order.
+  function grantBundle(account, bolts, reference) {
+    return economyChange(account, account.emailKey,
+      (a) => economy.apply(a, bolts, "bolt_bundle", { claimId: `pay:${reference}`, bought: true }), "bolt_bundle");
   }
 
   // inbox.js: an accepted gift message. Same reward code as a typed gift code.
@@ -1378,6 +1404,7 @@ function createAccounts({
     send(c, {
       t: "profile", reason, profile: profileForGame(account),
       profile_revision: getProfileRevision(account), is_new: P.isEmptyProfile(account.profile),
+      bought: economy.wallet(account).bought,
     });
   }
 
@@ -1423,11 +1450,14 @@ function createAccounts({
     merged.progress.updated_at = Date.now();
     const previous = account.profile;
     const previousUpdatedAt = account.profileUpdatedAt;
+    const previousOwed = account.crateOwed;
+    const putBack = economy.keepCrateDecor(account, incoming, merged);
     account.profile = merged;
     account.profileUpdatedAt = merged.progress.updated_at;
     store.touchAccount(account);
     if (!await store.flush()) {
       account.profile = previous;
+      account.crateOwed = previousOwed;
       if (previousUpdatedAt === undefined) delete account.profileUpdatedAt;
       else account.profileUpdatedAt = previousUpdatedAt;
       store.touchAccount(account);
@@ -1437,6 +1467,7 @@ function createAccounts({
       t: "profile_saved", save_id: saveId, profile_revision: revision,
       updated_at: merged.progress.updated_at, dropped: report.dropped.slice(0, 20),
     });
+    if (putBack) sendProfile(c, account, "crate");       // the game missed a crate prize
   }
 
   const handlers = {
@@ -1445,6 +1476,9 @@ function createAccounts({
     wallet_get: walletGet,
     wallet_sync: walletSync,
     wardrobe_buy: wardrobeBuy,
+    crate_info: crateInfo,
+    crate_open: crateOpen,
+    admin_crates: adminCrates,
     machine_spin: machineSpin,
     machine_finish: machineFinish,
     challenge_claim: challengeClaim,
@@ -1464,7 +1498,7 @@ function createAccounts({
   return {
     handlers, restoreSession, authenticate, accountForSession, revokeSession,
     requestPasswordReset, resetPassword, registerWebsite,
-    economy, wallet, matchReward, creditCode, creditSupporter, grantSupporter, creditGift, signedInAccount, isAdminAccount,
+    economy, wallet, matchReward, creditCode, creditSupporter, grantSupporter, grantBundle, creditGift, signedInAccount, isAdminAccount,
   };
 }
 

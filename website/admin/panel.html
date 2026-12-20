@@ -151,7 +151,12 @@ textarea.prose{font:14px/1.45 Fredoka,sans-serif;min-height:130px}
         <div class="card" style="grid-column:1/-1">
           <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h2 style="margin:0">Purchases in the game</h2><button class="small" type="button" id="reloadPurchases">↻ Reload</button></div>
           <p id="purchasesNote" style="margin:0 0 10px;color:var(--soft)"></p>
-          <div style="overflow:auto"><table><thead><tr><th>Reference</th><th>Account</th><th>Amount</th><th>Status</th><th>Started</th><th>Paid</th></tr></thead><tbody id="purchases"></tbody></table></div>
+          <div style="overflow:auto"><table><thead><tr><th>Reference</th><th>Account</th><th>Bought</th><th>Amount</th><th>Status</th><th>Started</th><th>Paid</th></tr></thead><tbody id="purchases"></tbody></table></div>
+        </div>
+        <div class="card" style="grid-column:1/-1">
+          <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h2 style="margin:0">Mystery Crates opened</h2><button class="small" type="button" id="reloadCrates">↻ Reload</button></div>
+          <p id="cratesNote" style="margin:0 0 10px;color:var(--soft)"></p>
+          <div style="overflow:auto;max-height:420px"><table><thead><tr><th>When</th><th>Account</th><th>Rarity</th><th>Prize</th><th>Paid</th></tr></thead><tbody id="crates"></tbody></table></div>
         </div>
       </div>
     </section>
@@ -347,6 +352,7 @@ async function start() {
   drawCodes(data.codes);
   loadSupporter();
   loadPurchases();
+  loadCrates();
   drawSettings();
   drawVideo();
   drawTheme();
@@ -498,9 +504,9 @@ $("supporterForm").addEventListener("submit", async (e) => {
 $("reloadSupporter").addEventListener("click", async () => { if (await loadSupporter()) say("Supporter codes reloaded.", "ok"); });
 
 // ---------------------------------------------------------- purchases --
-const PAY_MODES = { on: "Payments are on. Paid packs are delivered by themselves; refunds are made in Paystack.",
+const PAY_MODES = { on: "Payments are on. Paid orders are delivered by themselves; refunds are made in Paystack.",
   test: "Test key: only admin accounts can buy, and no real money moves.", "": "Payments are off: the server has no Paystack key." };
-const PAY_STATUS = { paid: ["pill yes", "Paid, delivered"], pending: ["pill", "Not paid"], refund: ["pill gold", "Paid, refund it: no pack given"], wrong: ["pill gold", "Wrong amount, check Paystack"] };
+const PAY_STATUS = { paid: ["pill yes", "Paid, delivered"], pending: ["pill", "Not paid"], refund: ["pill gold", "Paid, refund it: nothing given"], wrong: ["pill gold", "Wrong amount, check Paystack"] };
 async function loadPurchases() {
   try {
     const m = (await act("admin_purchases")).find((x) => x.t === "admin_purchases") || {};
@@ -510,14 +516,33 @@ async function loadPurchases() {
     for (const p of m.purchases || []) {
       const [cls, text] = PAY_STATUS[p.status] || ["pill", p.status];
       tb.append(el("tr", {}, el("td", { class: "code", text: p.reference }), el("td", { text: p.name ? `${p.name} (${p.email})` : p.email }),
-        el("td", { text: `${p.currency} ${(p.amount / 100).toFixed(2)}` }), el("td", {}, el("span", { class: cls, text })),
+        el("td", { text: p.product === "supporter_pack" ? "Supporter Pack" : `${p.bolts} bolts` }), el("td", { text: `${p.currency} ${(p.amount / 100).toFixed(2)}` }), el("td", {}, el("span", { class: cls, text })),
         el("td", { text: when(p.created) }), el("td", { text: when(p.paid_at) })));
     }
-    if (!tb.childElementCount) tb.append(el("tr", {}, el("td", { colspan: "6", style: "color:var(--soft)", text: "No purchases yet." })));
+    if (!tb.childElementCount) tb.append(el("tr", {}, el("td", { colspan: "7", style: "color:var(--soft)", text: "No purchases yet." })));
     return true;
   } catch (err) { say(err.message, "bad"); return false; }
 }
 $("reloadPurchases").addEventListener("click", async () => { if (await loadPurchases()) say("Purchases reloaded.", "ok"); });
+
+// ------------------------------------------------------ Mystery Crates --
+async function loadCrates() {
+  try {
+    const { crates = [] } = (await act("admin_crates")).find((x) => x.t === "admin_crates") || {};
+    const share = (r) => `${r} ${Math.round(crates.filter((c) => c.rarity === r).length / crates.length * 100)}%`;
+    $("cratesNote").textContent = "Price, chances and rarity limits are under Game settings." + (crates.length ? ` In the last ${crates.length}: ${["common", "rare", "epic"].map(share).join(", ")}.` : "");
+    const tb = $("crates");
+    tb.textContent = "";
+    for (const c of crates) {
+      tb.append(el("tr", {}, el("td", { text: when(c.at) }), el("td", { text: c.name ? `${c.name} (${c.email})` : c.email }),
+        el("td", {}, el("span", { class: c.rarity === "epic" ? "pill gold" : "pill", text: c.rarity })),
+        el("td", { text: `${c.id.replace(/_/g, " ")} (${c.kind === "decor" ? "Pet Room" : "Wardrobe"})` }), el("td", { text: `${c.price} bolts` })));
+    }
+    if (!crates.length) tb.append(el("tr", {}, el("td", { colspan: "5", style: "color:var(--soft)", text: "No crates opened yet." })));
+    return true;
+  } catch (err) { say(err.message, "bad"); return false; }
+}
+$("reloadCrates").addEventListener("click", async () => { if (await loadCrates()) say("Crates reloaded.", "ok"); });
 
 // ------------------------------------------------------- game settings --
 function effective(key, def) {

@@ -174,6 +174,9 @@ nav{position:sticky;top:0;z-index:20;background:rgba(23,12,43,.94);backdrop-filt
 .support h3{color:var(--gold);font-size:30px}.support ul{margin:10px 0 16px;padding-left:20px;color:var(--soft)}
 .support .cost{font-weight:700;font-size:22px;color:var(--cyan);margin:6px 0 0}
 .btn[aria-disabled="true"]{opacity:.6;cursor:default}
+.shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;max-width:820px;margin:14px 0}
+.shop div{background:var(--panel);border:3px solid var(--ink2);border-radius:16px;padding:14px;text-align:center;box-shadow:5px 6px 0 var(--ink2)}
+.shop b{display:block;font-size:30px;color:var(--gold);line-height:1.2}.shop .cost{display:block;font-weight:700;font-size:20px;color:var(--cyan)}.shop small{color:var(--soft)}
 @media (max-width:620px){.support{grid-template-columns:minmax(0,1fr)}.support img{max-width:150px}}
 .spx{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
 .spi{background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:2px 10px}
@@ -848,7 +851,7 @@ body.xmas .pr-fest .lights{animation:festive-twinkle 1.8s steps(2) infinite}
 <section class="band" id="support">
   <div class="wrap">
     <h2>Support the game</h2>
-    <p class="lead">i-Pet Cyber Store 2096 is free to play. If you'd like to help it grow, pick up a Supporter Pack.</p>
+    <p class="lead">i-Pet Cyber Store 2096 is free to play. If you'd like to help it grow, pick up a Supporter Pack or some bolts.</p>
     <div class="support">
       <img src="img/founder_crown.png" alt="The Founder Crown: a pink crown with gold and cyan gems" loading="lazy">
       <div>
@@ -860,6 +863,15 @@ body.xmas .pr-fest .lights{animation:festive-twinkle 1.8s steps(2) infinite}
         <p class="note">Changed your mind? Ask within 7 days, before you redeem the code, for a full refund. Questions or refunds: <a href="mailto:data.wizard.ndw@gmail.com">data.wizard.ndw@gmail.com</a></p>
       </div>
     </div>
+    <h3 style="margin-top:30px">Bolt bundles</h3>
+    <p>Buy these inside the game (newest version, Windows or the Android version from this site): sign in, then open the Shop on the main menu. You pay on Paystack's page and the bolts arrive by themselves.</p>
+    <div class="shop">
+      <div><small>Handful</small><b data-cfg="bundle.handful.bolts">250</b>bolts<span class="cost">R<span data-cfg="bundle.handful.price">19.99</span></span></div>
+      <div><small>Bag · Most popular</small><b data-cfg="bundle.bag.bolts">700</b>bolts<span class="cost">R<span data-cfg="bundle.bag.price">49.99</span></span></div>
+      <div><small>Crate</small><b data-cfg="bundle.crate.bolts">1500</b>bolts<span class="cost">R<span data-cfg="bundle.crate.price">99.99</span></span></div>
+      <div><small>Vault · Best value</small><b data-cfg="bundle.vault.bolts">3500</b>bolts<span class="cost">R<span data-cfg="bundle.vault.price">199.99</span></span></div>
+    </div>
+    <p class="note" id="no-bets">Bought bolts work in the Wardrobe, the Pet Room, the vending machine and Mystery Crates. The slot machine, claw machine and arcade only take bolts you earned by playing.</p>
   </div>
 </section>
 
@@ -873,9 +885,10 @@ body.xmas .pr-fest .lights{animation:festive-twinkle 1.8s steps(2) infinite}
     <details><summary>How do I reset my password?</summary><p>Choose Sign in, then Forgot password. A reset code is sent to the email address on your account. Reset email delivery depends on the game server's email settings.</p></details>
     <details><summary>Is online chat safe?</summary><p>Chat is filtered, quick-chat phrases are built in, and players can be reported or removed from a room by its host.</p></details>
     <details><summary>Which modes can I play online?</summary><p>Classic, Lockdown and Bell the Catcher can be played online today. Every mode can be played offline.</p></details>
-    <details><summary>What are bolts for?</summary><p>Bolts buy Wardrobe items, claw and arcade tries, slot machine pulls and vending machine items. You earn them by finishing matches, winning, surviving the final 30 seconds, daily challenges, your Pack's weekly goal and bolt tokens you grab in a match.</p></details>
+    <details><summary>What are bolts for?</summary><p>Bolts buy Wardrobe items, claw and arcade tries, slot machine pulls and vending machine items. You earn them by finishing matches, winning, surviving the final 30 seconds, daily challenges, your Pack's weekly goal and bolt tokens you grab in a match. You can also buy them in the game's Shop, but you never have to. Bolts you bought can't be used in the claw, arcade or slot machines or given away.</p></details>
     <details><summary>What are gift codes?</summary><p>12-digit codes The Data Wizard shares for bolts, special items, Wardrobe items or Nanny Bot batteries. Redeem one on your Profile page while you're online. Each code works once, for one player, and runs out after its end date. Supporter Pack codes don't run out.</p></details>
-    <details><summary>Can I buy special items?</summary><p>No, special items aren't sold for real money. The only thing that costs real money is the optional Supporter Pack (a hat and bolts). You win special items at the claw machine, pick them at the vending machine or find them in hiding spots.</p></details>
+    <details><summary>What is a Mystery Crate, and what are the odds?</summary><p>A crate in the game's Shop costs <span data-cfg="crate.price">150</span> bolts and holds one Wardrobe item or Pet Room decoration you don't own yet. The chances are Common <span data-odds="common">70</span>%, Rare <span data-odds="rare">25</span>% and Epic <span data-odds="epic">5</span>%. Common items normally cost under <span data-cfg="crate.rare_from">60</span> bolts, Rare from <span data-cfg="crate.rare_from">60</span> and Epic from <span data-cfg="crate.epic_from">100</span>. Every item of a rarity is equally likely, and you never get one twice. When you own everything of a rarity, its chance goes to the next one, and the game always shows your own exact chances before you open a crate. If you own everything, you can't buy a crate. Crates only hold things for looks; nothing in them helps you win.</p></details>
+    <details><summary>Can I buy special items?</summary><p>No, special items aren't sold for real money. The only things that cost real money are the optional Supporter Pack (a hat and bolts) and bolt bundles. You win special items at the claw machine, pick them at the vending machine or find them in hiding spots.</p></details>
     <details><summary>Are special items fair online?</summary><p>They're off unless the host switches them on, and games with special items don't count for Paw Points. Every item has a counter, so the other side can fight back.</p></details>
   </div>
 </section>
@@ -1774,14 +1787,24 @@ const FEST_ART = {
 // Where a hat sits on each pet picture: the middle of the brim (x, y in % of the picture),
 // the brim width (% of the picture width) and the tilt. Checked by eye on every pet.
 const FEST_HAT_FIT = {"puppy":{"x":70.0,"y":10.2,"w":32.5,"r":10},"kitten":{"x":82.5,"y":20.8,"w":26.9,"r":8},"bunny":{"x":77.3,"y":30.0,"w":29.5,"r":6},"hamster":{"x":77.5,"y":14.4,"w":30.0,"r":12},"mouse":{"x":80.8,"y":28.0,"w":21.7,"r":12},"rat":{"x":83.3,"y":27.8,"w":18.3,"r":14},"guinea_pig":{"x":85.0,"y":17.7,"w":26.7,"r":10},"chinchilla":{"x":84.2,"y":23.0,"w":23.3,"r":10},"ferret":{"x":85.0,"y":10.7,"w":17.5,"r":10},"hedgehog":{"x":83.3,"y":26.3,"w":21.7,"r":16},"lizard":{"x":77.5,"y":7.2,"w":24.2,"r":6},"frog":{"x":62.2,"y":8.3,"w":36.7,"r":0},"snake":{"x":77.5,"y":6.8,"w":23.3,"r":6},"turtle":{"x":81.7,"y":13.9,"w":24.2,"r":8},"macaw":{"x":68.5,"y":11.7,"w":23.7,"r":-4},"goldfish":{"x":50.2,"y":5.0,"w":35.7,"r":0}};
+// The live game settings (only the ones changed from their defaults).
+const liveSettings = fetch("/config", {cache:"no-store", signal:AbortSignal.timeout(5000)})
+  .then((r) => (r.ok ? r.json() : {})).then((cfg) => (cfg && cfg.values) || {}).catch(() => ({}));
 async function festiveSetting() {
-  const preview = new URLSearchParams(location.search).get("festive");
-  if (preview) return preview;
-  const response = await fetch("/config", {cache:"no-store", signal:AbortSignal.timeout(5000)});
-  if (!response.ok) return "";
-  const cfg = await response.json();
-  return cfg && cfg.values ? cfg.values["theme.festive"] : "";
+  return new URLSearchParams(location.search).get("festive") || (await liveSettings)["theme.festive"] || "";
 }
+// Shop prices and crate odds as they are in the game now.
+liveSettings.then((live) => {
+  for (const el of document.querySelectorAll("[data-cfg]")) {
+    const v = live[el.dataset.cfg];
+    if (typeof v === "number") el.textContent = el.dataset.cfg.endsWith(".price") && el.dataset.cfg.startsWith("bundle.") ? v.toFixed(2) : String(v);
+  }
+  const weight = { common: 70, rare: 25, epic: 5 };
+  for (const r in weight) weight[r] = live["crate." + r] ?? weight[r];
+  const sum = weight.common + weight.rare + weight.epic;
+  for (const el of document.querySelectorAll("[data-odds]")) if (sum > 0) el.textContent = String(Math.round(weight[el.dataset.odds] / sum * 10000) / 100);
+  if (live["bought.no_bets"] === 0) document.getElementById("no-bets").hidden = true;
+});
 async function applyFestiveTheme() {
   try {
     const theme = await festiveSetting();

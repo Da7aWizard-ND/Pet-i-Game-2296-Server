@@ -1,16 +1,17 @@
 "use strict";
-// Buying the Supporter Pack inside the game, through Paystack.
+// Buying the Supporter Pack (once per account) and bolt bundles (as often as you like)
+// inside the game, through Paystack. Bundle sizes and prices are live settings (config.js).
 //
-//   buy_check   what the game's Support window shows; also asks Paystack about this
+//   buy_check   what the game's Support and Shop windows show; also asks Paystack about this
 //               account's open orders, so a late webhook doesn't matter.
-//   buy_start   makes an order and returns Paystack's payment page for it.
+//   buy_start   {product} makes an order and returns Paystack's payment page for it.
 //   webhook     POST /api/paystack/webhook: Paystack says a payment went through.
 //
 // Neither the game nor the webhook is trusted about money: every order is checked with
 // Paystack (GET /transaction/verify) before anything is given. An order:
-//   { reference, key (account), pid, email, name, amount (cents), currency, status, created, paid_at, url }
+//   { reference, product ("supporter_pack" or "bolts_…"; none = the pack), bolts, key (account), pid, email, name, amount (cents), currency, status, created, paid_at, url }
 //   status: pending  not paid (yet)
-//           paid     pack delivered
+//           paid     delivered
 //           refund   paid, but the account already has the pack or is gone: give the money back
 //           wrong    paid with the wrong amount or currency: look at it in Paystack
 //
@@ -24,6 +25,10 @@ const API = "https://api.paystack.co";
 const CALLBACK_URL = "https://ipet2096.com/thanks.html";
 const CURRENCY = "ZAR";
 const DEFAULT_PRICE = 8999;                    // cents
+const PACK = "supporter_pack";
+const BUNDLES = [["handful", "Handful of bolts", ""], ["bag", "Bag of bolts", "Most popular"],
+  ["crate", "Crate of bolts", ""], ["vault", "Vault of bolts", "Best value"]];
+const rand = (amount) => `R${(amount / 100).toFixed(2)}`;
 const REUSE_MS = 30 * 60e3;                    // a second press opens the same payment page
 const CHECK_MS = 48 * 3600e3;                  // buy_check asks Paystack about orders this new (the webhook has no limit)
 const CHECK_EVERY_MS = 3000;
@@ -58,9 +63,15 @@ function createPayments({ store, clients, send, error, log, accounts, ensureHat,
     return json.data;
   }
 
+  const bundles = () => BUNDLES.map(([id, name, tag]) => ({ id: `bolts_${id}`, name, tag,
+    bolts: accounts.economy.setting(`bundle.${id}.bolts`), amount: Math.round(accounts.economy.setting(`bundle.${id}.price`) * 100) }));
+  const productOf = (id) => (id === PACK ? { id, name: "Supporter Pack", bolts: SUPPORTER_REWARD.bolts, amount: price } : bundles().find((b) => b.id === id));
+  const isPack = (order) => (order.product || PACK) === PACK;
+
   function state(account, extra = {}) {
     return { t: "buy", on: Boolean(account) && openTo(account), owned: Boolean(account && account.supporter),
-      price: `R${(price / 100).toFixed(2)}`, test: mode === "test", ...extra };
+      price: rand(price), bundles: bundles().map(({ amount, ...b }) => ({ ...b, price: rand(amount) })), test: mode === "test",
+      open: Boolean(account) && pendingOf(account).some((o) => now() - o.created < CHECK_MS), ...extra };
   }
 
   async function finish(order, status) {
@@ -71,7 +82,7 @@ function createPayments({ store, clients, send, error, log, accounts, ensureHat,
     if (!await store.flush()) throw new Error("the order could not be saved");
   }
 
-  // Asks Paystack about a pending order and delivers the pack if it's paid. Runs once at a
+  // Asks Paystack about a pending order and delivers it if it's paid. Runs once at a
   // time per order. Throws when it should be tried again (Paystack or saving failed).
   function settle(order) {
     if (order.status !== "pending") return Promise.resolve(order.status);
@@ -93,25 +104,27 @@ function createPayments({ store, clients, send, error, log, accounts, ensureHat,
       await finish(order, "refund");
       return order.status;
     }
-    if (!await ensureHat()) throw new Error("the Founder Crown isn't ready");
+    if (isPack(order) && !await ensureHat()) throw new Error("the Founder Crown isn't ready");
     // The order is saved together with the account, so a restart can't deliver it twice.
     order.status = "paid";
     order.paid_at = now();
     store.touchPurchase(order);
-    const given = await accounts.grantSupporter(account, SUPPORTER_REWARD, order.reference);
+    const given = isPack(order) ? await accounts.grantSupporter(account, SUPPORTER_REWARD, order.reference)
+      : await accounts.grantBundle(account, order.bolts, order.reference);
     if (!given.ok && given.why === "supporter") {
       await finish(order, "refund");
       return order.status;
     }
-    if (!given.ok) {
+    if (!given.ok && !given.duplicate) {
       order.status = "pending";
       order.paid_at = 0;
       store.touchPurchase(order);
-      throw new Error("the pack could not be saved");
+      throw new Error("it could not be saved");
     }
-    log(`payments: ${order.reference} paid, pack delivered to ${account.pid}`);
-    thank(account);
-    for (const c of clients.values()) if (accounts.signedInAccount(c) === account) send(c, state(account, { granted: true }));
+    log(`payments: ${order.reference} paid, ${order.product || PACK} delivered to ${account.pid}`);
+    thank(account, order);
+    const news = isPack(order) ? { granted: true } : { got: order.bolts };
+    for (const c of clients.values()) if (accounts.signedInAccount(c) === account) send(c, state(account, news));
     return order.status;
   }
 
@@ -139,28 +152,33 @@ function createPayments({ store, clients, send, error, log, accounts, ensureHat,
       send(c, state(account));
     },
 
-    async buy_start(c) {
+    async buy_start(c, m = {}) {
       const account = accounts.signedInAccount(c);
       const refuse = (why, text) => send(c, state(account, { why, text }));
       if (!account) return refuse("account", "Sign in to your account first.");
       if (!openTo(account)) return refuse("off", "Buying isn't available right now.");
-      if (account.supporter) return refuse("supporter", "You already have the Supporter Pack. Thank you!");
+      const product = productOf(m.product === undefined ? PACK : m.product);      // 1.16.4 only buys the pack
+      if (!product) return refuse("product", "That isn't for sale any more.");
+      if (product.id === PACK && account.supporter) return refuse("supporter", "You already have the Supporter Pack. Thank you!");
       if (starting.has(account.emailKey)) return;
       starting.add(account.emailKey);
       try {
         // An earlier order may be paid already: never ask for money twice.
+        const mine = (o) => (o.product || PACK) === product.id;
+        const before = pendingOf(account).filter(mine);
         if (!await settleAll(account)) return refuse("paystack", "The payment service can't be reached. Please try again in a minute.");
-        if (account.supporter) return;            // just delivered: the game has been told
-        const open = pendingOf(account).find((o) => now() - o.created < REUSE_MS && o.amount === price);
+        if (before.some((o) => o.status === "paid") || (product.id === PACK && account.supporter)) return;            // just delivered: the game has been told
+        const open = pendingOf(account).find((o) => mine(o) && now() - o.created < REUSE_MS && o.amount === product.amount
+          && (o.bolts || product.bolts) === product.bolts);
         if (open) return send(c, state(account, { url: open.url }));
-        if (!await ensureHat()) return refuse("hat", "The Supporter Pack isn't ready yet. Please try again later.");
+        if (product.id === PACK && !await ensureHat()) return refuse("hat", "The Supporter Pack isn't ready yet. Please try again later.");
         for (const o of [...store.purchases.values()]) {
           if (o.status === "pending" && now() - o.created > KEEP_UNPAID_MS) store.dropPurchase(o.reference);
         }
-        const order = { reference: `ipet-${crypto.randomBytes(12).toString("hex")}`, key: account.emailKey, pid: account.pid,
-          email: account.email, name: String(account.username || ""), amount: price, currency: CURRENCY, status: "pending", created: now(), paid_at: 0, url: "" };
-        const page = await paystack("/transaction/initialize", { email: account.email, amount: price, currency: CURRENCY,
-          reference: order.reference, callback_url: CALLBACK_URL, metadata: { account_id: account.pid, product: "supporter_pack" } });
+        const order = { reference: `ipet-${crypto.randomBytes(12).toString("hex")}`, product: product.id, bolts: product.bolts, key: account.emailKey, pid: account.pid,
+          email: account.email, name: String(account.username || ""), amount: product.amount, currency: CURRENCY, status: "pending", created: now(), paid_at: 0, url: "" };
+        const page = await paystack("/transaction/initialize", { email: account.email, amount: product.amount, currency: CURRENCY,
+          reference: order.reference, callback_url: CALLBACK_URL, metadata: { account_id: account.pid, product: product.id } });
         if (!String(page.authorization_url).startsWith("https://checkout.paystack.com/")) throw new Error("Paystack sent an unexpected payment page");
         order.url = page.authorization_url;
         store.purchases.set(order.reference, order);
@@ -169,7 +187,7 @@ function createPayments({ store, clients, send, error, log, accounts, ensureHat,
           store.dropPurchase(order.reference);
           return refuse("storage", "The order could not be saved. Please try again.");
         }
-        log(`payments: ${order.reference} started by ${account.pid}`);
+        log(`payments: ${order.reference} (${product.id}) started by ${account.pid}`);
         send(c, state(account, { url: order.url }));
       } catch (e) {
         log("payments: couldn't start an order:", e.message);
@@ -183,7 +201,8 @@ function createPayments({ store, clients, send, error, log, accounts, ensureHat,
     admin_purchases(c) {
       if (!c.admin || !c.accountAdmin) return error(c, "admin", "Not allowed.");
       send(c, { t: "admin_purchases", mode, purchases: [...store.purchases.values()].sort((a, b) => b.created - a.created)
-        .map(({ reference, email, name, amount, currency, status, created, paid_at }) => ({ reference, email, name, amount, currency, status, created, paid_at })) });
+        .map(({ reference, product = PACK, bolts = SUPPORTER_REWARD.bolts, email, name, amount, currency, status, created, paid_at }) => (
+          { reference, product, bolts, email, name, amount, currency, status, created, paid_at })) });
     },
   };
 
